@@ -1204,7 +1204,11 @@ function connectProgressStore(api, ui){
   const refresh=()=>{if(document.visibilityState==='visible')schedule(0);};
   window.addEventListener('online',refresh);document.addEventListener('visibilitychange',refresh);
   schedule(0);
-  return {changed:()=>schedule(),stop(){stopped=true;clearTimeout(timer);window.removeEventListener('online',refresh);document.removeEventListener('visibilitychange',refresh);}};
+  return {changed(){
+    if(conflict||stopped)return;
+    if(!checkpoint||snapshot()!==checkpoint.baseline)ui('Enregistrement en attente…');
+    schedule();
+  },stop(){stopped=true;clearTimeout(timer);window.removeEventListener('online',refresh);document.removeEventListener('visibilitychange',refresh);}};
 }
   const progressRepo='PatrioteQc/revision-ift2008-progression';
   const tokenForm='https://github.com/settings/personal-access-tokens/new?name=Atelier+IFT-2008&target_name=PatrioteQc&contents=write&expires_in=30';
