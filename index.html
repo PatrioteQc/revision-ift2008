@@ -1,0 +1,1313 @@
+<!doctype html>
+<html lang="fr-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Révision finale · IFT-2008 / GLO-2100</title><style>:root{--ink:#193e36;--text:#223a33;--soft:#52675d;--faint:#e3e4d8;--paper:#f7f6ee;--card:#fffef9;--sage:#e3ebdc;--clay:#b84f2a;--claylight:#fae9da;--line:#d4d8c9;--rounded:14px;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--body:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--serif:"Baskervville","Iowan Old Style","Palatino Linotype",Georgia,serif}
+*{box-sizing:border-box}html{scroll-padding-top:112px}body{margin:0;background:var(--paper);color:var(--text);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased}button,input,select,textarea{font:inherit;color:inherit}button,a{touch-action:manipulation}button{cursor:pointer}button:disabled{cursor:default;opacity:.55}button{background:var(--card);border:1px solid #bcc7b8;border-radius:8px;padding:.45rem .78rem}button:hover:not(:disabled),a.linkcard:hover{border-color:var(--ink)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #ce7043;outline-offset:3px}p,h1,h2,h3,h4{margin:0}h1,h2{color:var(--ink);font-family:var(--serif);font-weight:550;line-height:1.08;letter-spacing:-.035em}h1{font-size:clamp(2.2rem,5vw,4.1rem)}h2{font-size:clamp(1.75rem,3.4vw,2.55rem)}h3{font-size:1.08rem;line-height:1.32}h4{font-size:1rem}p+p{margin-top:.65rem}a{color:var(--ink);text-decoration-thickness:1px;text-underline-offset:3px}small,.small{font-size:.84rem;color:var(--soft)}.wrap{max-width:1220px;margin:auto;padding-left:clamp(12px,3.5vw,48px);padding-right:clamp(12px,3.5vw,48px)}.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}.skip{position:fixed;left:-100vw;top:4px;z-index:100;background:white;padding:8px}.skip:focus{left:8px}.mast{background:var(--card);border-bottom:1px solid var(--line)}.mast-in{min-height:67px;display:flex;align-items:center;justify-content:space-between;gap:8px}.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:1.42rem;font-weight:bold;color:var(--ink)}.brand,.navbtn{border:0;background:transparent}.brand{padding:0}.brandmark{display:grid;place-items:center;background:var(--ink);color:#f3e5be;width:36px;height:36px;border-radius:10px}.brandmark .icon{width:24px;height:24px}nav{display:flex;gap:4px}.navbtn{display:flex;align-items:center;justify-content:center;gap:7px;font-size:.85rem;font-weight:600;color:#4e6055;padding:8px 11px}.navbtn .icon{width:17px;height:17px}.navbtn[aria-current=page],.navbtn:hover{background:var(--sage);color:var(--ink)}
+#sticky{position:sticky;top:0;z-index:20;background:#1b4139;color:#fff2d9;box-shadow:0 2px 4px #183e3512}.track{display:grid;grid-template-columns:minmax(160px,.85fr) minmax(180px,1.4fr) minmax(200px,1fr);align-items:center;gap:20px;min-height:74px}.track-label{display:flex;align-items:center;gap:12px;line-height:1.3}.track-label>.icon{color:#f4c091;width:26px;height:26px}.track strong{font-size:.95rem}.track small{color:#deeadc;font-size:.77rem}.track-current{display:block;white-space:normal}.track-right{text-align:right;line-height:1.3}.track-right>*{display:block}.routebar{display:flex;align-items:center;justify-content:space-between;isolation:isolate;position:relative;padding:0 1px}.routebar:before{content:"";position:absolute;left:8px;right:8px;top:50%;border-block-start:2px solid #8fa897;z-index:-1}.stop{border:2px solid #99af97;background:#244a40;color:#d7e4d0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;padding:0;font:bold .78rem var(--mono)}.stop[aria-current=step]{outline:2px solid #edb27d;outline-offset:3px;background:#f0bc8a;color:#25392e;border-color:#f0bc8a}.stop.done{background:#d1e1b9;border-color:#d1e1b9;color:#213f34}.stop.done .icon{width:17px;height:17px}
+main{min-height:70vh;padding-top:30px;padding-bottom:48px}.hero{position:relative;background:#e4ecdc;border:1px solid #c8d6c4;border-radius:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,30%);align-items:center;overflow:hidden;padding:clamp(22px,4vw,44px);margin-bottom:30px}.hero-copy{position:relative;z-index:1}.kicker{display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:.10em;font:650 .73rem/1.35 var(--body);color:var(--soft);margin-bottom:10px}.hero h1{margin-bottom:10px}.hero p{max-width:570px;font-size:1.05rem;color:#3d594a}.tree-diagram{width:100%;max-width:330px;justify-self:end;overflow:visible}.row,.actions,.tabs{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.actions{margin-top:18px}.primary,.secondary,.pale{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-size:.9rem;font-weight:650;padding:9px 15px;border-radius:8px}.primary{background:var(--ink);border:1px solid var(--ink);color:#fff9e8}.primary:hover:not(:disabled){background:#275346}.primary .icon,.secondary .icon,.pale .icon{width:17px;height:17px}.secondary{background:var(--card);color:var(--ink);border:1px solid #b7c3ae}.pale{background:transparent;border:1px solid transparent;color:var(--ink)}.pale:hover{background:var(--sage)}.columns{display:grid;grid-template-columns:minmax(0,1.78fr) minmax(240px,.88fr);gap:clamp(16px,2.3vw,30px);align-items:start}.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:16px}.list{border:1px solid var(--line);border-radius:var(--rounded);background:var(--card);overflow:hidden}.dest{display:flex;align-items:center;gap:14px;border:0;border-bottom:1px solid var(--faint);border-radius:0;width:100%;text-align:left;padding:14px 18px;background:transparent}.dest:last-child{border-bottom:0}.dest:hover{background:#f0f3e9}.dest.active{background:#f0f4e9}.stopnum{display:grid;place-items:center;flex-shrink:0;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;font:500 .9rem var(--mono);color:var(--soft);background:var(--paper)}.active .stopnum,.stopnum.checked{background:var(--ink);border-color:var(--ink);color:#fff5dc}.desttext{display:flex;flex:1;flex-direction:column;min-width:0}.desttext b{line-height:1.3}.desttext small{margin-top:2px}.dest>.icon{color:var(--soft);width:16px}.sidecards,.stack{display:grid;gap:14px}.panel,.lesson,.work,.glossdef{border:1px solid var(--line);border-radius:var(--rounded);background:var(--card);padding:clamp(16px,2.3vw,27px)}.panel h3,.panel h2{margin-bottom:8px}.panel p{color:var(--soft)}.linkcard{display:flex;align-items:center;gap:11px;padding:10px 0;text-decoration:none;text-align:left;border:0;background:transparent;font-size:.93rem;font-weight:600;width:100%}.linkcard>.icon:last-child{margin-left:auto;width:16px}.linkcard:hover span{text-decoration:underline}.sidecards .panel:first-child{background:#faeddf;border-color:#e5cbb7}.subtop{margin-bottom:18px}.subtop>p{color:var(--soft);margin-top:8px}.backrow{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}.back{background:transparent;padding:0;border:0;text-decoration:underline;text-underline-offset:3px;font-size:.85rem;color:var(--soft)}.tabs{border-bottom:1px solid var(--line);margin:15px 0 20px;gap:18px}.tab{border:0;border-bottom:3px solid transparent;background:transparent;border-radius:0;padding:8px 2px;color:var(--soft);font-weight:650}.tab.on{border-color:var(--clay);color:var(--ink)}.lesson+.lesson{margin-top:12px}.lesson h3{margin-bottom:6px}.lesson p,.example li,.prompt,.glossdef p,.feedback p,.textblock{white-space:pre-line;overflow-wrap:anywhere}.example{background:#eaf0e4;border:1px solid #c9d6bf;border-radius:var(--rounded);padding:20px 24px;margin-top:16px}.example h3{margin-bottom:8px}.example ol,.rubric{padding-left:1.4rem;margin:0}.example li+li,.rubric li+li{margin-top:7px}.work{max-width:100%;min-width:0}.work .kicker{color:var(--clay)}.work h2{font-size:1.85rem}.prompt{font-weight:560;font-size:1.08rem;margin:12px 0 15px}.options{display:grid;gap:8px}.option{display:flex;text-align:left;align-items:center;gap:10px;border:1px solid #c6cdbd;border-radius:8px;padding:10px 12px;cursor:pointer}.option:has(:checked){background:#e9efdf;border-color:#51816b}.option input{accent-color:var(--ink);width:17px;height:17px;margin:0}.answerinput,textarea,select,.search{max-width:100%;width:100%;border:1px solid #adbba9;border-radius:8px;background:#fffefc;padding:10px 12px}.answerinput{width:min(100%,580px)}textarea{display:block;min-height:104px}.code{font: .9rem/1.5 var(--mono);tab-size:4}.feedback,.hint{border-left:3px solid #92a98c;background:#eef2e8;padding:12px 15px;margin:14px 0;border-radius:0 8px 8px 0}.feedback.review,.hint{border-color:#c58253;background:#fbefdf}.feedback strong{display:block;margin-bottom:4px}.feedback p,.hint{font-size:.96rem}.rail{border-top:1px solid var(--line);padding-top:13px;margin-top:16px}.tiny{font-size:.8rem}.chip{display:inline-flex;background:var(--sage);border-radius:999px;color:#30523e;padding:3px 9px;font-size:.76rem;font-weight:650}.summaryline{display:flex;justify-content:space-between;gap:12px;padding:6px 0}.meter{height:7px;overflow:hidden;border-radius:5px;background:#dde3d4;margin:9px 0 12px}.meter div{height:100%;background:#567e60}.qlist{display:grid;gap:4px;margin-top:9px}.qjump{border:0;border-radius:5px;background:transparent;text-align:left;font-size:.84rem;padding:5px 6px;line-height:1.3}.qjump:hover,.qjump.on{background:var(--sage)}.qjump small{color:var(--soft)}.searchwrap{display:flex;align-items:center;gap:10px;margin:12px 0 18px}.search{width:min(100%,560px)}.definitions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.glossdef{padding:15px 18px}.glossdef h3{margin:4px 0}.toolnotes{padding:12px 0;color:var(--soft)}.gridcells{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;margin:14px 0}.cell{min-width:42px;display:grid;place-items:center;gap:3px;border:1px solid var(--line);border-radius:7px;background:#fafbf4;padding:5px}.cell small{font: .73rem var(--mono);color:var(--soft)}.cell b{font:700 .96rem var(--mono);color:var(--ink)}.picked,.cell[aria-pressed=true]{background:#f6e2ce;border-color:var(--clay)}.keytile{background:var(--ink);color:#fff7e2;font:600 .99rem var(--mono);border-color:var(--ink)}.heapviz{max-width:450px;width:100%;display:block;margin:auto;overflow:visible}.heapviz .hnode{cursor:pointer}.heapviz .hnode:focus-visible{outline:none}.heapviz .hnode:focus-visible circle{stroke-width:4;stroke:var(--clay)}.labedit{display:flex;align-items:end;gap:9px;flex-wrap:wrap}.labedit label{display:grid;font-size:.9rem;gap:4px}.smallcode,pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef0e7;border-radius:7px;padding:10px;font: .9rem/1.5 var(--mono);margin:10px 0}.nolink{color:var(--soft)}.resource-links{display:grid;gap:5px}.termcount{margin-bottom:12px}.empty{padding:18px;color:var(--soft)}details{margin:10px 0}summary{cursor:pointer;color:var(--ink);font-weight:600}.src{font-size:.87rem;color:var(--soft);margin-top:14px}.savewarn{color:#8b3518;font-size:.83rem}footer{border-top:1px solid var(--line);padding-top:14px;padding-bottom:24px;display:flex;justify-content:space-between;gap:10px;color:var(--soft);font-size:.79rem}
+@media(max-width:840px){.columns{grid-template-columns:minmax(0,1fr) minmax(205px,.58fr);gap:13px}.track{gap:12px;grid-template-columns:minmax(148px,.8fr) minmax(170px,1.1fr) minmax(150px,.7fr)}.navbtn{padding:8px}.track-label{gap:7px}.track-label>.icon{display:none}.hero{grid-template-columns:minmax(0,1fr) minmax(130px,23%)}}@media(max-width:660px){.mast-in{min-height:48px}.brand{font-size:1.04rem;gap:6px}.brandmark{height:27px;width:27px}.brandmark .icon{width:18px;height:18px}.navbtn{padding:6px;font-size:.76rem;gap:3px}.navbtn .icon{display:none}.track{grid-template-columns:1fr auto;gap:6px 10px;padding-top:9px;padding-bottom:9px;min-height:0}.track strong{font-size:.82rem}.track-right{grid-column:2;grid-row:1}.track small{font-size:.68rem}.routebar{grid-column:1/-1;grid-row:2;margin:2px 5px 1px}.stop{height:21px;width:21px;border-width:1px;font-size:.68rem}.stop[aria-current=step]{outline-offset:2px}.track-current{max-width:54vw}.track-right small{max-width:40vw}.hero{padding:19px;grid-template-columns:minmax(0,1fr) 75px;margin-bottom:19px}.hero h1{font-size:2.55rem}.hero p{font-size:.91rem}.tree-diagram{min-width:85px}.columns,.definitions{grid-template-columns:1fr}.section-head{margin-bottom:10px}main{padding-top:17px}.dest{padding:11px 12px}.sidecards{margin-top:4px}.kicker{font-size:.65rem}.tabs{gap:12px}.tab{font-size:.88rem}.mast .wrap{padding-left:10px;padding-right:7px}.actions{gap:6px}footer{flex-wrap:wrap}}@media(max-width:395px){.brand>span:last-child{font-size:.91rem}.navbtn{font-size:.73rem;padding:5px 4px}.hero{grid-template-columns:1fr}.tree-diagram{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
+
+.pinned{position:sticky;top:0;z-index:22}.pinned #sticky{position:static}html{scroll-padding-top:158px}@media(max-width:660px){html{scroll-padding-top:146px}}
+.te-editor{--te-ink:#173f39;--te-paper:#fffdf8;--te-line:#c7d5c7;--te-orange:#a9461e;display:grid;gap:.75rem;min-width:0;padding:clamp(.75rem,2vw,1.2rem);border:1px solid var(--te-line);border-radius:17px;background:var(--te-paper);color:var(--te-ink);text-align:left}
+.te-header,.te-history,.te-chips,.te-actions,.te-controls,.te-entry,.te-freecheck{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem}
+.te-header,.te-controls{justify-content:space-between;gap:.6rem}
+.te-heading{font-size:1.05rem;line-height:1.3}.te-editor .te-guide,.te-editor .te-message{margin:0;line-height:1.45;font-size:.9rem;color:#36564e}.te-editor .te-message:empty{display:none}
+.te-editor .te-message{border-left:3px solid #c56c36;background:#f8f2e7;padding:.55rem .75rem;border-radius:0 .4rem .4rem 0}
+.te-editor .te-tool,.te-editor .te-chip,.te-editor .te-node,.te-editor .te-port{box-sizing:border-box;font:inherit;font-weight:650;box-shadow:none;cursor:pointer;text-transform:none;letter-spacing:normal;touch-action:manipulation;line-height:1.15;margin:0}
+.te-editor .te-tool{background:white;color:var(--te-ink);border:1px solid #aabbae;border-radius:9px;padding:.47rem .68rem;font-size:.82rem;min-height:32px}
+.te-editor .te-tool:disabled{opacity:.45;cursor:default}.te-editor .te-tool:hover:not(:disabled){background:#eff4ea}
+.te-editor :is(button,input,select,.te-view):focus-visible{outline:3px solid #b44b20;outline-offset:2px}
+.te-shelf{border:1px dashed #a7bba8;padding:.55rem .68rem;border-radius:10px;background:#f3f6ee}.te-caption{font:inherit;font-weight:650;line-height:1.3;font-size:.82rem;color:#294b41}.te-chips{margin-top:.45rem;min-height:30px}
+.te-shelf-empty{font-size:.82rem;color:#53655d}.te-editor .te-chip{display:inline-flex;align-items:center;gap:.3rem;border:1px solid #8fa99a;border-radius:8px;background:white;color:var(--te-ink);padding:.36rem .58rem;max-width:100%;min-height:32px;cursor:grab}
+.te-key{overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}.te-size,.te-colorletter{font-size:.63rem;opacity:.94;font-weight:700}.te-size{border-left:1px solid currentColor;padding-left:.26rem}
+.te-editor .te-selected,.te-editor .te-over,.te-dragging .te-over{outline:3px solid #c65521;outline-offset:2px}
+.te-entry,.te-freecheck{align-items:flex-end}.te-field{display:grid;gap:.25rem}.te-editor .te-input{background:white;color:var(--te-ink);padding:.42rem .55rem;min-height:34px;border:1px solid #aabbae;border-radius:8px;font:inherit;font-size:.87rem;width:auto;max-width:100%;margin:0}
+.te-view{max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid #d4ded1;border-radius:12px;background-color:#f9faf4;background-image:radial-gradient(#ccd7c8 1px,transparent 1px);background-size:14px 14px}
+.te-surface{position:relative;margin:10px auto;max-width:none}.te-surface svg{position:absolute;inset:0;overflow:visible;pointer-events:none;max-width:none;height:100%}.te-surface svg line{stroke:#7e9589;stroke-width:1.8}
+.te-surface>.te-node,.te-surface>.te-port{position:absolute;transform:translate(-50%,-50%)}
+.te-editor .te-node{display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #376457;border-radius:13px;background:#e2ecdc;color:#173f39;font-size:.93rem;padding:2px 4px;height:43px;cursor:grab}
+.te-editor .te-node.te-black,.te-editor .te-chip.te-black{color:#fff;background:#283b39;border-color:#283b39}.te-editor .te-node.te-red,.te-editor .te-chip.te-red{color:white;background:#a2343d;border-color:#a2343d}
+.te-editor .te-port{display:inline-grid;place-items:center;width:29px;height:27px;border:1px dashed #80958a;border-radius:7px;color:#335649;background:#fffef8;padding:0;font-size:.7rem;font-weight:700;cursor:crosshair}
+.te-editor .te-port:hover,.te-editor .te-port.te-over{border-color:#a34620;background:#fff1df}.te-editor .te-port.te-rootport{width:auto;min-width:112px;height:42px;font-size:.88rem}
+.te-emptyroot{min-height:94px;display:grid;place-items:center}.te-controls{border-top:1px solid #dce4d8;padding-top:.6rem}
+@media(max-width:550px){.te-editor{padding:.65rem}.te-editor .te-heading{font-size:.98rem}.te-editor .te-tool{min-height:36px}.te-editor .te-guide{font-size:.84rem}.te-controls{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="ico-route" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h8a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h8"/></symbol>
+<symbol id="ico-book" viewBox="0 0 24 24"><path d="M12 5.5C9.5 4 5 3.5 2.5 4.5v15c3-1 7-.5 9.5 1 2.5-1.5 6.5-2 9.5-1v-15c-3-1-7-.5-9.5 1Zm0 0v15"/></symbol>
+<symbol id="ico-tool" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.8"/><circle cx="5" cy="18" r="2.8"/><circle cx="19" cy="18" r="2.8"/><path d="m10.5 7.5-4 8m7-8 4 8"/></symbol>
+<symbol id="ico-page" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6ZM14 3v5h4M9 12h6m-6 4h6"/></symbol>
+<symbol id="ico-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+<symbol id="ico-pin" viewBox="0 0 24 24"><path d="M19 9c0 6-7 12-7 12S5 15 5 9a7 7 0 0 1 14 0Z"/><circle cx="12" cy="9" r="2"/></symbol>
+<symbol id="ico-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="ico-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></symbol>
+</defs></svg>
+<a class="skip" href="#main">Aller au contenu</a>
+<div class="pinned"><header class="mast"><div class="wrap mast-in"><button type="button" id="brand" class="brand" aria-label="Accueil de la révision"><span class="brandmark"><svg class="icon"><use href="#ico-tool"/></svg></span><span>Atelier de révision</span></button><nav aria-label="Navigation principale" id="nav"></nav></div></header>
+<div id="sticky"><div id="tracker" class="wrap track"></div></div>
+</div><main id="main" class="wrap" tabindex="-1"></main>
+<footer class="wrap"><span>IFT-2008 / GLO-2100</span><span>Structures de données et algorithmes</span></footer>
+<template id="tree-diagram"><svg viewBox="0 0 270 162" class="tree-diagram" role="img" aria-label="Arbre binaire de recherche. La racine 8 a deux fils, 4 et 12. Le nœud 4 a deux fils, 2 et 6.">
+<g fill="none" stroke="#728d76" stroke-width="2.5"><path d="M148 28 87 78m61-50 65 50M87 78l-45 53m45-53 45 53"/></g>
+<g stroke="#45654e" stroke-width="2" fill="#f5f6e9"><circle cx="87" cy="78" r="21"/><circle cx="213" cy="78" r="21"/><circle cx="42" cy="131" r="19"/><circle cx="132" cy="131" r="19"/><circle cx="148" cy="28" r="23" fill="#234d41"/></g>
+<g text-anchor="middle" dominant-baseline="central" fill="#234d41" font-family="ui-monospace, monospace" font-size="17"><text x="148" y="28" fill="#fff8e8">8</text><text x="87" y="78">4</text><text x="213" y="78">12</text><text x="42" y="131">2</text><text x="132" y="131">6</text></g></svg></template>
+<script>(() => {
+  "use strict";
+  const lesson = (title, text) => ({title, text});
+  const choice = (prompt, options, answer, tip, why) => ({kind: "choice", prompt, options, answer, tip, why});
+  const text = (prompt, answer, tip, why) => ({kind: "text", prompt, answer, tip, why});
+  const code = (prompt, answer, tip, why) => ({kind: "code", prompt, answer, tip, why});
+  const explain = (prompt, answer, tip, why) => ({kind: "explain", prompt, answer, tip, why});
+
+  window.finalModules = [
+    {
+      name: "Fonctions de dispersion et collisions", short: "Dispersion", chapter: "Chapitre 6 · Semaine 10",
+      source: "Chap6.pdf · Chap6-TableDispersion.pdf · ExercicesHachage, exercices 2 et 4",
+      lessons: [
+        lesson("Trouver la bonne case", "Un dictionnaire associe une clé à une valeur. Pour retrouver une traduction, on pourrait comparer le mot à chaque entrée. Une table de dispersion calcule plutôt une adresse de départ à partir du mot. Avec N cases, les indices vont de 0 à N − 1. La clé permet ensuite de vérifier si on a trouvé la bonne entrée."),
+        lesson("Du code à l’indice", "La fonction de hachage combine deux étapes. Le code c(x) transforme la clé x en entier. La compression C ramène cet entier dans le tableau. Avec C(e) = e mod 7, les codes 13 et 20 donnent tous deux la case 6. Deux clés distinctes qui obtiennent le même indice produisent une collision."),
+        lesson("Hacher une chaîne", "Additionner les codes des lettres donne la même somme pour « sel » et « les ». Le code polynomial fait compter leur position. En lisant de gauche à droite, la règle de Horner répète v ← a × v + code(lettre), en partant de v = 0. On choisit par exemple a = 37, puis on compresse le résultat. Le calcul coûte O(|x|) pour une chaîne de |x| caractères."),
+        lesson("Quand peut-on espérer O(1) ?", "Si la fonction répartit bien les clés et que la charge reste bornée, le nombre moyen de cases ou d’entrées examinées reste constant. Le calcul du code d’une longue clé conserve son propre coût. Si toutes les clés arrivent dans la même liste, une recherche peut comparer n entrées."),
+        lesson("Universel, parfait et STL", "En hachage universel, on tire une fonction d’une famille conçue pour que deux clés distinctes entrent en collision avec probabilité au plus 1/N. Un hachage parfait convient à un ensemble de clés connu et fixe et évite les collisions sur cet ensemble. En C++, unordered_set stocke des clés et unordered_map associe clés et valeurs. Deux clés considérées égales doivent avoir le même code de hachage.")
+      ],
+      example: {title: "Deux lettres et une table de sept cases", steps: [
+        "Posons A = 1, B = 2 et choisissons a = 3 pour calculer à la main. Pour AB, les valeurs successives de v sont 1, puis 3 × 1 + 2 = 5.",
+        "Pour BA, on obtient 2, puis 3 × 2 + 1 = 7. La compression donne 5 mod 7 = 5 pour AB et 7 mod 7 = 0 pour BA.",
+        "Si on avait simplement additionné les lettres, les deux mots auraient obtenu 3. Le calcul polynomial tient compte de l’ordre, même si d’autres clés peuvent encore entrer en collision."
+      ]},
+      questions: [
+        text("Une table a 11 cases et h(x) = x mod 11. À quel indice commence la recherche de 38 ?", ["5"], "Enlève à 38 le plus grand multiple de 11 qui ne le dépasse pas.", "38 = 3 × 11 + 5. Le reste 5 désigne bien un indice entre 0 et 10."),
+        choice("Deux clés distinctes ont les codes 14 et 24. Avec C(e) = e mod 10, que se passe-t-il ?", ["Elles sont égales.", "Leurs codes sont différents, mais leurs indices entrent en collision.", "La seconde clé est automatiquement rejetée."], 1, "Calcule séparément les deux restes.", "14 et 24 donnent l’indice 4. Le test d’égalité sur les clés permet encore de distinguer les deux entrées."),
+        text("A = 1 et C = 3. Pour la chaîne CA, calcule l’indice par Horner avec a = 4 et N = 7.", ["6"], "Traite d’abord C, puis multiplie le résultat par 4 avant d’ajouter A.", "La lecture de C donne 3. La lecture de A donne 4 × 3 + 1 = 13. Enfin, 13 mod 7 = 6."),
+        choice("Une table bien répartie double son nombre d’entrées, mais conserve la même charge. On hache une chaîne de longueur L par Horner. De quoi dépend le nombre d’étapes de ce calcul ?", ["Du nombre d’entrées dans la table.", "De la longueur L de la chaîne.", "Du nombre de collisions observées auparavant."], 1, "Regarde ce que parcourt la boucle de Horner.", "Horner effectue un passage sur les caractères. Le calcul du code coûte O(L), avant même le premier accès à la table."),
+        choice("Un compilateur connaît d’avance toutes ses clés réservées. Quelle stratégie vise directement l’absence de collisions sur cet ensemble fixe ?", ["Le sondage linéaire.", "Le hachage universel.", "Le hachage parfait."], 2, "Cherche la stratégie construite spécialement pour les clés connues.", "Une fonction parfaite associe des indices distincts aux clés de l’ensemble fixé. Une famille universelle fournit une borne de probabilité de collision."),
+        explain("Une équipe additionne les codes des lettres pour hacher des mots. Explique en deux phrases un problème de ce choix et comment Horner peut aider.", ["Donner deux permutations qui ont la même somme.", "Expliquer que la multiplication avant l’addition donne un poids différent aux positions."], "Essaie une paire de mots comme « lac » et « cal ».", "« lac » et « cal » donnent la même somme parce qu’ils contiennent les mêmes lettres. Horner multiplie le résultat partiel avant d’ajouter chaque caractère, ce qui fait intervenir la position des lettres.")
+      ],
+      terms: [
+        ["Table de dispersion (table de hachage)", "Structure de dictionnaire qui calcule une adresse à partir d’une clé et applique une stratégie de résolution des collisions."],
+        ["Clé", "Information utilisée pour retrouver une entrée ou sa valeur associée."], ["Fonction de hachage", "Fonction h qui associe une clé à un indice entre 0 et N − 1."],
+        ["Code de hachage", "Entier calculé à partir d’une clé avant de tenir compte de la taille du tableau."], ["Compression", "Transformation du code de hachage en un indice valide, souvent par modulo N."],
+        ["Collision", "Situation où deux clés distinctes obtiennent le même indice."], ["Modulo", "Pour des entiers positifs, x mod N est le reste de la division de x par N. Un multiple de N donne 0."],
+        ["Règle de Horner", "Évaluation d’un polynôme par multiplications et additions successives. Pour une chaîne, v ← a × v + code du caractère."],
+        ["Hachage universel", "Choix aléatoire d’une fonction dans une famille où, pour deux clés distinctes fixées, la probabilité de collision est au plus 1/N."],
+        ["Hachage parfait", "Hachage sans collision sur un ensemble fixé de clés."], ["unordered_map", "Conteneur associatif C++ non ordonné. La recherche par clé est en moyenne constante sous les hypothèses usuelles du hachage."]
+      ]
+    },
+    {
+      name: "Résoudre les collisions et redimensionner", short: "Sondages", chapter: "Chapitre 6 · Semaine 10",
+      source: "Chap6.pdf · ExercicesHachage · Captures du 1er décembre, 09 h 28 à 10 h 04",
+      lessons: [
+        lesson("Une liste par case", "En chaînage externe, la case h(x) contient une liste. Pour chercher x, on parcourt cette liste en comparant les clés. Pour retirer x, on retire son maillon. Avec n entrées et N cases, λ = n/N mesure la longueur moyenne des listes. Dans l’implantation du cours, on agrandit lorsque λ dépasse 1."),
+        lesson("Une suite de cases pour une seule clé", "En adressage ouvert, chaque case reçoit au plus une entrée. On garde la même clé pendant tous les essais. i compte les tentatives à partir de 0. Pour h(x) = 4 et N = 7, le sondage linéaire visite 4, 5, 6, 0… Le modulo ramène au début. Des blocs contigus de cases occupées peuvent se former, c’est le regroupement primaire."),
+        lesson("Quadratique et double hachage", "Le quadratique essaie (h(x) + i²) mod N. Les écarts depuis l’adresse de départ sont 0, 1, 4, 9… Deux clés ayant le même départ suivent la même suite, d’où le regroupement secondaire. Le double hachage essaie (h₁(x) + i × h₂(x)) mod N. La deuxième fonction, calculée avec la même clé, donne le pas. Un pas premier avec N permet de visiter toute la table."),
+        lesson("Extraire un vrai pas du modulo", "Si N = 11 et R = 7, on peut choisir h₂(x) = 7 − (x mod 7). Pour x = 42, le reste de 42 ÷ 7 vaut bien 0, donc le pas vaut 7 − 0 = 7. Le premier essai, i = 0, ajoute zéro pas. Le suivant, i = 1, en ajoute un. Si le pas était un multiple de N, chaque essai ramènerait à l’adresse de départ."),
+        lesson("Retirer sans interrompre la recherche", "Une case ACTIVE contient une clé, une case DELETED garde la trace d’une suppression et une case EMPTY n’a jamais servi depuis la construction de cette table. On poursuit après DELETED. Dès qu’on rencontre EMPTY sur la suite de recherche, la clé est absente. Une insertion qui interdit les doublons peut mémoriser le premier DELETED et vérifier la suite avant de réutiliser la case."),
+        lesson("Rehachage et garantie d’insertion", "Pour le quadratique du cours, une taille N première et au moins la moitié des cases EMPTY avant une insertion garantissent une place. Les cases DELETED peuvent s’accumuler malgré peu de clés actives. Le rehachage reconstruit une table en y réinsérant seulement les clés actives avec la nouvelle taille. Cette opération coûte O(n) lorsque taille et nombre de clés sont du même ordre et que les insertions sont constantes en moyenne. Un agrandissement géométrique répartit ce coût sur plusieurs opérations.")
+      ],
+      example: {title: "Deux tentatives pour insérer 42", steps: [
+        "Table de taille 11, h₁(x) = x mod 11 et h₂(x) = 7 − (x mod 7). La case 9 contient déjà 20. Pour 42, le départ vaut 9 et le pas vaut 7.",
+        "Essai i = 0. (9 + 0 × 7) mod 11 = 9. On compare les clés, et 20 diffère de 42.",
+        "Essai i = 1. (9 + 1 × 7) mod 11 = 5. La case 5 est EMPTY, donc on y dépose 42. Si 20 est ensuite supprimé, la recherche de 42 traverse 9 marquée DELETED et continue jusqu’à 5."
+      ]},
+      questions: [
+        text("En chaînage externe, une table de 12 cases contient 9 clés. Quel est son facteur de charge ?", ["9/12","3/4","0,75","0.75","75%","75 %"], "Le numérateur compte les clés et le dénominateur compte les cases.", "λ = n/N = 9/12 = 0,75. Certaines listes peuvent être plus longues que cette moyenne."),
+        choice("Avec N = 7 et h(x) = x mod 7, on insère 3, 10 et 17 par chaînage externe. Où faut-il chercher 17 ?", ["Dans la liste de la case 3.", "À l’indice 5 après deux collisions.", "Dans toutes les listes."], 0, "Les trois clés ont le même reste.", "Les clés 3, 10 et 17 appartiennent à la liste de la case 3. Leur ordre dans cette liste dépend de la manière d’y insérer."),
+        text("On veut loger 12 clés en sondage quadratique et conserver après insertion au moins la moitié des cases EMPTY. Quelle est la plus petite taille première convenable ?", ["29"], "Il faut au moins deux cases par clé, puis choisir le premier nombre premier admissible.", "Il faut N ≥ 24. Les entiers 24 à 28 sont composés, puis 29 est premier. Après les 12 insertions, 17 cases sont encore EMPTY."),
+        choice("Avec h₁(x) = 3, N = 7 et h₂(x) = 7, quelles cases visite le double hachage ?", ["3, 4, 5, 6…", "3, 0, 3, 0…", "3, 3, 3…"], 2, "Compare les restes de 3, de 10 et de 17 lorsqu’on les divise par 7.", "Ajouter 7 ne change jamais le reste modulo 7. Une case libre ailleurs resterait inaccessible avec ce pas."),
+        explain("Dans une table à sondage linéaire, la recherche d’une clé rencontre d’abord DELETED, puis une autre clé, puis EMPTY. Explique pourquoi elle peut s’arrêter à ce moment.", ["Expliquer que la recherche reproduit la suite utilisée à l’insertion.", "Distinguer une case ayant déjà servi d’une case jamais utilisée.", "Conclure que la clé cherchée est absente."], "Imagine à quel endroit on aurait pu déposer cette clé si elle avait été insérée.", "DELETED peut cacher une collision ancienne qui a poussé la clé plus loin. En revanche, l’insertion aurait rencontré la case EMPTY avant toute position ultérieure. On peut donc conclure à l’absence de la clé."),
+        choice("Une table passe de N = 7 à N = 17, avec h(x) = x mod N. Quel geste garde les recherches correctes ?", ["Copier les cases aux mêmes indices.", "Réinsérer les clés actives selon les nouveaux indices.", "Changer seulement le compteur de cases."], 1, "Calcule les deux adresses de 20.", "20 mod 7 vaut 6, alors que 20 mod 17 vaut 3. Le rehachage reconstruit les suites de sondage et élimine les marqueurs DELETED.")
+      ],
+      terms: [
+        ["Chaînage externe", "Chaque indice désigne une liste qui peut contenir plusieurs clés."], ["Adressage ouvert", "Les clés sont stockées directement dans les cases du tableau. Une collision déclenche une suite d’essais."],
+        ["Facteur de charge (taux d’occupation)", "λ = n/N, avec n clés actives et N cases. En présence de suppressions, on surveille aussi les cases qui ont déjà servi."],
+        ["Sondage linéaire", "Essai i à l’indice (h(x) + i) mod N."], ["Sondage quadratique", "Essai i à l’indice (h(x) + i²) mod N."],
+        ["Double hachage", "Essai i à l’indice (h₁(x) + i × h₂(x)) mod N, avec h₂(x) comme pas."],
+        ["Regroupement primaire", "Formation de blocs de cases occupées qui s’allongent avec le sondage linéaire."], ["Regroupement secondaire", "Des clés ayant le même départ suivent toute la même suite de sondage, par exemple avec le quadratique."],
+        ["ACTIVE / DELETED / EMPTY", "Case contenant une entrée active / case libérée après une suppression / case jamais utilisée depuis la construction ou le dernier rehachage."],
+        ["Rehachage", "Reconstruction d’une table par réinsertion des clés actives. Les adresses sont recalculées avec la taille de destination."],
+        ["Coût amorti", "Coût total d’une suite d’opérations rapporté au nombre d’opérations. Un agrandissement occasionnel peut être cher alors que le coût amorti reste faible."]
+      ]
+    },
+    {
+      name: "Arbres binaires, parcours et expressions", short: "Parcours", chapter: "Chapitre 7 · Semaines 10 et 11",
+      source: "Chap7.pdf · ExercicesArbresEtMonceaux, exercices 1 à 6 · Captures de 10 h 22 et de 10 h 36",
+      lessons: [
+        lesson("Lire un arbre", "La racine n’a aucun parent. Ses enfants commencent chacun un sous-arbre. Un nœud sans enfant est une feuille. Les ancêtres se trouvent sur le chemin qui mène à la racine. Le degré d’un nœud compte ses enfants et celui de l’arbre est le plus grand de ces degrés. Un arbre binaire autorise au plus deux enfants par nœud, avec une place gauche et une place droite distinctes."),
+        lesson("Compter les arêtes", "La profondeur (ou niveau, avec racine au niveau 0) compte les arêtes depuis la racine. La hauteur compte les arêtes sur le plus long chemin descendant jusqu’à une feuille. Dans la chaîne A → B → C, B a profondeur 1 et hauteur 1, C a profondeur 2 et hauteur 0. La convention du cours donne −1 au sous-arbre vide."),
+        lesson("Choisir le moment où on visite le père", "En pré-ordre (priorité au père), on visite le nœud, puis le sous-arbre gauche, puis le droit. En ordre symétrique (en-ordre), on fait gauche, nœud, droite. En post-ordre (priorité aux fils), on fait gauche, droite, nœud. Chaque appel traite tout le sous-arbre correspondant. En largeur, on utilise une file pour avancer niveau par niveau."),
+        lesson("Reconstruire à partir de deux parcours", "Avec des clés distinctes, le premier élément du pré-ordre est la racine. Dans le symétrique, cette racine sépare exactement les deux sous-arbres. Leur taille permet de couper le reste du pré-ordre au bon endroit. Recommence sur chaque morceau. Avec un post-ordre et un symétrique, utilise le dernier élément du post-ordre comme racine."),
+        lesson("Écrire une expression avec un arbre", "Un opérateur interne prend ses opérandes dans ses sous-arbres. Pour la racine × dont le fils gauche est le sous-arbre (8 − 3) et le fils droit vaut 2, les parcours donnent × − 8 3 2 en préfixe et 8 3 − 2 × en postfixe (notation polonaise inverse, RPN). En infixe, garde les parenthèses qui rendent la structure explicite."),
+        lesson("Parcours récursif en C++", "Le cas de base est un pointeur nul. Un appel récursif explore le sous-arbre gauche, un autre le droit. Place le traitement du nœud avant, entre ou après ces appels selon le parcours demandé. Avec n nœuds et un traitement constant par nœud, chaque parcours coûte Θ(n). La pile d’appels peut atteindre la hauteur de l’arbre plus un.")
+      ],
+      example: {title: "Retrouver les liens à partir de cinq lettres", steps: [
+        "Le pré-ordre est M F H T R et le symétrique est F H M R T. La première lettre du pré-ordre, M, devient racine.",
+        "Dans le symétrique, F H se trouve à gauche de M et R T à droite. Le pré-ordre du côté gauche est donc F H et celui du côté droit est T R.",
+        "F est la racine à gauche et H son fils droit. T est la racine à droite et R son fils gauche. Le post-ordre qui en résulte est H F R T M."
+      ]},
+      questions: [
+        text("Dans l’arbre A dont B est le fils gauche et C le fils droit, B possède un fils droit D. Quelle est la profondeur de D, avec la racine au niveau 0 ?", ["2"], "Écris le chemin A → B → D et compte ses arêtes.", "Le chemin compte deux arêtes. D est aussi une feuille de hauteur 0."),
+        text("La racine est M. Ses fils sont F à gauche et T à droite. F possède seulement un fils droit H. Écris le post-ordre avec une espace entre les lettres.", ["H F T M","H,F,T,M","H-F-T-M","HFTM","H → F → T → M"], "Dans le sous-arbre de F, visite H avant F.", "Le sous-arbre gauche donne H F. Le sous-arbre droit donne T. La racine M termine le post-ordre."),
+        text("Les clés sont distinctes. Le parcours symétrique est B D F K P T et le pré-ordre est K D B F T P. Quelle est la racine du sous-arbre droit ?", ["T"], "Sépare le parcours symétrique autour de K, puis lis le premier élément du pré-ordre réservé au groupe de droite.", "À droite de K, le symétrique contient P T. Leur pré-ordre est T P, donc T est la racine du sous-arbre droit."),
+        text("Calcule la valeur de l’expression postfixe « 9 4 − 2 × ».", ["10"], "Quand tu rencontres l’opérateur −, utilise les deux derniers opérandes dans leur ordre d’apparition.", "On calcule d’abord 9 − 4 = 5, puis 5 × 2 = 10."),
+        code("Dans un parcours symétrique, chaque nœud est de type Noeud et porte le champ info. Écris seulement la ligne manquante.\n\nif (n == nullptr) return;\nlister(n->gauche, v);\n/* ligne manquante */\nlister(n->droit, v);\n\nv est un std::vector<T>. Utilise push_back.", ["v.push_back(n->info);","v.push_back(n->info)","v.push_back((*n).info);","v.push_back((*n).info)"], "Le nœud courant doit être ajouté exactement entre les deux appels récursifs.", "v.push_back(n->info); enregistre la valeur du père après la visite du sous-arbre gauche et avant celle du droit."),
+        choice("Tu dois afficher les nœuds niveau par niveau en C++. Quelle structure garde les prochains nœuds dans l’ordre de découverte ?", ["Une pile LIFO.", "Une file FIFO.", "Un tas-max."], 1, "Les premiers enfants découverts doivent sortir avant les petits-enfants.", "Une file FIFO permet de retirer le prochain père et d’ajouter ses enfants à la fin. C’est le principe du parcours en largeur.")
+      ],
+      terms: [
+        ["Racine", "Nœud sans parent, au sommet d’un arbre non vide."], ["Feuille", "Nœud sans enfant réel. Dans les arbres rouge-noir, distinguer aussi les feuilles NIL."],
+        ["Sous-arbre", "Arbre formé d’un nœud choisi et de tous ses descendants."], ["Degré", "Pour un nœud, nombre d’enfants. Pour un arbre, plus grand degré de ses nœuds."],
+        ["Profondeur (niveau)", "Nombre d’arêtes entre la racine et le nœud, avec racine à profondeur 0."], ["Hauteur", "Longueur en arêtes du plus long chemin descendant jusqu’à une feuille. Une feuille a hauteur 0 et un sous-arbre vide a hauteur −1 dans ce cours."],
+        ["Pré-ordre (priorité au père)", "Visiter racine, sous-arbre gauche, sous-arbre droit."], ["Symétrique (en-ordre)", "Visiter sous-arbre gauche, racine, sous-arbre droit."],
+        ["Post-ordre (priorité aux fils)", "Visiter sous-arbre gauche, sous-arbre droit, racine."], ["Parcours en largeur", "Visiter les nœuds niveau par niveau en utilisant une file."],
+        ["Expression postfixe (RPN)", "Expression où chaque opérateur suit ses opérandes. Elle correspond au post-ordre d’un arbre d’expression."],
+        ["Arbre dégénéré", "Arbre dont les nœuds internes forment une chaîne, avec un seul enfant à chaque étape."]
+      ]
+    },
+    {
+      name: "Monceaux, files de priorité et tri par tas", short: "Monceaux", chapter: "Chapitre 7 · Semaine 11",
+      source: "Chap7.pdf · Chap7-ArbresEtMonceau.pdf · ExercicesArbresEtMonceaux · Captures de 10 h 57 et 11 h 03",
+      lessons: [
+        lesson("Reconnaître un tas-max", "Vérifie séparément la forme et les clés. L’arbre doit être binaire complet. Ses niveaux sont pleins sauf possiblement le dernier, qui se remplit de gauche à droite, sans trou. Chaque parent doit aussi porter une clé supérieure ou égale à celles de ses enfants. Le maximum est donc à la racine. Deux frères peuvent être dans n’importe quel ordre."),
+        lesson("Passer de l’arbre au tableau", "Écris les clés niveau par niveau, de gauche à droite. En numérotant à partir de 1, un nœud i a pour parent ⌊i/2⌋ s’il a un parent. Ses enfants éventuels sont 2i et 2i+1, tant que l’indice ne dépasse pas n. Le dernier parent est ⌊n/2⌋, les autres nœuds sont des feuilles. La hauteur vaut ⌊log₂ n⌋ pour n ≥ 1."),
+        lesson("Insérer et extraire", "Pour insérer, pose la nouvelle clé à la prochaine case libre et fais-la percoler vers le haut tant qu’elle dépasse son parent. Pour extraire le maximum, mets la dernière clé à la racine, raccourcis la zone active et fais-la percoler vers le bas avec le plus grand de ses enfants. Ces opérations parcourent au plus une branche, donc O(log n). Consulter le maximum coûte O(1)."),
+        lesson("Construire puis trier", "Pour construire le tas du bas vers le haut (bottom-up), traite les parents de ⌊n/2⌋ à 1 par percolation descendante. Les feuilles sont déjà des tas et beaucoup de parents sont près du bas, d’où O(n) pour la construction. Pour trier, échange le maximum avec le dernier élément de la zone active, retire cette case de la zone et rétablis le tas. La zone triée grandit par la droite. Le tri par tas coûte O(n log n) au pire."),
+        lesson("Fonctions STL et application du TP3", "Dans <algorithm>, make_heap construit le tas. Après push_back, push_heap remonte le nouvel élément. pop_heap déplace le maximum à la dernière case et restaure le tas sur le préfixe. Il faut encore pop_back pour retirer cette case du vecteur. sort_heap trie un tas. Dans suggereCorrections du TP3, le tas contient les indices de mots, ordonnés d’abord par score de similitude puis, à égalité, par ordre alphabétique. Ce vecteur commence à l’indice 0, ses enfants ont donc les indices 2i+1 et 2i+2.")
+      ],
+      example: {title: "Extraire 16 d’un tas-max", steps: [
+        "Le tableau actif est [16, 12, 9, 5, 11, 4], avec des indices de 1 à 6. Échange 16 et 4, puis retire la dernière case. La zone active est [4, 12, 9, 5, 11].",
+        "Les enfants de 4 sont 12 et 9. Échange avec 12, le plus grand, pour obtenir [12, 4, 9, 5, 11].",
+        "Les nouveaux enfants de 4 sont 5 et 11. Échange avec 11. Le tas restant est [12, 11, 9, 5, 4]. Dans un tri par tas, on conserverait 16 dans le suffixe trié."
+      ]},
+      questions: [
+        choice("Un arbre a 12 à la racine, 8 à gauche et 9 à droite. Seul 9 possède un enfant, qui vaut 2 à gauche. Est-ce un tas-max ?", ["Oui, car 12 est maximal.", "Oui, car chaque parent domine ses enfants.", "Non, car le dernier niveau comporte des trous à gauche."], 2, "Considère d’abord la disposition des cases du dernier niveau.", "L’ordre des clés est bon, mais les places des enfants de 8 sont vides alors qu’un enfant de 9 est présent. L’arbre ne satisfait pas la propriété de forme complète."),
+        text("Un monceau possède 13 clés. Quel est l’indice de son dernier parent si les positions commencent à 1 ?", ["6"], "Un parent doit avoir au moins un fils à la position 2i ≤ 13.", "⌊13/2⌋ = 6. La position 7 est déjà une feuille."),
+        text("On insère 14 dans le tas-max [12, 8, 10, 4, 7]. Après la percolation montante, quelle clé occupe la case 3 (indices à partir de 1) ?", ["12"], "14 commence en case 6. Suis le contenu des cases 6, 3 et 1 lors des échanges.", "14 dépasse 10 en case 3, puis 12 en case 1. Le tas obtenu est [14, 8, 12, 4, 7, 10]."),
+        choice("Pourquoi la construction bottom-up d’un tas prend-elle O(n) même si une percolation depuis la racine peut coûter O(log n) ?", ["Chaque clé remonte jusqu’à la racine.", "La majorité des nœuds ont peu de niveaux à descendre.", "On trie d’abord le tableau en O(n)."], 1, "Compte combien de feuilles ne demandent aucune percolation.", "Environ la moitié des nœuds sont des feuilles, environ un quart peuvent descendre d’un niveau, etc. La somme de ces distances est linéaire."),
+        code("v est un std::vector<int> non vide et forme un tas-max. Après std::pop_heap(v.begin(), v.end());, écris l’appel de méthode qui retire physiquement le maximum du vecteur.", ["v.pop_back();","v.pop_back()"], "Après pop_heap, le maximum se trouve à la fin du vecteur.", "v.pop_back(); raccourcit le vecteur. Le préfixe restant avait déjà été réorganisé en tas."),
+        text("Le tableau du tri par tas est [11, 7, 9, 4, 3 | 14, 18], où la barre sépare la zone active du suffixe trié. Quelle valeur est la prochaine à rejoindre le suffixe ?", ["11"], "La zone active forme un tas-max.", "Sa racine vaut 11. Elle est échangée avec la dernière case active avant la percolation dans le préfixe raccourci.")
+      ],
+      terms: [
+        ["Arbre binaire complet", "Chaque niveau est plein sauf possiblement le dernier, rempli de gauche à droite sans trou."], ["Monceau (tas-max)", "Arbre binaire complet où la clé d’un parent est supérieure ou égale à celles de ses enfants."],
+        ["Tas-min", "Arbre binaire complet où la clé d’un parent est inférieure ou égale à celles de ses enfants."],
+        ["File de priorité", "Structure qui permet de consulter ou retirer l’élément de priorité la plus élevée, indépendamment de son ordre d’arrivée, sauf règle de départage."],
+        ["Percolation montante", "Déplacer une valeur vers la racine en l’échangeant avec son parent tant que l’ordre du tas est violé."],
+        ["Percolation descendante", "Dans un tas-max, échanger une valeur avec son plus grand enfant tant que cet enfant la dépasse."],
+        ["Construction bottom-up", "Construire un tas par percolations descendantes depuis le dernier parent jusqu’à la racine, en O(n)."],
+        ["Tri par tas (heapsort)", "Construire un tas, puis déplacer successivement la racine à la fin de la zone active et restaurer le tas dans le préfixe."],
+        ["Plancher et plafond", "⌊x⌋ est le plus grand entier ≤ x. ⌈x⌉ est le plus petit entier ≥ x. Pour 9/2, ils valent respectivement 4 et 5."]
+      ]
+    },
+    {
+      name: "Arbres binaires de recherche", short: "ABR", chapter: "Chapitre 8 · Semaines 11 et 12",
+      source: "Chap8.pdf · Chap8-ArbreBinaireRecherche.pdf · ExercicesArbresEtMonceaux · Capture de 10 h 50",
+      lessons: [
+        lesson("Un intervalle pour chaque sous-arbre", "Dans un arbre binaire de recherche (ABR, ou BST), toutes les clés du sous-arbre gauche sont plus petites que celle du nœud, et toutes les clés du sous-arbre droit sont plus grandes. Le cours utilise ici des clés distinctes. Sous une racine 40, chaque descendant gauche doit rester inférieur à 40, même s’il se trouve à droite de son propre parent."),
+        lesson("Chercher et insérer", "Compare la cible à la clé courante. Une cible plus petite fait descendre à gauche, une cible plus grande fait descendre à droite. L’égalité termine la recherche. Un lien vide indique l’absence et c’est l’emplacement où l’on peut insérer la nouvelle feuille. La recherche suit une seule branche. Son pire coût est O(h+1), avec h la hauteur."),
+        lesson("Supprimer une clé", "Une feuille se retire directement. Un nœud à un seul enfant est remplacé par cet enfant. Pour deux enfants, choisis la convention de l’énoncé. Avec le successeur en ordre, prends le minimum du sous-arbre droit, obtenu en descendant tout à gauche de ce sous-arbre. Transfère ses données puis retire le nœud de remplacement de son ancienne place. Il peut avoir un fils droit, qu’il faut rattacher."),
+        lesson("Reconnaître et choisir une structure", "Un en-ordre strictement croissant caractérise l’ABR à clés distinctes. Une insertion de clés déjà triées dans un ABR ordinaire peut former une chaîne de hauteur n − 1. Un AVL borne la hauteur et garde les clés ordonnées. Pour parcourir des clés par ordre en C++, set et map sont des conteneurs ordonnés. La recherche par clé y prend O(log n).")
+      ],
+      example: {title: "Supprimer 40 en conservant ses deux sous-arbres", steps: [
+        "L’arbre a pour racine 40, avec 20 à gauche et 65 à droite. Sous 65, le fils gauche est 50. Sous 50, le fils droit est 55.",
+        "Le minimum à droite de 40 est 50. On place ses données à la racine. Il reste à retirer le 50 d’origine.",
+        "Son fils droit 55 remonte à sa place, comme fils gauche de 65. Le parcours symétrique devient 20, 50, 55, 65. Chaque clé est présente une seule fois."
+      ]},
+      questions: [
+        choice("Dans un arbre, 40 est la racine, 18 son fils gauche et 45 le fils droit de 18. Pourquoi l’ordre ABR échoue-t-il ?", ["18 est trop petit pour être fils de 40.", "45 dépasse la borne 40 imposée à tout le sous-arbre gauche.", "Un fils gauche ne pourrait jamais avoir de fils droit."], 1, "Suis le premier lien emprunté depuis 40 pour atteindre 45.", "45 est à gauche de 40 dans l’arbre entier. Même si 45 > 18 satisfait la comparaison locale, 45 > 40 viole la borne de l’ancêtre."),
+        text("Un ABR a pour racine 32, pour fils gauche 14 et pour fils droit 47. Les fils de 14 sont 6 et 22. Combien de clés compare-t-on pour trouver 22, en comptant la clé trouvée ?", ["3"], "Énumère les clés réellement rencontrées.", "La recherche examine 32, puis 14, puis 22. Elle n’explore ni 47 ni 6."),
+        text("La racine 28 a deux enfants. Dans son sous-arbre droit, 51 possède un fils gauche 37, qui possède un fils gauche 31. Le nœud 31 est une feuille. Quelle clé remplace 28 avec la convention du successeur ?", ["31"], "Pars une fois à droite de 28 puis va à gauche autant que possible.", "31 est la plus petite clé du sous-arbre droit de 28. C’est donc la clé qui le suit dans l’ordre symétrique."),
+        text("On insère les 9 clés 1 à 9 en ordre croissant dans un ABR vide, sans rotation. Quelle est sa hauteur en arêtes ?", ["8"], "La première clé devient la racine et chaque autre clé se place à droite de la précédente.", "Les 9 nœuds forment une chaîne de 8 arêtes. Une recherche infructueuse au-delà de 9 peut visiter les 9 nœuds."),
+        code("On interdit les doublons. v contient les clés dans l’ordre symétrique. Complète seulement le test avec un opérateur entre les deux expressions.\n\nfor (std::size_t i = 1; i < v.size(); ++i)\n    if (v[i] ___ v[i-1]) return false;\nreturn true;", ["<="], "Le test doit détecter une descente et aussi une égalité.", "Si v[i] <= v[i-1], la suite n’est pas strictement croissante. La boucle qui débute à 1 fonctionne aussi pour un vecteur vide."),
+        explain("Tu supprimes un mot à deux enfants du dictionnaire du TP3. Pourquoi faut-il déplacer les traductions en même temps que le mot du successeur ?", ["Identifier le couple clé et données associées.", "Expliquer l’effet sur une recherche de traduction si seule la clé est déplacée."], "Imagine que la clé change, mais que l’ancien vecteur de traductions reste sur place.", "Chaque vecteur de traductions appartient à une clé anglaise précise. Échanger les mots sans leurs vecteurs associerait les traductions au mauvais mot, même si le dessin respectait encore l’ordre des clés.")
+      ],
+      terms: [
+        ["Arbre binaire de recherche (ABR, BST)", "Arbre où, à chaque nœud, toutes les clés de gauche sont plus petites et toutes celles de droite sont plus grandes, avec les clés distinctes du cours."],
+        ["Successeur en ordre", "Plus petite clé strictement supérieure à la clé considérée. Si le nœud a un sous-arbre droit, c’est le minimum de ce sous-arbre."],
+        ["Prédécesseur en ordre", "Plus grande clé strictement inférieure à la clé considérée. Si le nœud a un sous-arbre gauche, c’est le maximum de ce sous-arbre."],
+        ["Minimum d’un ABR", "Dans un ABR non vide, clé atteinte en suivant les liens gauches aussi loin que possible depuis sa racine."],
+        ["set et map", "Conteneurs associatifs ordonnés en C++. set stocke des clés distinctes et map associe une valeur à chaque clé distincte."]
+      ]
+    },
+    {
+      name: "Arbres AVL et dictionnaire du TP3", short: "AVL et TP3", chapter: "Chapitre 8 · Semaine 12",
+      source: "Chap8.pdf · ExercicesArbresAVL · Captures de 11 h 17 à 11 h 43 · Dictionnaire.cpp du TP3 remis",
+      lessons: [
+        lesson("Calculer les hauteurs de bas en haut", "Un AVL est un ABR de type HB[1]. Pour chaque nœud, |hG − hD| ≤ 1. Calcule d’abord les feuilles, de hauteur 0, et compte −1 pour chaque sous-arbre vide. Puis h(n) = 1 + max(hG, hD). Le facteur signé hG − hD donne le côté lourd, son amplitude indique si une réparation est nécessaire."),
+        lesson("Trouver le nœud critique", "Insère la clé comme dans un ABR, puis remonte depuis la nouvelle feuille. Le premier ancêtre où le facteur atteint +2 ou −2 est le nœud critique. Regarde vers quel côté il penche, puis vers quel côté penche son enfant lourd. Ces deux directions nomment le cas. Une rotation préserve le parcours symétrique et modifie les liens."),
+        lesson("Quatre géométries", "Gauche-gauche est un zig-zig gauche, donc une rotation à droite autour du critique. Droite-droite est un zig-zig droit, donc une rotation à gauche. Gauche-droite est un zig-zag gauche, rotation à gauche sur le fils gauche puis à droite sur le critique. Droite-gauche est un zig-zag droit, rotation à droite sur le fils droit puis à gauche sur le critique."),
+        lesson("Rattacher le sous-arbre intermédiaire", "Dans un zig-zig gauche, appelle A le critique et B son fils gauche. Le sous-arbre droit de B contient des clés entre B et A. Il devient le sous-arbre gauche de A. Puis A devient fils droit de B. Mets à jour la hauteur de A avant celle de B et fais pointer le lien du parent vers B. Dans le TP3, NoeudDictionnaire*& permet à la rotation de réécrire ce lien, y compris m_racine."),
+        lesson("Retrait, propagation et coût", "Après un retrait ABR, remonte en recalculant les hauteurs. Si le côté gauche est trop haut et que son fils gauche penche à droite, utilise le zig-zag gauche. Sinon, y compris si ce fils est équilibré, un zig-zig gauche convient. La droite est le cas miroir. Après une suppression, une autre rotation peut être nécessaire plus haut. Le nombre minimal de nœuds à hauteur h vérifie f(h) = 1 + f(h−1) + f(h−2), avec f(−1)=0 et f(0)=1. Cette croissance borne la hauteur en O(log n)."),
+        lesson("Les méthodes du dictionnaire", "Le mot anglais est la clé et son vecteur contient les traductions distinctes. ajouteMot crée un nœud quand la clé est nouvelle. Pour une clé existante, il ajoute seulement une traduction qui manque. traduit renvoie un vecteur vide si le mot est absent. estArbreAVL parcourt l’arbre en largeur en comparant les hauteurs mémorisées des enfants. Cette vérification suppose ces hauteurs exactes et contrôle l’équilibre HB[1]."),
+        lesson("Mémoire et récursion en C++", "Une copie profonde alloue de nouveaux nœuds et copie mot, traductions et liens récursivement. Deux objets doivent pouvoir vivre et être détruits indépendamment. Pour détruire, traite les enfants avant delete sur le parent, puis remets le pointeur à nullptr. L’auxiliaire peut recevoir le pointeur par référence pour changer le lien de l’appelant.")
+      ],
+      example: {title: "Insérer 25 entre 15 et 40", steps: [
+        "Insère 40, 15 et 25 dans cet ordre. La nouvelle feuille 25 se place à droite de 15. Après insertion, 15 a hauteur 1 et 40 a facteur +2.",
+        "Depuis 40, le chemin vers la feuille tourne à gauche puis à droite. C’est un zig-zag gauche. Une rotation à gauche autour de 15 fait remonter 25, avec 15 à sa gauche.",
+        "Une rotation à droite autour de 40 place 25 à la racine, 15 à gauche et 40 à droite. Les feuilles ont hauteur 0 et 25 a hauteur 1. Le symétrique reste 15, 25, 40."
+      ]},
+      questions: [
+        text("Un nœud a un sous-arbre gauche de hauteur 0 et un sous-arbre droit de hauteur 2. Quel est son facteur signé hG − hD ?", ["-2","−2"], "L’ordre de la soustraction compte.", "0 − 2 = −2. Le signe négatif indique que le côté droit est plus haut et l’amplitude 2 impose une réparation dans un AVL."),
+        choice("On insère 12, 34, 20 dans un AVL vide. Quelle réparation faut-il appliquer au premier nœud critique ?", ["Zig-zig droit autour de 12.", "Zig-zag droit autour de 12.", "Zig-zag gauche autour de 34."], 1, "Depuis 12, note les deux directions qui mènent à 20.", "Le chemin fait droite puis gauche. On tourne à droite autour de 34, puis à gauche autour de 12. 20 devient la racine."),
+        choice("Après une suppression AVL, un nœud a un facteur +2 et son fils gauche a un facteur 0. Quelle réparation convient à ce nœud ?", ["Un zig-zig gauche.", "Un zig-zag gauche.", "Aucune réparation puisque le fils est équilibré."], 0, "Le cas de l’enfant équilibré peut apparaître après une suppression.", "Le côté gauche est trop haut et son enfant ne penche pas vers la droite. Une rotation simple à droite autour du nœud critique rétablit l’équilibre local."),
+        code("Dans _miseAJourHauteurNoeud, hauteurGauche et hauteurDroite sont déjà définies. Écris l’expression à droite du signe = en utilisant std::max.\n\np_noeud->m_hauteur = ___;", ["1 + std::max(hauteurGauche, hauteurDroite)","std::max(hauteurGauche, hauteurDroite) + 1","1 + std::max(hauteurDroite, hauteurGauche)","std::max(hauteurDroite, hauteurGauche) + 1"], "Descendre du parent à l’enfant ajoute une arête.", "1 + std::max(hauteurGauche, hauteurDroite) donne la longueur du plus long chemin descendant. Deux enfants vides donnent 1 + max(−1, −1) = 0."),
+        code("Dans _zigZigGauche, noeudSousCritique est le fils gauche du critique. Complète le membre manquant (un identifiant) avant de rattacher l’ancienne racine.\n\np_noeudCritique->m_gauche = noeudSousCritique->___;\nnoeudSousCritique->m_droite = p_noeudCritique;", ["m_droite"], "Quelles clés du fils gauche sont entre sa clé et celle du critique ?", "m_droite désigne le sous-arbre intermédiaire. Il devient le fils gauche de l’ancienne racine et les deux comparaisons d’ordre restent vraies."),
+        text("Le dictionnaire vide reçoit ajouteMot(\"bat\", \"chauve-souris\"), ajouteMot(\"bat\", \"batte\"), puis une seconde fois ajouteMot(\"bat\", \"batte\"). Quelle est la valeur finale de m_cpt ?", ["1"], "Le compteur est incrémenté au moment où un nouveau nœud est alloué.", "Une seule clé anglaise crée un nœud. Ce nœud contient deux traductions distinctes et la seconde occurrence de « batte » ne change rien."),
+        explain("Dans _zigZigGauche, explique pourquoi on recalcule la hauteur de l’ancienne racine avant celle du nœud qui la remplace.", ["Identifier le nouveau lien parent-enfant après la rotation.", "Expliquer la dépendance entre les deux calculs de hauteur."], "Après la rotation, de quelle hauteur le calcul de la nouvelle racine a-t-il besoin ?", "L’ancienne racine est devenue un enfant de la nouvelle. On recalcule d’abord la hauteur de cet enfant pour que la formule appliquée à son nouveau parent lise une valeur à jour."),
+        choice("La version de estArbreAVL() du TP3 termine le parcours en largeur sans rencontrer d’amplitude supérieure à 1. Qu’a-t-elle vérifié directement ?", ["L’ordre alphabétique de toutes les clés et l’exactitude de toutes les hauteurs.", "L’unicité de toutes les traductions.", "La condition HB[1] à chaque nœud visité, à partir des hauteurs mémorisées."], 2, "La boucle appelle _amplitudeDuDebalancement sur la tête de la file.", "La méthode lit les hauteurs conservées chez les enfants. Elle ne recalcule pas récursivement les hauteurs réelles et ne fait aucune comparaison entre les mots.")
+      ],
+      terms: [
+        ["AVL (HB[1])", "ABR tel que les hauteurs des sous-arbres gauche et droit diffèrent d’au plus 1 à chaque nœud."],
+        ["HB[k]", "Condition imposant une différence absolue de hauteur au plus k à chaque nœud."],
+        ["Facteur d’équilibre signé", "hG − hD dans les exercices. Un résultat positif signifie que le côté gauche est plus haut."],
+        ["Amplitude du débalancement", "Valeur absolue de la différence de hauteur entre les sous-arbres gauche et droit."],
+        ["Nœud critique", "À l’insertion AVL, premier ancêtre rencontré en remontant dont le facteur vaut +2 ou −2."],
+        ["Zig-zig gauche / droit", "Cas aligné. Le zig-zig gauche tourne à droite sur le critique, le zig-zig droit tourne à gauche."],
+        ["Zig-zag gauche / droit", "Cas coudé. Le zig-zag gauche corrige gauche-droite, le zig-zag droit corrige droite-gauche, au moyen de deux rotations."],
+        ["Pointeur passé par référence (T*&)", "Un paramètre qui désigne le pointeur de l’appelant. L’affecter change le lien conservé par cet appelant."],
+        ["Copie profonde", "Copie qui alloue ses propres nœuds et reconstruit ses propres liens afin de posséder un arbre indépendant."]
+      ]
+    },
+    {
+      name: "Arbres rouge-noir", short: "Rouge-noir", chapter: "Chapitre 9 · Semaine 13",
+      source: "Chap9.pdf · Chap9-ArbreRougeNoir.pdf · QuestionsRedBlackTree · Captures de 11 h 50 à 11 h 54",
+      lessons: [
+        lesson("Valider un dessin", "Commence par l’ordre ABR. Chaque nœud porte une couleur et la racine est noire. Chaque lien vide mène à une feuille NIL noire. Un parent rouge a des enfants noirs. Enfin, depuis un même nœud, tous les chemins vers NIL contiennent le même nombre de nœuds noirs. Pour comparer deux chemins, garde la même convention de comptage. La diapo d’examen montre les nœuds rouges en blanc et les noirs en gris. Ici les lettres R et N indiquent aussi la couleur."),
+        lesson("Plusieurs colorations sont possibles", "Prends une racine 2 avec 1 à gauche et 3 à droite. On peut mettre les trois en noir, ou garder 2 noir et mettre ses deux fils en rouge. Dans chaque dessin, les deux côtés ont la même hauteur noire et il n’y a aucun rouge sous un rouge. Pour une consigne « colorie pour obtenir un arbre valide », vérifie les règles. Pour « suis l’algorithme après chaque insertion », c’est aussi la succession des réparations qu’il faut montrer."),
+        lesson("Insérer et regarder l’oncle", "Insère comme dans un ABR et colore le nouveau nœud en rouge. Les chemins gardent leur nombre de noirs. Si le parent est noir, il suffit de vérifier la couleur de la racine. Si le parent et l’oncle sont rouges, colore-les en noir et leur père commun en rouge. Reprends l’examen au grand-parent car le conflit peut remonter. Force la racine au noir à la fin."),
+        lesson("Choisir les rotations après insertion", "Si le parent est rouge et l’oncle noir (un NIL compte comme noir), observe le trajet grand-parent → parent → nouveau nœud. Pour gauche-gauche ou droite-droite, une rotation autour du grand-parent fait monter le parent. Pour gauche-droite ou droite-gauche, tourne d’abord autour du parent pour aligner le trajet, puis autour du grand-parent. La nouvelle racine locale reçoit le noir et l’ancien grand-parent le rouge."),
+        lesson("Retirer et repérer le déficit de noir", "Fais la suppression ABR avec le successeur si la cible a deux enfants. Examine la couleur du nœud physiquement retiré de son ancienne position. Avec un nœud rouge retiré, la hauteur noire y est préservée. Si le nœud retiré est noir et que son remplaçant est rouge, colore ce dernier en noir. Si le remplaçant est noir, même NIL, son côté a un noir de moins. Appelle x ce remplaçant, b son parent et f son frère."),
+        lesson("Réparer après suppression, cas 2a à 2e", "Si x est la racine, le déficit s’arrête (2a). Si f est noir avec deux enfants rouges (2b), fais monter f par rotation autour de b. Le nouveau sommet reprend la couleur de b, puis b et le neveu éloigné deviennent noirs. Avec un seul enfant rouge (2c), applique cette même réparation s’il est éloigné. S’il est proche, une première rotation et une recoloration sur f convertissent la situation en cas éloigné. Proche et éloigné se lisent par rapport à x."),
+        lesson("Quand le déficit doit remonter", "Si f est noir avec deux enfants noirs (2d), rougis f. Un parent b rouge peut devenir noir et absorber le déficit. Avec b noir, déplace le problème à b. Si f est rouge (2e), fais-le monter autour de b, colore f en noir et l’ancien parent en rouge. Réexamine alors le nouveau frère de x, qui est noir. Ces réparations conservent l’ordre ABR. La hauteur d’un arbre rouge-noir à n nœuds internes est au plus 2 log₂(n+1), d’où des opérations en O(log n).")
+      ],
+      example: {title: "Une recoloration, puis un zig-zig gauche", steps: [
+        "L’arbre initial a 20 noir à la racine, 10 rouge à gauche et 30 rouge à droite. Insère 5 rouge sous 10, à gauche. Le parent 10 et l’oncle 30 sont rouges.",
+        "Recolore 10 et 30 en noir et 20 en rouge. Comme 20 est la racine, termine en le recolorant en noir. Les deux branches ont gagné un noir par rapport au dessin de départ.",
+        "Insère maintenant 1 rouge à gauche de 5. Pour 1, le parent 5 est rouge, le grand-parent 10 est noir et l’oncle est NIL noir. Les trois nœuds sont alignés à gauche.",
+        "Tourne à droite autour de 10. Le nouveau sommet local 5 devient noir et 10 rouge. 20 garde 5 à gauche et 30 à droite. Les enfants de 5 sont 1 rouge et 10 rouge."
+      ]},
+      questions: [
+        choice("L’arbre a une racine K noire et exactement deux enfants, F et T, tous deux feuilles réelles. Quelles colorations des enfants respectent les règles ?", ["F rouge et T noir seulement.", "F et T rouges, ou F et T noirs.", "Les quatre combinaisons de couleurs."], 1, "Compare un chemin passant par F et un autre passant par T, jusqu’aux NIL.", "Les enfants doivent contribuer le même nombre de noirs sur les deux côtés. Les deux rouges conviennent sous la racine noire, tout comme les deux noirs."),
+        text("Le chemin est 40 N → 18 R → 9 N → NIL. Dans cet exercice, compte les noirs en excluant 40 et en incluant NIL. Quel total obtiens-tu ?", ["2"], "Ne compte ni le départ 40 ni le nœud rouge.", "9 est noir et la feuille NIL est noire. Le total vaut donc 2 avec la convention annoncée."),
+        choice("Une insertion place 8 rouge sous 12 rouge. L’oncle de 8 est rouge. Quel est le prochain geste de l’algorithme ?", ["Faire immédiatement une rotation à droite autour de 12.", "Colorer seulement 8 en noir.", "Noircir le parent et l’oncle, rougir le grand-parent et continuer à ce niveau."], 2, "Les deux branches issues du grand-parent contiennent ici un enfant rouge.", "La recoloration préserve les hauteurs noires relatives sous le grand-parent et élimine le conflit autour de 8. Le grand-parent peut maintenant toucher un parent rouge."),
+        text("Dans un arbre initialement vide, on insère successivement 40, 70 et 55 par l’algorithme rouge-noir du cours. Quelle clé devient la racine ?", ["55"], "Après la troisième insertion, le trajet depuis 40 fait droite puis gauche. L’oncle est NIL.", "Le conflit suit un zig-zag droit. Après une rotation à droite sur 70 et une rotation à gauche sur 40, 55 se retrouve à la racine en noir."),
+        choice("Une feuille noire est retirée. Son côté manque d’un noir. Son frère est noir, ses deux neveux sont noirs et le parent est rouge. Comment terminer la réparation ?", ["Rougir le frère et noircir le parent.", "Rougir le parent et noircir les deux neveux.", "Faire remonter le déficit directement à la racine."], 0, "C’est le cas 2d avec un parent capable d’absorber le déficit.", "Rougir le frère égalise les côtés et noircir le parent rétablit le total pour les chemins qui passent par cette région."),
+        choice("Après un retrait, x est à gauche du parent. Son frère noir est à droite et seul le fils droit de ce frère est rouge. Quelle rotation finale convient ?", ["Tourner à droite sur le frère.", "Tourner à gauche sur le parent.", "Tourner à droite sur le parent."], 1, "L’enfant rouge est éloigné de x. Fais monter le frère droit.", "Dans cette configuration du cas 2c, un zig-zig droit, soit une rotation à gauche sur le parent, fait monter le frère. Il reprend la couleur du parent, puis l’ancien parent et le neveu éloigné deviennent noirs."),
+        explain("Quelqu’un affirme qu’un dessin rouge-noir est valide parce qu’il ne voit aucun parent rouge avec un enfant rouge. Explique une vérification de couleur encore nécessaire, avec un petit contre-exemple.", ["Identifier l’égalité du nombre de noirs jusqu’aux NIL.", "Donner un arbre ordonné à racine noire, sans paire rouge-rouge, dont les deux côtés n’ont pas le même nombre de noirs."], "Essaie une racine noire avec un unique enfant noir à gauche.", "Prends 8 noir avec un seul enfant 4 noir à gauche. Il n’y a aucun rouge. Pourtant, le chemin gauche 8–4–NIL passe par un noir de plus que le chemin droit 8–NIL. L’arbre viole la règle de hauteur noire.")
+      ],
+      terms: [
+        ["Arbre rouge-noir", "ABR à nœuds rouges ou noirs, racine et NIL noirs, sans paire rouge-rouge et avec autant de noirs sur tous les chemins d’un nœud vers NIL."],
+        ["NIL (sentinelle)", "Feuille externe noire qui représente un enfant absent. Un même objet sentinelle peut représenter plusieurs liens vides dans l’implantation."],
+        ["Hauteur noire", "Nombre de nœuds noirs sur un chemin jusqu’à NIL. Une convention courante exclut le nœud de départ et inclut NIL. Employer la même convention partout."],
+        ["Oncle", "Frère du parent du nœud courant. Il peut être NIL."], ["Recoloration", "Changement de couleur de nœuds pour restaurer des propriétés rouge-noir."],
+        ["Déficit de noir (noir supplémentaire)", "Façon de suivre le noir manquant sur les chemins qui passent par le remplaçant après le retrait physique d’un nœud noir."],
+        ["Neveu proche / éloigné", "Si x est à gauche du parent, le fils gauche du frère droit est proche et son fils droit est éloigné. Les côtés s’inversent quand x est à droite."],
+        ["Rotation", "Modification locale des liens qui fait monter un enfant et descendre son parent en préservant l’ordre symétrique des clés."]
+      ]
+    }
+  ];
+})();
+</script><script>(() => {
+  'use strict';
+
+  const copy = value => JSON.parse(JSON.stringify(value));
+  const keyOf = value => String(value).trim();
+  const collator = new Intl.Collator('fr', { sensitivity: 'variant' });
+  const numericKey = key => /^[-+]?\d+(?:[.,]\d+)?$/.test(key) && Number.isFinite(Number(key.replace(',', '.')));
+  function compare(a, b) {
+    const an = numericKey(a), bn = numericKey(b);
+    if (an && bn) return Math.sign(Number(a.replace(',', '.')) - Number(b.replace(',', '.')));
+    if (an !== bn) return an ? -1 : 1;
+    return collator.compare(a, b);
+  }
+  function element(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+  function button(label, className, action) {
+    const el = element('button', className, label);
+    el.type = 'button';
+    if (action) el.addEventListener('click', action);
+    return el;
+  }
+  function initialState(spec) {
+    const nodes = new Map();
+    function add(k) {
+      if (!nodes.has(k)) nodes.set(k, {k, l: null, r: null, c: spec.colors?.[k] === 'R' ? 'R' : 'N'});
+      return nodes.get(k);
+    }
+    (spec.keys || []).forEach(k => add(keyOf(k)));
+    function visit(branch) {
+      if (branch == null) return null;
+      const [raw, left, right] = Array.isArray(branch) ? branch : [branch];
+      const k = keyOf(raw), node = add(k);
+      node.l = visit(left); node.r = visit(right);
+      return k;
+    }
+    const root = visit(spec.initial);
+    return {v: 1, root, nodes: [...nodes.values()], selected: null, rule: 'shape'};
+  }
+  function restore(saved, spec, fallback) {
+    if (!saved || saved.v !== 1 || !Array.isArray(saved.nodes)) return fallback();
+    try {
+      const keys = new Set(saved.nodes.map(n => n.k));
+      const expected = new Set((spec.keys || []).map(keyOf));
+      if (keys.size !== saved.nodes.length || (saved.root !== null && !keys.has(saved.root)) ||
+          (spec.mode !== 'free' && (keys.size !== expected.size || [...expected].some(k => !keys.has(k))))) return fallback();
+      const parented = new Set();
+      const map = new Map(saved.nodes.map(node => [node.k, node]));
+      for (const node of saved.nodes) {
+        if (typeof node.k !== 'string' || !node.k || !['N','R'].includes(node.c)) return fallback();
+        for (const child of [node.l, node.r]) {
+          if (child === null) continue;
+          if (!keys.has(child) || parented.has(child) || child === saved.root) return fallback();
+          parented.add(child);
+        }
+      }
+      const visited = new Set();
+      function walk(k) {
+        if (k === null || visited.has(k)) return;
+        visited.add(k); walk(map.get(k).l); walk(map.get(k).r);
+      }
+      for (const k of keys) if (!parented.has(k)) walk(k);
+      if (visited.size !== keys.size) return fallback();
+      const state = copy(saved);
+      if (!keys.has(state.selected)) state.selected = null;
+      if (!['shape','avl','rb'].includes(state.rule)) state.rule = 'shape';
+      return state;
+    } catch { return fallback(); }
+  }
+
+  window.validTreeDraft = (draft, spec) => restore(draft, spec, () => null) !== null;
+  window.mountTree = function mountTree(container, spec, saved, onChange) {
+    let state = restore(saved, spec, () => initialState(spec));
+    const showColors = spec.mode === 'rb' || spec.mode === 'free' || !!spec.targetColors;
+    let message = '', scrollX = 0;
+    let pendingName = '';
+    const history = [], future = [];
+    const widget = element('div', 'te-editor');
+    container.replaceChildren(widget);
+    let live;
+    const byKey = k => state.nodes.find(n => n.k === k);
+    const parentOf = k => state.nodes.find(n => n.l === k || n.r === k);
+    const bank = () => state.nodes.filter(n => n.k !== state.root && !parentOf(n.k));
+    const snapshot = () => copy(state);
+    const persist = () => { if (typeof onChange === 'function') onChange(snapshot()); };
+    function say(text) { message = text; if (live) live.textContent = text; }
+    function remember() {
+      history.push(snapshot());
+      if (history.length > 100) history.shift();
+      future.length = 0;
+    }
+    function detach(k) {
+      const parent = parentOf(k);
+      if (parent) parent[parent.l === k ? 'l' : 'r'] = null;
+      if (state.root === k) state.root = null;
+    }
+    function contains(k, candidate) {
+      if (k === null) return false;
+      if (k === candidate) return true;
+      const n = byKey(k);
+      return !!n && (contains(n.l, candidate) || contains(n.r, candidate));
+    }
+    function count(k) {
+      if (k === null) return 0;
+      const n = byKey(k);
+      return 1 + count(n.l) + count(n.r);
+    }
+    function select(k) {
+      state.selected = k; say(''); render(); persist();
+    }
+    function place(k, parent, side) {
+      if (k === null || !byKey(k)) { say('Choisis d’abord une valeur ou un nœud.'); return; }
+      if (parent !== null && contains(k, parent)) { say('Ce lien créerait une boucle dans le sous-arbre. Choisis un parent en dehors de cette branche.'); return; }
+      if (parent === null ? state.root !== null : byKey(parent)[side] !== null) { say('Cet emplacement est déjà occupé.'); return; }
+      remember(); detach(k);
+      if (parent === null) state.root = k; else byKey(parent)[side] = k;
+      state.selected = null;
+      say(parent === null ? `${k} est maintenant la racine.` : `${k} est maintenant le fils ${side === 'l' ? 'gauche' : 'droit'} de ${parent}.`);
+      render(); persist();
+    }
+    function toBank(k) {
+      if (k === null || !byKey(k)) { say('Choisis d’abord le nœud à détacher.'); return; }
+      if (state.root !== k && !parentOf(k)) { say('Cette valeur est déjà dans la réserve.'); return; }
+      remember(); detach(k); state.selected = k;
+      say(`La branche de ${k} est dans la réserve avec tous ses descendants.`); render(); persist();
+    }
+    function recolor() {
+      const n = byKey(state.selected);
+      if (!n) return;
+      remember(); n.c = n.c === 'N' ? 'R' : 'N';
+      say(`${n.k} est maintenant ${n.c === 'R' ? 'rouge' : 'noir'}.`); render(); persist();
+    }
+    function rotate(direction) {
+      const pivot = byKey(state.selected);
+      const side = direction === 'l' ? 'r' : 'l';
+      const child = pivot && byKey(pivot[side]);
+      if (!child) return;
+      const parent = parentOf(pivot.k);
+      remember();
+      if (parent) parent[parent.l === pivot.k ? 'l' : 'r'] = child.k;
+      else if (state.root === pivot.k) state.root = child.k;
+      pivot[side] = child[direction];
+      child[direction] = pivot.k;
+      state.selected = child.k;
+      say(`Rotation vers la ${direction === 'l' ? 'gauche' : 'droite'} autour de ${pivot.k}. ${child.k} est maintenant la racine de ce sous-arbre.`);
+      render(); persist();
+    }
+    function remove() {
+      const n = byKey(state.selected);
+      if (!n) return;
+      remember(); detach(n.k); n.l = null; n.r = null; n.c = 'N';
+      if (spec.mode === 'free') state.nodes = state.nodes.filter(node => node.k !== n.k);
+      state.selected = null;
+      say(`${n.k} a été retiré. Ses éventuelles branches sont disponibles dans la réserve.`); render(); persist();
+    }
+    function revert(from, to) {
+      if (!from.length) return;
+      to.push(snapshot()); state = from.pop(); say('Modification appliquée.'); render(); persist();
+    }
+    function addKey(raw) {
+      const k = keyOf(raw);
+      if (!k) { say('Entre une lettre, un mot ou un nombre.'); return; }
+      if (byKey(k)) { pendingName = ''; select(k); say(`${k} existe déjà et est sélectionné.`); return; }
+      remember(); state.nodes.push({k, l: null, r: null, c: 'N'}); state.selected = k; pendingName = '';
+      say(`Choisis l’emplacement de ${k}.`); render(); persist();
+    }
+    function check() {
+      const fail = message => ({ok:false, message}), pass = message => ({ok:true, message});
+      if (state.root === null) return fail('Place d’abord la racine de ton arbre.');
+      const removals = new Set((spec.removedKeys || []).map(keyOf));
+      const remaining = bank().map(n => n.k).filter(k => !removals.has(k));
+      if (spec.mode !== 'free' && remaining.length) return fail(`Certaines valeurs sont encore dans la réserve, dont ${remaining.slice(0, 3).join(', ')}. Rattache-les à l’arbre.`);
+      const mode = spec.mode === 'free' ? state.rule : spec.mode;
+      if (mode === 'shape' && spec.target != null && spec.mode !== 'free') {
+        function match(k, target, where) {
+          if (target == null && k === null) return '';
+          if (target == null) return `${where} devrait être vide. Reprends les comparaisons qui placent ${k}.`;
+          if (k === null) return `Il manque un nœud ${where.toLocaleLowerCase('fr')}. Reprends la trace des opérations.`;
+          const [expected, left, right] = Array.isArray(target) ? target : [target];
+          if (k !== keyOf(expected)) return `${where}, la valeur ${k} diffère de celle obtenue par la suite d’opérations. Retrace la première opération qui touche cette position.`;
+          const n = byKey(k);
+          return match(n.l, left, `À gauche de ${k}`) || match(n.r, right, `À droite de ${k}`);
+        }
+        const error = match(state.root, spec.target, 'À la racine');
+        if (error) return fail(error);
+        if (spec.targetColors) {
+          for (const [k, expected] of Object.entries(spec.targetColors)) {
+            if (byKey(k)?.c !== expected) return fail(`Les liens sont bien placés. Reprends le rôle du nœud ${k} dans la correction pour déterminer sa couleur finale.`);
+          }
+          return pass('Les liens et les couleurs correspondent aux opérations de l’algorithme.');
+        }
+        return pass('La racine et tous les liens correspondent à la suite d’opérations.');
+      }
+      function order(k, low, high) {
+        if (k === null) return '';
+        if (low !== null && compare(k, low) <= 0) return `${k} appartient au sous-arbre droit de ${low}. Toutes les clés de ce sous-arbre doivent être supérieures à ${low}.`;
+        if (high !== null && compare(k, high) >= 0) return `${k} appartient au sous-arbre gauche de ${high}. Toutes les clés de ce sous-arbre doivent être inférieures à ${high}.`;
+        const n = byKey(k);
+        return order(n.l, low, k) || order(n.r, k, high);
+      }
+      const ordering = order(state.root, null, null);
+      if (ordering) return fail(ordering);
+      if (mode === 'avl') {
+        let error = '';
+        function height(k) {
+          if (k === null) return -1;
+          const n = byKey(k), left = height(n.l), right = height(n.r);
+          if (!error && Math.abs(left - right) > 1) error = `Au nœud ${k}, les hauteurs sont ${left} à gauche et ${right} à droite. L’écart de ${Math.abs(left-right)} dépasse 1.`;
+          return 1 + Math.max(left, right);
+        }
+        height(state.root);
+        return error ? fail(error) : pass('L’ordre de recherche et la condition HB[1] sont respectés à chaque nœud. C’est un AVL valide.');
+      }
+      if (mode === 'rb') {
+        if (byKey(state.root).c !== 'N') return fail(`La racine ${state.root} doit être noire.`);
+        let error = '';
+        function black(k, parent) {
+          if (k === null) return 1;
+          const n = byKey(k);
+          if (parent?.c === 'R' && n.c === 'R' && !error) error = `${parent.k} et son fils ${k} sont tous les deux rouges. Un fils de nœud rouge doit être noir.`;
+          const left = black(n.l, n), right = black(n.r, n);
+          if (left !== right && !error) error = `À partir de ${k}, un chemin passant à gauche compte ${left} nœud(s) noir(s) et un chemin passant à droite en compte ${right}, en incluant les feuilles NIL et en excluant ${k}. Les comptes doivent être égaux.`;
+          return left + (n.c === 'N' ? 1 : 0);
+        }
+        black(state.root, null);
+        return error ? fail(error) : pass('Arbre rouge-noir valide. L’ordre de recherche, la racine noire, les enfants des nœuds rouges et la hauteur noire de tous les chemins sont vérifiés.');
+      }
+      return pass(`Les ${count(state.root)} nœuds rattachés à la racine respectent l’ordre d’un arbre binaire de recherche.`);
+    }
+    let waitingPort = null;
+    let drag = null;
+    function chooseNode(k) {
+      if (waitingPort) {
+        const port = waitingPort; waitingPort = null; place(k, port.parent, port.side);
+      } else select(k);
+    }
+    function choosePort(parent, side) {
+      if (state.selected !== null) { waitingPort = null; place(state.selected, parent, side); return; }
+      waitingPort = {parent, side};
+      say(parent === null ? 'Choisis la valeur à placer à la racine.' : `Choisis le fils ${side === 'l' ? 'gauche' : 'droit'} à relier à ${parent}.`);
+      render();
+    }
+    function draggable(el, payload) {
+      el.draggable = true;
+      el.addEventListener('dragstart', event => {
+        waitingPort = null; drag = payload;
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', payload.type === 'node' ? payload.key : 'Lien');
+        widget.classList.add('te-dragging');
+      });
+      el.addEventListener('dragend', () => { drag = null; widget.classList.remove('te-dragging'); widget.querySelectorAll('.te-over').forEach(n => n.classList.remove('te-over')); });
+    }
+    function droppable(el, type, handler) {
+      el.addEventListener('dragover', event => {
+        if (drag?.type !== type) return;
+        event.preventDefault(); event.dataTransfer.dropEffect = 'move'; el.classList.add('te-over');
+      });
+      el.addEventListener('dragleave', () => el.classList.remove('te-over'));
+      el.addEventListener('drop', event => {
+        if (drag?.type !== type) return;
+        event.preventDefault(); event.stopPropagation(); el.classList.remove('te-over');
+        const payload = drag; drag = null; widget.classList.remove('te-dragging'); handler(payload);
+      });
+    }
+    function makePort(parent, side) {
+      const isRoot = parent === null;
+      const name = isRoot ? 'Emplacement de la racine' : `Emplacement ${side === 'l' ? 'gauche' : 'droit'} de ${parent}`;
+      const el = button(isRoot ? '＋ Racine' : side === 'l' ? 'G' : 'D', 'te-port' + (isRoot ? ' te-rootport' : ''), () => choosePort(parent, side));
+      el.setAttribute('aria-label', name); el.title = name;
+      if (waitingPort && waitingPort.parent === parent && waitingPort.side === side) el.classList.add('te-selected');
+      el.dataset.focus = JSON.stringify(['port',parent,side]);
+      draggable(el, {type:'port', parent, side});
+      droppable(el, 'node', payload => place(payload.key, parent, side));
+      return el;
+    }
+    function makeNode(k, chip) {
+      const n = byKey(k);
+      const el = button('', chip ? 'te-chip' : 'te-node', () => chooseNode(k));
+      if (k === state.selected) el.classList.add('te-selected');
+      el.setAttribute('aria-pressed', String(k === state.selected));
+      const label = element('span', 'te-key', k); el.append(label);
+      if (showColors) {
+        el.classList.add(n.c === 'R' ? 'te-red' : 'te-black');
+        el.append(element('span', 'te-colorletter', n.c));
+      }
+      const subtree = chip ? count(k) : 1;
+      if (subtree > 1) el.append(element('span', 'te-size', `+${subtree-1}`));
+      const color = showColors ? (n.c === 'R' ? ', rouge' : ', noir') : '';
+      el.title = `${k}${color}${subtree > 1 ? ` et ${subtree-1} descendant(s)` : ''}`;
+      el.setAttribute('aria-label', `${chip ? 'Réserve, ' : ''}nœud ${el.title}`);
+      el.dataset.focus = JSON.stringify(['node', k]);
+      draggable(el, {type:'node', key:k});
+      droppable(el, 'port', payload => place(k, payload.parent, payload.side));
+      return el;
+    }
+    // Les contours permettent de rapprocher deux branches sans superposer leurs nœuds.
+    function layout(k, parent, side) {
+      if (k === null) return {items:[{k, parent, side, x:0, y:0}], edges:[], contours:[[-15,15]]};
+      const n = byKey(k), left = layout(n.l,k,'l'), right = layout(n.r,k,'r');
+      const levels = Math.min(left.contours.length, right.contours.length);
+      let spread = 23;
+      for (let i = 0; i < levels; i++) spread = Math.max(spread, (left.contours[i][1] - right.contours[i][0] + 12) / 2);
+      const width = Math.max(46, Math.min(132, 16 + k.length * 9));
+      const first = {k, parent, side, x:0, y:0, width};
+      const result = {items:[first], edges:[], contours:[[-width/2, width/2]]};
+      for (const [branch, dx] of [[left,-spread],[right,spread]]) {
+        const [child] = branch.items;
+        for (const pos of branch.items) { pos.x += dx; pos.y += 1; }
+        result.items.push(...branch.items); result.edges.push([first, child], ...branch.edges);
+        branch.contours.forEach(([lo,hi], depth) => {
+          const entry = result.contours[depth+1];
+          if (entry) { entry[0] = Math.min(entry[0], lo+dx); entry[1] = Math.max(entry[1], hi+dx); }
+          else result.contours[depth+1] = [lo+dx,hi+dx];
+        });
+      }
+      return result;
+    }
+    function diagram() {
+      const view = element('div','te-view'); view.tabIndex = 0;
+      view.setAttribute('role','region'); view.setAttribute('aria-label','Arbre à construire, défilement horizontal possible');
+      if (state.root === null) { const empty = element('div','te-emptyroot'); empty.append(makePort(null,null)); view.append(empty); return view; }
+      const tree = layout(state.root, null, null), pad = 16, dy = 69;
+      const min = Math.min(...tree.contours.map(row => row[0])), max = Math.max(...tree.contours.map(row => row[1]));
+      const width = Math.ceil(max-min+2*pad), height = (tree.contours.length-1) * dy + 57;
+      const surface = element('div','te-surface'); surface.style.width = `${width}px`; surface.style.height = `${height}px`;
+      const ns = 'http://www.w3.org/2000/svg', lines = document.createElementNS(ns,'svg');
+      lines.setAttribute('width',width); lines.setAttribute('height',height); lines.setAttribute('aria-hidden','true');
+      const center = p => [p.x-min+pad, p.y*dy+30];
+      for (const [from,to] of tree.edges) {
+        const line = document.createElementNS(ns,'line');
+        const [x1,y1] = center(from), [x2,y2] = center(to);
+        Object.entries({x1,y1,x2,y2}).forEach(([key,value]) => line.setAttribute(key, value));
+        if (to.k === null) line.setAttribute('stroke-dasharray','4 4');
+        lines.append(line);
+      }
+      surface.append(lines);
+      for (const pos of tree.items) {
+        const item = pos.k === null ? makePort(pos.parent,pos.side) : makeNode(pos.k,false);
+        const [x,y] = center(pos); item.style.left = `${x}px`; item.style.top = `${y}px`;
+        if (pos.width) item.style.width = `${pos.width}px`;
+        surface.append(item);
+      }
+      view.append(surface); return view;
+    }
+    function render() {
+      const active = widget.contains(document.activeElement) ? document.activeElement?.dataset.focus : null;
+      const oldView = widget.querySelector('.te-view');
+      if (oldView) scrollX = oldView.scrollLeft;
+      widget.replaceChildren();
+      const header = element('div','te-header');
+      header.append(element('strong','te-heading','Table de construction'));
+      const historyBar = element('div','te-history');
+      for (const [name,from,to] of [['Annuler',history,future],['Rétablir',future,history]]) {
+        const el = button(name,'te-tool',() => { waitingPort = null; revert(from,to); }); el.disabled = !from.length; el.dataset.focus = name; historyBar.append(el);
+      }
+      header.append(historyBar); widget.append(header);
+      widget.append(element('p','te-guide','Glisse une valeur sur la racine ou sur G (gauche) ou D (droite). Tu peux aussi cliquer sur la valeur, puis sur sa destination. Pour tracer le lien dans l’autre sens, pars de G ou D vers la valeur.'));
+      const shelf = element('div','te-shelf'); shelf.append(element('span','te-caption','Réserve de nœuds'));
+      const chips = element('div','te-chips');
+      for (const n of bank()) chips.append(makeNode(n.k,true));
+      if (!chips.childElementCount) chips.append(element('span','te-shelf-empty',spec.mode === 'free' && !state.nodes.length ? 'Ajoute ta première valeur ci-dessous.' : 'Tous les nœuds sont reliés.'));
+      shelf.append(chips); droppable(shelf, 'node', payload => toBank(payload.key)); widget.append(shelf);
+      if (spec.mode === 'free') {
+        const entry = element('div','te-entry'); const label = element('label','te-field');
+        label.append(element('span','te-caption','Nouvelle valeur'));
+        const input = element('input','te-input'); input.type = 'text'; input.placeholder = 'Ex. 12 ou M'; input.value = pendingName; input.dataset.focus = 'new';
+        input.addEventListener('input',() => { pendingName = input.value; });
+        input.addEventListener('keydown',e => { if (e.key === 'Enter') { e.preventDefault(); addKey(input.value); } });
+        label.append(input); entry.append(label, button('Ajouter','te-tool',() => addKey(input.value))); widget.append(entry);
+      }
+      const view = diagram(); widget.append(view); view.scrollLeft = scrollX;
+      const controls = element('div','te-controls');
+      controls.append(element('strong','te-caption',state.selected === null ? 'Aucun nœud sélectionné' : `Nœud sélectionné · ${state.selected}`));
+      const actions = element('div','te-actions');
+      function control(text,enabled,action) { const b=button(text,'te-tool',() => { waitingPort = null; action(); }); b.disabled=!enabled; b.dataset.focus=text; actions.append(b); }
+      const chosen = state.selected !== null;
+      if (spec.rotations || spec.mode === 'free') {
+        control('Rotation vers la gauche', chosen && byKey(state.selected).r !== null, () => rotate('l'));
+        control('Rotation vers la droite', chosen && byKey(state.selected).l !== null, () => rotate('r'));
+      }
+      if (showColors) control(chosen && byKey(state.selected)?.c === 'R' ? 'Colorier en noir' : 'Colorier en rouge',chosen,recolor);
+      control('Détacher la branche',chosen && (state.selected === state.root || !!parentOf(state.selected)),() => toBank(state.selected));
+      control('Retirer le nœud',chosen,remove); controls.append(actions); widget.append(controls);
+      if (spec.mode === 'free') {
+        const verify = element('div','te-freecheck'); const field = element('label','te-field'); field.append(element('span','te-caption','Propriété à vérifier'));
+        const rules = element('select','te-input');
+        for (const [value,name] of [['shape','Arbre binaire de recherche'],['avl','Arbre AVL'],['rb','Arbre rouge-noir']]) {
+          const o=element('option',null,name); o.value=value; rules.append(o);
+        }
+        rules.value=state.rule; rules.addEventListener('change',() => { state.rule=rules.value; say(''); persist(); }); field.append(rules);
+        verify.append(field,button('Vérifier mon arbre','te-tool',() => say(check().message))); widget.append(verify);
+      }
+      live = element('div','te-message',message); live.setAttribute('role','status'); live.setAttribute('aria-live','polite'); widget.append(live);
+      if (active) {
+        let dest=[...widget.querySelectorAll('[data-focus]')].find(el => el.dataset.focus === active && !el.disabled);
+        if (!dest) dest=widget.querySelector('.te-selected') || widget.querySelector('.te-view');
+        dest?.focus({preventScroll:true});
+      }
+    }
+    render();
+    return {check, serialize: snapshot};
+  };
+})();
+
+(() => {
+  'use strict';
+  const modules = window.finalModules;
+  function challenge(moduleIndex, prompt, tree, tip, why) {
+    modules[moduleIndex].questions.push({kind:'tree', prompt, tree, tip, why});
+  }
+
+  challenge(2,
+    'Reconstruis cet arbre binaire à six lettres. Son pré-ordre est D G A M B F. Son parcours symétrique est A G M D F B. Les lettres servent d’étiquettes, leur ordre alphabétique ne détermine pas leur position.',
+    {mode:'shape', keys:['A','B','D','F','G','M'], target:['D',['G',['A'],['M']],['B',['F']]]},
+    'Choisis la première lettre du pré-ordre comme racine. Dans le symétrique, combien de lettres vois-tu avant cette racine ? Elles appartiennent toutes au sous-arbre gauche.',
+    'D sépare A G M de F B dans le parcours symétrique. Le pré-ordre du premier groupe commence par G, qui a A à gauche et M à droite. Le pré-ordre du second groupe commence par B, qui a F à gauche. Tu peux relire les deux parcours directement sur ta construction.');
+
+  challenge(2,
+    'Un autre arbre a pour parcours symétrique H S N C V A et pour post-ordre H N A V C S. Construis-le. Dans cette trace, le père est visité en dernier dans chaque sous-arbre.',
+    {mode:'shape',keys:['A','C','H','N','S','V'],target:['S',['H'],['C',['N'],['V',null,['A']]]]},
+    'Commence à la fin du post-ordre. Après avoir coupé le symétrique autour de la racine, cherche le dernier élément de chaque groupe dans le post-ordre.',
+    'S termine le post-ordre et sépare H du groupe N C V A. À droite, le post-ordre N A V C se termine par C. N se trouve à gauche de C. À sa droite, V a pour fils droit A.');
+
+  challenge(4,
+    'Les trois premières clés 32, 18 et 47 sont déjà placées dans cet ABR. Insère maintenant 23, puis 39, puis 26. Pour chacune, pars de la racine et conserve les liens déjà en place.',
+    {mode:'shape',keys:[32,18,47,23,39,26],initial:[32,[18],[47]],target:[32,[18,null,[23,null,[26]]],[47,[39]]]},
+    'Pour 26, la comparaison avec 32 te conduit à gauche. Reprends ensuite la comparaison à chaque nœud rencontré.',
+    '23 va à droite de 18, puis 39 à gauche de 47. La recherche de l’emplacement de 26 suit 32 → 18 → 23. Comme 26 dépasse 23, il devient son fils droit.');
+
+  challenge(4,
+    'Supprime la racine 40 de cet ABR en la remplaçant par son successeur. Conserve les autres clés, y compris le fils du successeur. « Détacher la branche » conserve ses descendants et « Retirer le nœud » libère ses deux branches dans la réserve.',
+    {mode:'shape',keys:[40,22,65,12,31,52,74,56],removedKeys:[40],initial:[40,[22,[12],[31]],[65,[52,null,[56]],[74]]],target:[52,[22,[12],[31]],[65,[56],[74]]]},
+    'Le successeur est le minimum du sous-arbre droit. Repère d’abord son éventuel fils droit. Tu peux détacher ce fils et le successeur, puis rattacher ce fils à la place libérée avant de retirer 40.',
+    'Le successeur de 40 est 52. Dans son ancienne position à gauche de 65, on rattache son fils droit 56. On installe 52 à la racine avec la branche de 22 à gauche et celle de 65 à droite. L’ordre symétrique conserve 12, 22, 31, 52, 56, 65, 74.');
+
+  const avlKeys = [48,24,72,12,36,30];
+  const beforeInsert = [48,[24,[12],[36]],[72]];
+  const inserted = [48,[24,[12],[36,[30]]],[72]];
+  const aligned = [48,[36,[24,[12],[30]]],[72]];
+  const balanced = [36,[24,[12],[30]],[48,null,[72]]];
+  challenge(5,
+    'Trace AVL, insertion de 30. L’arbre initial est équilibré. Place 30 comme dans un ABR et arrête-toi avant toute rotation, même si un déséquilibre apparaît.',
+    {mode:'shape',keys:avlKeys,initial:beforeInsert,target:inserted},
+    'Compare 30 à 48, puis au nœud rencontré. Le premier lien vide sur ce chemin indique sa place.',
+    'Le chemin est 48 → 24 → 36. On attache 30 à gauche de 36. En remontant, 36 et 24 respectent encore HB[1]. À 48, les hauteurs des sous-arbres deviennent 2 et 0.');
+
+  challenge(5,
+    'Trace AVL, première rotation du zigzag. Tu repars juste après l’insertion de 30. Le trajet depuis le nœud déséquilibré 48 descend à gauche puis à droite. Aligne les trois pivots par une seule rotation dans le sous-arbre gauche. Sélectionne le pivot puis le bouton de rotation.',
+    {mode:'shape',keys:avlKeys,initial:inserted,target:aligned,rotations:true},
+    'La première rotation doit faire monter le fils droit de 24, tout en gardant la racine 48 à sa place. Elle doit aussi conserver 30 entre 24 et 36 dans le parcours symétrique.',
+    'La rotation vers la gauche autour de 24 fait monter 36. Le sous-arbre situé entre les deux pivots, ici 30, devient le fils droit de 24. On obtient désormais l’alignement 48 → 36 → 24 par deux liens gauches.');
+
+  challenge(5,
+    'Trace AVL, seconde rotation. L’arbre est déjà dans l’état obtenu après la première rotation. Termine le rééquilibrage par une seule rotation autour du premier ancêtre déséquilibré.',
+    {mode:'shape',keys:avlKeys,initial:aligned,target:balanced,rotations:true},
+    'Les deux liens de l’alignement partent à gauche. Fais monter le fils gauche de 48, sans modifier l’ordre symétrique.',
+    'La rotation vers la droite autour de 48 installe 36 à la racine. 24 garde 12 et 30 comme fils. 48 se retrouve à droite de 36 avec 72 comme fils droit. Les écarts de hauteurs valent au plus 1 à chaque nœud.');
+
+  const uncleTree = [50,[25,[12,[8]],[37]],[75]];
+  challenge(6,
+    'On vient d’insérer 8 rouge dans cet arbre. Son père et son oncle sont rouges. Applique le cas « oncle rouge » de l’algorithme d’insertion. Sélectionne un nœud pour le recolorier, puis vérifie si la correction doit remonter.',
+    {mode:'shape',keys:[50,25,75,12,37,8],initial:uncleTree,target:uncleTree,colors:{50:'N',25:'N',75:'N',12:'R',37:'R',8:'R'},targetColors:{50:'N',25:'R',75:'N',12:'N',37:'N',8:'R'}},
+    'Identifie le père et le frère du père de 8. Ils prennent la même couleur. Leur parent change lui aussi de couleur, et devient le nœud à examiner ensuite.',
+    'Le père 12 et l’oncle 37 deviennent noirs. Le grand-père 25 devient rouge. Son père 50 est noir, donc la correction s’arrête. Le nombre de nœuds noirs par chemin est conservé.');
+
+  challenge(6,
+    'Dans cette nouvelle insertion, 10 vient d’être ajouté en rouge sous 21. Son oncle est une feuille NIL noire. Applique le cas d’alignement de l’algorithme d’insertion pour rétablir les couleurs et les liens.',
+    {mode:'shape',keys:[34,21,10],initial:[34,[21,[10]]],target:[21,[10],[34]],colors:{34:'N',21:'R',10:'R'},targetColors:{21:'N',34:'R',10:'R'},rotations:true},
+    'Le chemin grand-père → père → nouveau nœud suit deux liens gauches. Fais monter le père par une rotation sur le grand-père, puis examine les couleurs du père et de l’ancien grand-père.',
+    'Une rotation vers la droite autour de 34 installe 21 à la racine. Le nouveau sommet 21 devient noir et l’ancien grand-père 34 devient rouge. 10 reste rouge et son père est maintenant noir.');
+
+  challenge(6,
+    'Défi de construction libre. Avec 10, 20, 30, 40 et 60, produis un arbre rouge-noir valide. Tu peux garder la forme proposée ou modifier les liens. Toute construction qui utilise ces cinq clés et respecte les propriétés est acceptée.',
+    {mode:'rb',keys:[10,20,30,40,60],initial:[40,[20,[10],[30]],[60]],rotations:true},
+    'Vérifie d’abord la racine et l’ordre de recherche. Compare ensuite le nombre de nœuds noirs sur les chemins jusqu’aux feuilles NIL. Contrôle aussi les deux enfants de chaque nœud rouge.',
+    'Avec les liens proposés, un coloriage possible laisse 40, 20 et 60 noirs et met 10 et 30 en rouge. Un autre garde 40, 10, 30 et 60 noirs et colorie 20 en rouge. Chaque chemin rencontre le même nombre de nœuds noirs dans chacun des deux coloriages. D’autres formes peuvent aussi convenir.');
+})();
+</script><script>(() => {
+  'use strict';
+  const modules = window.finalModules;
+  const mods = {linear:'sondage linéaire',quadratic:'sondage quadratique',double:'double hachage'};
+  const formulas = {linear:'(h(x) + i) mod N',quadratic:'(h(x) + i²) mod N',double:'(h(x) + i × h₂(x)) mod N'};
+  function hashTraces({size,keys,mode,r=7}) {
+    const cells = Array(size).fill(null), traces=[];
+    for(const key of keys){
+      const start=key%size, step=r-key%r, route=[];
+      let placed=false;
+      for(let i=0;i<size;i++){
+        const offset=mode==='linear'?i:mode==='quadratic'?i*i:i*step;
+        const pos=(start+offset)%size;
+        route.push(pos);
+        if(cells[pos]===null){ cells[pos]=key; placed=true; break; }
+      }
+      traces.push({key,route,placed});
+    }
+    return {cells,traces};
+  }
+  const cellsHTML = values => values.map((v,i)=>'<button type="button" class="cell" data-cell="'+i+'" aria-label="Case '+i+', '+(v===null?'vide':v)+'"><small>'+i+'</small><b>'+(v??'·')+'</b></button>').join('');
+  function node(tag,cls,value){const el=document.createElement(tag); if(cls)el.className=cls;if(value!==undefined)el.textContent=value;return el;}
+  function btn(txt,cls,fn){const el=node('button',cls,txt);el.type='button';el.onclick=fn;return el;}
+  window.hashPractice = function(box,spec,initial,notify){
+    const {size,keys,mode,r=7}=spec, result=hashTraces(spec);
+    let positions=Array.isArray(initial?.positions)?initial.positions.slice():[];
+    const serialize=()=>({positions:positions.slice()});
+    function edit(){notify(serialize());render();}
+    function place(i){if(positions.length<keys.length && !positions.includes(i)){positions.push(i);edit();}}
+    function render(){
+      const table=Array(size).fill(null);positions.forEach((pos,i)=>table[pos]=keys[i]);
+      box.replaceChildren();
+      box.append(node('p','small','Table de '+size+' cases · '+mods[mode]+'. h(x) = x mod '+size+'. hᵢ(x) = '+formulas[mode]+(mode==='double'?'. h₂(x) = '+r+' − (x mod '+r+')':'')+'. Le premier essai utilise i = 0.'));
+      const row=node('div','row');row.style.marginTop='12px';
+      if(positions.length<keys.length){
+        row.append(node('span','small','Clique sur la case de la prochaine clé ou glisse la clé sur cette case.'));
+        const k=node('span','keytile chip',keys[positions.length]);k.draggable=true;
+        k.ondragstart=e=>{e.dataTransfer.setData('text/plain','hash-key');};row.append(k);
+      }else row.append(node('b','','Toutes les clés sont placées.'));
+      box.append(row,node('p','small','Ordre d’insertion · '+keys.join(' → ')));
+      const grid=node('div','gridcells');grid.innerHTML=cellsHTML(table);
+      for(const cell of grid.children){
+        const i=Number(cell.dataset.cell);
+        cell.disabled=table[i]!==null||positions.length>=keys.length;
+        cell.onclick=()=>place(i);cell.ondragover=e=>e.preventDefault();
+        cell.ondrop=e=>{e.preventDefault();if(e.dataTransfer.getData('text/plain')==='hash-key')place(i);};
+      }
+      const undo=btn('Annuler le dernier placement','secondary',()=>{positions.pop();edit();});undo.disabled=!positions.length;
+      box.append(grid,undo);
+    }
+    function check(){
+      if(!positions.length)return {ok:false,empty:true,message:'Place d’abord la première clé.'};
+      for(let j=0;j<positions.length;j++){
+        const t=result.traces[j];
+        if(positions[j]!==t.route.at(-1))return {ok:false,message:'Reprends le placement de '+keys[j]+'. Son premier essai est la case '+(keys[j]%size)+'. Applique le décalage seulement si la case est occupée.'};
+      }
+      if(positions.length<keys.length)return {ok:false,empty:true,message:'Tes placements sont cohérents jusqu’ici. Continue avec '+keys[positions.length]+'.'};
+      return {ok:true,message:'Chaque clé occupe la première case libre de sa suite de sondage.'};
+    }
+    render();return {serialize,check};
+  };
+  window.heapPractice = function(box,spec,initial,notify){
+    const base=spec.start;
+    let values=initial?.values?.length===base.length?initial.values.slice():base.slice();
+    let history=Array.isArray(initial?.history)?initial.history.map(a=>a.slice()):[];
+    let selected=null;
+    function serialize(){return {values:values.slice(),history:history.map(a=>a.slice())};}
+    function swap(i,j){if(i===j)return;history.push(values.slice());[values[i],values[j]]=[values[j],values[i]];selected=null;notify(serialize());render();}
+    function pick(i){if(selected===null || selected===i){selected=selected===i?null:i;render();}else swap(selected,i);}
+    function attach(el,i){
+      el.onclick=()=>pick(i);
+      el.ondragstart=e=>e.dataTransfer.setData('text/plain','tas-'+i);
+      el.ondragover=e=>e.preventDefault();
+      el.ondrop=e=>{e.preventDefault();const val=e.dataTransfer.getData('text/plain');if(/^tas-\d+$/.test(val)){const j=Number(val.slice(4));if(j>=0&&j<values.length)swap(j,i);}};
+    }
+    function render(){
+      box.replaceChildren();box.append(node('p','small','Les indices commencent à 1. Clique sur deux valeurs pour les échanger, ou glisse une case du tableau sur une autre. L’arbre et le tableau restent liés.'));
+      const grid=node('div','gridcells');
+      values.forEach((v,i)=>{const cell=node('button','cell');cell.type='button';cell.draggable=true;cell.setAttribute('aria-pressed',String(selected===i));cell.setAttribute('aria-label','Indice '+(i+1)+', valeur '+v);cell.append(node('small','',i+1),node('b','',v));attach(cell,i);grid.append(cell);});
+      box.append(grid);
+      const ns='http://www.w3.org/2000/svg', depth=Math.floor(Math.log2(values.length));
+      const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 440 '+(depth*60+64));svg.classList.add('heapviz');svg.setAttribute('aria-label','Représentation du tableau en arbre');
+      function pos(i){const l=Math.floor(Math.log2(i+1)),col=i+1-2**l;return [(col+.5)*440/2**l,l*60+31];}
+      function shape(type,attrs){const el=document.createElementNS(ns,type);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el;}
+      for(let i=1;i<values.length;i++){const [x1,y1]=pos((i-1)>>1),[x2,y2]=pos(i);svg.append(shape('line',{x1,y1,x2,y2,stroke:'#a4b49e','stroke-width':2}));}
+      values.forEach((v,i)=>{const [x,y]=pos(i);const g=shape('g',{class:'hnode',tabindex:0,role:'button','aria-label':'Valeur '+v+', indice '+(i+1),'aria-pressed':selected===i});
+        g.append(shape('circle',{cx:x,cy:y,r:19,fill:selected===i?'#eac29d':'#e8eddf',stroke:'#4b6c56','stroke-width':1.5}));
+        const t=shape('text',{x,y:y+5,'text-anchor':'middle','font-size':14,fill:'#193e36'});t.textContent=v;g.append(t);attach(g,i);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i);svg.isConnected||box.querySelectorAll('.hnode')[i]?.focus();}};svg.append(g);});
+      const undo=btn('Annuler l’échange','secondary',()=>{values=history.pop();selected=null;notify(serialize());render();});undo.disabled=!history.length;
+      box.append(svg,undo);
+    }
+    function check(){
+      if(spec.target){const i=values.findIndex((v,i)=>v!==spec.target[i]);if(i>=0)return {ok:false,message:'La première différence avec la trace attendue est à l’indice '+(i+1)+'. Compare le parent avec le plus grand de ses enfants avant de continuer.'};}
+      else for(let i=1;i<values.length;i++){if(values[(i-1)>>1]<values[i])return {ok:false,message:'Le parent '+values[(i-1)>>1]+' est plus petit que son enfant '+values[i]+'.'};}
+      return {ok:true,message:'Le tableau et l’arbre satisfont la propriété de tas-max.'};
+    }
+    render();return {serialize,check};
+  };
+  const sameKeys=[15,26,37,48];
+  for(const mode of ['linear','quadratic','double']){
+    const spec={size:11,keys:sameKeys,mode,r:7};const res=hashTraces(spec);
+    modules[1].questions.push({kind:'hash',hash:spec,prompt:'Insère 15, 26, 37 et 48 dans cette table vide par '+mods[mode]+'.',tip:mode==='double'?'Calcule un pas propre à chaque clé. Pour x = 26, le pas vaut 7 − 5 = 2.':mode==='quadratic'?'Les décalages successifs mesurés depuis la case initiale sont 0, 1, 4 et 9.':'Repars de h(x) pour chaque clé, puis avance d’une case à la fois.',why:res.traces.map(t=>'Clé '+t.key+' · '+t.route.join(' → ')).join('\n')});
+  }
+  modules[3].questions.push({kind:'heap',heap:{start:[3,18,16,12,7,9],target:[18,12,16,3,7,9]},prompt:'On vient de retirer le maximum. La dernière valeur, 3, a déjà pris sa place à la racine. Fais percoler 3 vers le bas pour rétablir le tas-max.',tip:'À chaque niveau, compare les deux enfants. Fais monter le plus grand s’il dépasse le parent.',why:'Les enfants de 3 sont 18 et 16. Échange 3 avec 18. Au niveau suivant, 12 dépasse 7, donc échange 3 avec 12. Le tableau final est [18, 12, 16, 3, 7, 9].'});
+  modules[3].questions.push({kind:'heap',heap:{start:[4,10,3,5,1,12,2],target:[12,10,4,5,1,3,2]},prompt:'Construis un tas-max par la méthode de Floyd. Pars du dernier parent et traite les parents jusqu’à la racine. Échange, à chaque descente, avec le plus grand enfant.',tip:'Avec n = 7, le dernier parent est à l’indice 3. Ses enfants se trouvent aux indices 6 et 7.',why:'À l’indice 3, échange 3 et 12. À l’indice 2, 10 domine déjà 5 et 1. À la racine, échange 4 avec 12. Le 4 domine ensuite 3 et 2.'});
+  modules[2].questions.push({kind:'write',prompt:'Écris le corps de listerEnOrdre pour ajouter les clés d’un arbre binaire dans un vecteur, dans l’ordre symétrique. Un nœud possède les champs gauche, info et droit. Le même vecteur doit recevoir tous les éléments.',starter:'void listerEnOrdre(const Noeud* p, std::vector<int>& v)\n{\n    // Ton code\n}',answer:['Le sous-arbre vide termine cet appel sans lire de champ.','Le sous-arbre gauche est parcouru avant v.push_back(p->info).','Le sous-arbre droit est parcouru après la visite du nœud. Les appels partagent le vecteur v.'],tip:'Sur un arbre à trois nœuds, le père doit se retrouver entre son fils gauche et son fils droit.',why:'void listerEnOrdre(const Noeud* p, std::vector<int>& v)\n{\n    if (p == nullptr) return;\n    listerEnOrdre(p->gauche, v);\n    v.push_back(p->info);\n    listerEnOrdre(p->droit, v);\n}\n\nTrace de contrôle : avec 4 comme racine et 2 et 6 comme fils, v reçoit 2, 4, 6. Le temps est O(n) et la pile occupe O(h + 1).'});
+  modules[5].questions.push({kind:'write',prompt:'Dans le dictionnaire du TP3, écris le corps de _auxDetruire. Il doit libérer tous les nœuds du sous-arbre et mettre à nullptr le pointeur reçu de l’appelant. Utilise m_gauche et m_droite.',starter:'void Dictionnaire::_auxDetruire(NoeudDictionnaire*& p_sousArbre)\n{\n    // Ton code\n}',answer:['Un pointeur nul est traité sans déréférencement.','Les deux sous-arbres sont détruits avant le nœud courant.','Le nœud est libéré exactement une fois et le pointeur reçu par référence est remis à nullptr.'],tip:'Le parcours post-ordre te permet d’accéder aux enfants tant que leur parent existe encore.',why:'void Dictionnaire::_auxDetruire(NoeudDictionnaire*& p_sousArbre)\n{\n    if (p_sousArbre != nullptr)\n    {\n        _auxDetruire(p_sousArbre->m_gauche);\n        _auxDetruire(p_sousArbre->m_droite);\n        delete p_sousArbre;\n        p_sousArbre = nullptr;\n    }\n}\n\nEssaie à la main avec un arbre vide, une feuille, puis une racine à deux enfants. Dans chaque cas, le pointeur de départ finit à nullptr.'});
+  modules[5].questions.push({kind:'write',prompt:'Répare ce fragment d’une rotation _zigZigGauche du TP3. Le nœud critique penche à gauche et son fils gauche aussi. Regarde le sous-arbre entre les deux pivots, l’ordre des mises à jour et le lien de l’appelant.',starter:'auto* fils = p_noeudCritique->m_gauche;\np_noeudCritique->m_gauche = nullptr;\nfils->m_droite = p_noeudCritique;\n_miseAJourHauteurNoeud(fils);\n_miseAJourHauteurNoeud(p_noeudCritique);\n// Comment faut-il terminer la rotation ?',answer:['Le sous-arbre droit de fils devient le sous-arbre gauche de l’ancien pivot.','L’ancien pivot devient le fils droit du nouveau pivot.','La hauteur de l’ancien pivot est mise à jour avant celle du nouveau, et le lien par référence reçoit fils.'],tip:'Dessine 30 avec fils gauche 20, puis place 25 comme fils droit de 20. Où doit aller 25 après la rotation ?',why:'auto* fils = p_noeudCritique->m_gauche;\np_noeudCritique->m_gauche = fils->m_droite;\nfils->m_droite = p_noeudCritique;\n_miseAJourHauteurNoeud(p_noeudCritique);\n_miseAJourHauteurNoeud(fils);\np_noeudCritique = fils;\n\nAvec 30, 20 et le sous-arbre intermédiaire enraciné en 25, le parcours symétrique conserve 20, 25, 30.'});
+})();
+</script><script>(() => {
+  'use strict';
+  const M=window.finalModules, STORE='ift2008.tournee.finale.v1', TOTAL=M.reduce((sum,m)=>sum+m.questions.length,0);
+  const base={view:'home',station:0,tab:'learn',cursor:{},records:{},lab:{},history:[],started:false};
+  let state,badStore=false,work=null,rootFile=null,fileNotice='',writeQueue=Promise.resolve();
+  try{state={...base,...(JSON.parse(localStorage.getItem(STORE))||{})};}catch{state={...base};badStore=true;}
+  const active=()=>M[state.station], curr=()=>state.cursor[state.station]||0, key=(s,q)=>s+'-'+q;
+  const idx=()=>key(state.station,curr());
+  function getRec(s=state.station,q=curr()){const k=key(s,q);return state.records[k]||(state.records[k]={attempts:0});}
+  const outcome=(s,q)=>state.records[key(s,q)]?.result;
+  function stat(s){const a=M[s].questions.map((_,i)=>outcome(s,i));return {done:a.filter(Boolean).length,total:a.length};}
+  function totals(){const all=Object.values(state.records);return {done:all.filter(r=>r.result).length,stops:M.filter((_,i)=>stat(i).done===stat(i).total).length,solo:all.filter(r=>r.result==='solo').length,supported:all.filter(r=>r.result==='aide').length,read:all.filter(r=>r.result==='relu').length,self:all.filter(r=>r.result==='auto').length};}
+  function nextStation(from,includeCurrent=false){for(let step=includeCurrent?0:1;step<(includeCurrent?M.length:M.length+1);step++){const s=(from+step)%M.length;if(stat(s).done<stat(s).total)return s;}return -1;}
+  function nextQ(s,from){const size=M[s].questions.length;for(let step=1;step<=size;step++){const q=(from+step)%size;if(!outcome(s,q))return q;}return -1;}
+  function save(){cloud?.changed();try{localStorage.setItem(STORE,JSON.stringify(state));}catch{badStore=true;}if(badStore && !document.querySelector('#save-alert')){const warn=el('div','savewarn','La sauvegarde dans ce navigateur est indisponible. Tu peux exporter ta progression dans le carnet.');warn.id='save-alert';document.querySelector('footer').before(warn);}}
+  function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
+  function button(label,fn,cls='secondary'){const b=el('button',cls,label);b.type='button';b.onclick=fn;return b;}
+  function icon(name){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),u=document.createElementNS(ns,'use');svg.setAttribute('class','icon');svg.setAttribute('aria-hidden','true');u.setAttribute('href','#ico-'+name);svg.append(u);return svg;}
+  function iBtn(label,id,fn,cls){const b=button('',fn,cls);b.append(icon(id),el('span','',label));return b;}
+  function forward(label,fn,cls='primary'){const b=button('',fn,cls);b.append(el('span','',label),icon('arrow'));return b;}
+  function link(label,url,id='page'){const a=el('a','linkcard');a.href=url;a.target='_blank';a.rel='noopener';a.append(icon(id),el('span','',label),icon('arrow'));return a;}
+  function panel(title,copy){const p=el('section','panel');p.append(el('h3','',title));if(copy)p.append(el('p','',copy));return p;}
+  function aside(){return el('aside','sidecards');}
+  function fragment(sep,big,desc){const n=el('div','subtop');n.append(el('p','kicker',sep),el('h1','',big));if(desc)n.append(el('p','',desc));return n;}
+  function nav(view){state.view=view;save();draw(true);}
+  function openStop(s,tab){state.station=s;state.started=true;state.view='station';state.tab=tab||'learn';save();sync();draw(true);}
+  function goQ(s,q){state.station=s;state.cursor[s]=q;openStop(s,'practice');}
+  function stepQuestion(){const s=state.station,n=nextQ(s,curr());if(n>=0){goQ(s,n);return;}const next=nextStation(s);if(next>=0){openStop(next);return;}nav('book');}
+  function resume(){openStop(state.station,state.started?state.tab:'learn');}
+  function top(){
+    const n=document.getElementById('nav');n.replaceChildren();
+    for(const [name,id,v] of [['Parcours','route','home'],['Lexique','book','lex'],['Outils','tool','lab'],['Carnet','page','book']]){
+      const b=iBtn(name,id,()=>nav(v),'navbtn');if(state.view===v||(v==='home'&&state.view==='station'))b.setAttribute('aria-current','page');n.append(b);}
+    const tr=document.getElementById('tracker');tr.replaceChildren();const t=totals(),s=state.station,ns=nextStation(s);
+    const label=el('div','track-label'),info=el('div');info.append(el('small','','Ma progression'),el('strong','track-current',t.stops===M.length?'Révision terminée':(state.started?'Étape ':'Étape 1 · ')+(state.started?(s+1)+' · ':'')+M[s].short));info.firstChild.id='cloud-indicator';if(cloudStatus)info.firstChild.textContent='Ma progression · '+cloudStatus;label.append(icon('book'),info);
+    const bar=el('div','routebar');bar.setAttribute('aria-label','Étapes de la révision');
+    M.forEach((m,i)=>{const complete=stat(i).done===stat(i).total;const b=button('',()=>openStop(i),'stop'+(complete?' done':''));if(complete)b.append(icon('check'));else b.textContent=i+1;
+      b.title='Étape '+(i+1)+' · '+m.name+' · '+stat(i).done+'/'+stat(i).total+' défis';b.setAttribute('aria-label',b.title);if(i===s)b.setAttribute('aria-current','step');bar.append(b);});
+    const r=el('div','track-right');r.append(el('strong','',t.stops+'/'+M.length+' étapes · '+t.done+'/'+TOTAL+' défis'),el('small','',t.stops===M.length?'Tous les défis parcourus':ns<0||ns===s?'Dernière étape à compléter':'Puis · '+M[ns].short));tr.append(label,bar,r);
+  }
+  function documents(){
+    const box=panel('À portée de main');box.append(link('Feuille manuscrite · recto-verso','Feuille-manuscrite-recto-verso.pdf'));
+    box.append(iBtn('Consulter le lexique','book',()=>nav('lex'),'linkcard'));return box;
+  }
+  function home(main){
+    const hero=el('section','hero'),copy=el('div','hero-copy');copy.append(el('div','kicker','IFT-2008 / GLO-2100  ·  Examen final'),el('h1','','Révision finale'),el('p','','Sept étapes pour comprendre les structures de données, construire des arbres et pratiquer le C++ à ton rythme.'));
+    const acts=el('div','actions');acts.append(forward(state.started?'Reprendre ma révision':'Commencer la révision',resume));copy.append(acts);hero.append(copy,document.getElementById('tree-diagram').content.cloneNode(true));main.append(hero);
+    const cols=el('div','columns'),left=el('section'),head=el('div','section-head');head.append(el('h2','','Au programme'),el('small','','Chapitres 6 à 9'));left.append(head);
+    const list=el('div','list');M.forEach((m,i)=>{const t=stat(i),b=button('',()=>openStop(i),'dest'+(i===state.station?' active':''));const dot=el('span','stopnum'+(t.done===t.total?' checked':''));if(t.done===t.total)dot.append(icon('check'));else dot.textContent=String(i+1).padStart(2,'0');const d=el('span','desttext');d.append(el('b','',m.name),el('small','',m.chapter+' · '+t.done+'/'+t.total+' défis'));b.append(dot,d,icon('arrow'));list.append(b);});left.append(list);
+    const side=aside();side.append(documents());const lab=panel('Table de travail','Manipule un arbre, une table de dispersion ou un monceau en dehors des défis.');lab.append(iBtn('Ouvrir les outils','tool',()=>nav('lab'),'linkcard'));side.append(lab);
+    const p=panel('Ton carnet','Retrouve les réussites autonomes, les indices utilisés et les notions à consolider.');p.append(iBtn('Consulter mon bilan','page',()=>nav('book'),'linkcard'));side.append(p);cols.append(left,side);main.append(cols);
+  }
+  const typeNames={choice:'Choisir',text:'Calculer ou tracer',code:'Compléter le C++',explain:'Expliquer',write:'Écrire ou corriger du C++',tree:'Construire un arbre',hash:'Remplir la table',heap:'Manipuler le monceau'};
+  const statusNames={solo:'Réussi sans aide',aide:'Réussi après accompagnement',auto:'Autoévalué',relu:'Correction étudiée'};
+  function stationSide(s){
+    const a=aside(),m=M[s],t=stat(s),p=panel('Dans cette étape');p.append(el('p','',t.done+' / '+t.total+' défis parcourus.'));
+    const mt=el('div','meter'),fill=el('div');fill.style.width=(100*t.done/t.total)+'%';mt.append(fill);p.append(mt);
+    const list=el('div','qlist');
+    m.questions.forEach((q,i)=>{const res=outcome(s,i),b=button((res?'✓ ':'')+(i+1)+'. '+typeNames[q.kind],()=>goQ(s,i),'qjump'+(i===curr()&&state.tab==='practice'?' on':''));if(res)b.title=statusNames[res];list.append(b);});
+    p.append(list);a.append(p);
+    const remain=M.filter((_,i)=>stat(i).done<stat(i).total).map(m=>m.short);
+    const rest=panel('Étapes à compléter',remain.length?remain.join(' · '):'Toutes les étapes ont été parcourues.');a.append(rest,documents());return a;
+  }
+  function station(main){
+    const s=state.station,m=M[s],c=el('div','backrow');c.append(button('← Programme',()=>nav('home'),'back'));main.append(c,fragment('Étape '+(s+1)+' sur '+M.length+'  /  '+m.chapter,m.name));
+    const tabs=el('div','tabs');for(const [txt,v] of [['Comprendre','learn'],['Pratiquer','practice']]){
+      const b=button(txt,()=>openStop(s,v),'tab'+(state.tab===v?' on':''));b.setAttribute('aria-pressed',state.tab===v);tabs.append(b);}main.append(tabs);
+    const cols=el('div','columns'),left=el('div');cols.append(left,stationSide(s));main.append(cols);
+    if(state.tab==='learn'){
+      m.lessons.forEach(l=>{const p=el('article','lesson');p.append(el('h3','',l.title),el('p','',l.text));left.append(p);});
+      const ex=el('section','example'),o=el('ol');ex.append(el('div','kicker','Exemple résolu'),el('h3','',m.example.title));m.example.steps.forEach(t=>o.append(el('li','',t)));ex.append(o);left.append(ex);
+      const syntheses=['Le code transforme la clé en entier et la compression ramène cet entier dans la table. Pour vérifier une collision, compare les indices obtenus par deux clés distinctes.','Pour tracer un sondage, garde la même clé, pars de i = 0 et note chaque case essayée. En recherche, une case DELETED laisse le chemin ouvert et une case EMPTY le termine.','Dans un parcours, repère quand tu visites la racine. Pour reconstruire, trouve la racine de chaque sous-arbre puis utilise le parcours symétrique pour séparer ses deux côtés.','Dans un monceau, vérifie la forme complète puis la relation parent-enfant. Une insertion remonte depuis la dernière case. Après extraction, le remplaçant de la racine redescend.','À chaque comparaison dans un ABR, toutes les clés du côté gauche sont plus petites et toutes celles du côté droit sont plus grandes. Après une suppression, vérifie aussi les descendants.','En remontant, calcule hG − hD. Un écart de deux désigne le nœud critique. Le côté lourd de son enfant indique une rotation simple ou double. Actualise ensuite les hauteurs depuis le bas.','Vérifie l’ordre de recherche, la racine noire, les NIL noirs, les liens rouge-rouge et le nombre de noirs sur chaque chemin. Pour réparer une insertion, commence par la couleur de l’oncle.'];
+      const summary=panel('À retenir',syntheses[s]);summary.style.marginTop='14px';left.append(summary);
+      const act=el('div','actions');act.append(forward('Passer aux défis',()=>goQ(s,curr())));left.append(act,el('p','src','Sources du cours · '+m.source));return;
+    }
+    exercise(left);
+  }
+  function normal(v,code=false){
+    let s=String(v).trim().normalize('NFKC').replace(/[−–]/g,'-').replace(/’/g,"'");
+    if(code)return (s.replace(/;+$/,'').match(/[a-zA-Z_]\w*|\d+|->|::|<=|>=|==|!=|[^\s]/g)||[]).join(' ');
+    s=s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\b(?:puis|ensuite)\b/g,',');
+    if(/^[a-z0-9\s,;→>\-\[\]()]+$/i.test(s)&&/[\s,;→>\[\]()]/.test(s))return s.replace(/\s*[-=]>\s*|\s*→\s*/g,',').replace(/[\[\]()]/g,'').replace(/[,;\s]+/g,' ').trim();
+    return s.replace(/\s+/g,' ');
+  }
+  function typeResponse(q,r){if(q.kind==='choice')return Number.isInteger(r.draft);if(typeof r.draft==='string')return r.draft.trim().length>0&&r.draft.trim()!==(q.starter||'').trim();return !!r.draft;}
+  function log(s,qi,action){state.history.push({s,q:qi,action});}
+  function solved(r,value,s,qi){if(!r.result)r.result=value;const revisiting=!!r.replaying;r.replaying=false;log(s,qi,revisiting?'Reprise · '+statusNames[value]:statusNames[value]);}
+  function exercise(left){
+    const s=state.station,qi=curr(),q=M[s].questions[qi],r=getRec(s,qi),freeAnswer=['write','explain'].includes(q.kind),manip=['hash','heap','tree'].includes(q.kind);
+    const card=el('section','work');left.append(card);card.append(el('div','kicker',M[s].chapter+' · Défi '+(qi+1)+' sur '+M[s].questions.length),el('h2','',typeNames[q.kind]));
+    const prompt=el('div','prompt');q.prompt.split('\n').forEach((line,i)=>{if(i)prompt.append(document.createElement('br'));prompt.append(document.createTextNode(line));});card.append(prompt);
+    if(q.ref)card.append(el('p','small',q.ref));
+    const input=el('div',''),msg=el('div',''),controls=el('div','actions'),more=el('div','rail');msg.setAttribute('aria-live','polite');msg.setAttribute('aria-atomic','true');card.append(input,msg,controls,more);
+    function draft(value){r.draft=value;if(r.feedback?.kind==='empty'||r.feedback?.kind==='wrong'){delete r.feedback;paint();}save();}
+    if(q.kind==='choice'){
+      const ops=el('div','options');ops.setAttribute('role','radiogroup');ops.setAttribute('aria-label','Choix de réponse');q.options.forEach((option,i)=>{const l=el('label','option'),v=el('input');v.type='radio';v.name='ans';v.checked=r.draft===i;v.onchange=()=>draft(i);l.append(v,el('span','',option));ops.append(l);});input.append(ops);
+    }else if(manip){
+      const fn=q.kind==='hash'?window.hashPractice:q.kind==='heap'?window.heapPractice:window.mountTree;
+      work=fn(input,q[q.kind],r.draft,draft);
+    }else{
+      const multiline=['write','explain','code'].includes(q.kind);const v=el(multiline?'textarea':'input',multiline?(q.kind==='explain'?'':'code'):'answerinput');
+      if(!multiline)v.type='text';if(multiline)v.rows=q.kind==='write'?8:3;v.setAttribute('aria-label',q.kind==='write'?'Ton code C++':'Ta réponse');v.value=r.draft??q.starter??'';v.spellcheck=q.kind==='explain';
+      v.placeholder=freeAnswer?'Rédige ta réponse ici…':q.kind==='code'?'Fragment de code C++':'Ta réponse';v.oninput=()=>draft(v.value);if(!multiline)v.onkeydown=e=>{if(e.key==='Enter'&&(!r.result||r.replaying))check();};input.append(v);
+    }
+    function update(){save();sync();top();const old=left.parentElement.querySelector('aside');if(old)old.replaceWith(stationSide(s));paint();}
+    function check(){
+      let data;
+      if(manip){data=work.check();}else if(!typeResponse(q,r)){data={empty:true,message:'Fais une première tentative avant de vérifier.'};}
+      else if(freeAnswer){r.comparing=true;r.attempts++;log(s,qi,'Tentative rédigée, grille ouverte');update();return;}
+      else{const correct=q.kind==='choice'?r.draft===q.answer:q.answer.some(a=>normal(r.draft,q.kind==='code')===normal(a,q.kind==='code'));data={ok:correct,message:''};}
+      if(data.empty){r.feedback={kind:'empty',message:data.message};update();return;}
+      r.attempts++;if(data.ok){const result=r.hint||r.errors||r.shown?'aide':'solo';solved(r,result,s,qi);r.feedback={kind:'right',message:data.message};}
+      else{r.errors=(r.errors||0)+1;r.feedback={kind:'wrong',message:data.message||'Tu peux reprendre ta réponse, demander un indice ou consulter l’exemple résolu.'};log(s,qi,'À consolider après une tentative');}
+      update();
+    }
+    function reveal(){r.shown=true;log(s,qi,'Corrigé consulté sur demande');update();}
+    function correction(){
+      const f=el('div','feedback review');f.append(el('strong','',freeAnswer?'Proposition de réponse':'Corrigé expliqué'),el(q.kind==='write'?'pre':'p','',q.why));return f;
+    }
+    function paint(){
+      msg.replaceChildren();controls.replaceChildren();more.replaceChildren();
+      if(r.hint){msg.append(el('div','hint','Indice · '+q.tip));}
+      if(r.feedback?.kind==='wrong'||r.feedback?.kind==='empty'){const f=el('div','feedback review');f.append(el('strong','',r.feedback.kind==='wrong'?'Regardons cette étape':'À toi de jouer'),el('p','',r.feedback.message));msg.append(f);}
+      input.inert=!!r.result&&!r.replaying;
+      if(r.result&&!r.replaying){
+        const f=el('div','feedback');f.append(el('strong','',statusNames[r.result]));if(r.feedback?.kind==='right'&&r.feedback.message)f.append(el('p','',r.feedback.message));f.append(el(q.kind==='write'?'pre':'p','',q.why));msg.append(f);
+        const n=nextQ(s,qi),ns=nextStation(s);controls.append(forward(n>=0?'Continuer dans cette étape':ns>=0?'Continuer vers '+M[ns].short:'Voir mon bilan',stepQuestion));
+        more.append(button('Refaire ce défi',()=>{r.replaying=true;delete r.feedback;delete r.draft;r.hint=false;r.comparing=false;r.shown=false;save();draw(true);},'pale'));
+      }else if(r.shown){
+        msg.append(correction());controls.append(forward('Consigner « correction étudiée »',()=>{solved(r,'relu',s,qi);update();}));
+      }else if(r.comparing && freeAnswer){
+        msg.append(correction());const f=el('div','hint');f.append(el('strong','','Relis ta tentative avec ces critères'));const ul=el('ul','rubric');q.answer.forEach(t=>ul.append(el('li','',t)));f.append(ul);msg.append(f);
+        controls.append(button('Mes critères sont remplis',()=>{solved(r,'auto',s,qi);update();},'primary'),button('À consolider',()=>{solved(r,'relu',s,qi);update();},'secondary'));
+      }else{
+        controls.append(button(freeAnswer?'Comparer ma tentative':'Vérifier ma réponse',check,'primary'));
+        if(!r.hint)controls.append(button('Un indice',()=>{r.hint=true;log(s,qi,'Indice demandé');update();}));
+        more.append(button('Voir le corrigé',reveal,'pale'));
+      }
+      if(!r.result||r.replaying)more.append(button('Revoir l’explication',()=>openStop(s,'learn'),'pale'),button('Passer pour le moment',()=>{const n=nextQ(s,qi);if(n>=0&&n!==qi)goQ(s,n);else nav('home');},'pale'));
+    }
+    paint();
+
+  }
+  function lex(main){
+    main.append(fragment('Ressources','Lexique du cours','Recherche une notion ou un mot de sa définition.'));
+    const row=el('div','searchwrap'),v=el('input','search');v.type='search';v.placeholder='Ex. hauteur noire, sondage, percolation…';v.setAttribute('aria-label','Recherche dans le lexique');row.append(icon('search'),v);main.append(row);
+    const count=el('p','small termcount'),list=el('div','definitions');main.append(count,list);
+    const terms=M.flatMap((m,i)=>m.terms.map(([term,definition])=>({term,definition,i}))).sort((a,b)=>a.term.localeCompare(b.term,'fr'));
+    const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe');
+    function show(){list.replaceChildren();const hits=terms.filter(t=>clean(t.term+' '+t.definition).includes(clean(v.value.trim())));count.textContent=hits.length+' définition'+(hits.length>1?'s':'');for(const t of hits){const p=el('article','glossdef');p.append(el('h3','',t.term),el('p','',t.definition),button('Étape '+(t.i+1)+' · '+M[t.i].short,()=>openStop(t.i),'back'));list.append(p);}if(!hits.length)list.append(el('p','empty','Essaie un terme plus court ou un synonyme du cours.'));}
+    v.oninput=show;show();main.append(button('Reprendre ma révision',resume,'pale'));
+  }
+  function lab(main){
+    main.append(fragment('Outils','Table de travail','Choisis une structure et essaie tes propres manipulations. Le terrain libre est indépendant des défis.'));
+    const types=[['tree','Arbre'],['hash','Dispersion'],['heap','Monceau']],sel=state.lab.type||'tree',tabs=el('div','tabs');
+    types.forEach(([val,name])=>tabs.append(button(name,()=>{state.lab.type=val;save();draw(false);},'tab'+(sel===val?' on':''))));main.append(tabs);
+    const box=el('section','work');main.append(box);
+    if(sel==='tree'){const widget=el('div');box.append(widget);window.mountTree(widget,{mode:'free',keys:[]},state.lab.tree,v=>{state.lab.tree=v;save();});return;}
+    const isHash=sel==='hash',spec=state.lab[sel+'Spec']||(isHash?{mode:'linear',size:11,r:7,keys:[15,26,37,48]}:{start:[4,10,3,5,1,12,2]});
+    const controls=el('div','labedit'),lab=el('label','','Valeurs, séparées par des virgules'),input=el('input','answerinput');input.value=(spec.keys||spec.start).join(', ');lab.append(input);controls.append(lab);
+    const mode=el('select');if(isHash){const l=el('label','','Méthode');[['linear','Linéaire'],['quadratic','Quadratique'],['double','Double hachage']].forEach(([v,t])=>{const o=el('option','',t);o.value=v;mode.append(o);});mode.value=spec.mode;l.append(mode);controls.append(l);}
+    const msg=el('p','small');msg.setAttribute('aria-live','polite');controls.append(button('Préparer',()=>{const vals=input.value.split(/[\s,;]+/).filter(Boolean);if(!vals.length||vals.length>(isHash?5:15)||vals.some(v=>!/^\d{1,4}$/.test(v))||(isHash&&new Set(vals.map(Number)).size!==vals.length)){msg.textContent=isHash?'Choisis de 1 à 5 entiers distincts entre 0 et 9999.':'Choisis de 1 à 15 entiers entre 0 et 9999.';return;}state.lab[sel+'Spec']=isHash?{mode:mode.value,size:11,r:7,keys:vals.map(Number)}:{start:vals.map(Number)};delete state.lab[sel];save();draw(false);}));
+    box.append(controls,el('p','toolnotes',isHash?'Dépose les clés dans une table de onze cases.':'Échange les valeurs pour construire un tas-max.'),msg);
+    const host=el('div');box.append(host);const api=(isHash?window.hashPractice:window.heapPractice)(host,spec,state.lab[sel],v=>{state.lab[sel]=v;msg.textContent='';save();});
+    box.append(button('Vérifier',()=>{msg.textContent=api.check().message;},'primary'));
+  }
+  function bilan(){
+    const t=totals(),lines=['### Carnet de révision finale','',t.stops+'/7 étapes et '+t.done+'/'+TOTAL+' défis parcourus. '+t.solo+' réussites autonomes, '+t.supported+' avec accompagnement, '+t.self+' autoévaluations, '+t.read+' corrections étudiées.',''];
+    M.forEach((m,s)=>{lines.push('**'+m.name+'**');m.questions.forEach((q,i)=>{const r=state.records[key(s,i)];if(r&&(r.attempts||r.hint||r.shown||r.result)){lines.push('- Défi '+(i+1)+' · '+q.prompt.split('\n')[0]+' — '+(statusNames[r.result]||'En cours')+'. Tentatives : '+(r.attempts||0)+'. Erreurs : '+(r.errors||0)+'.');}});});
+    const q=active().questions[curr()];lines.push('','Point de reprise · '+active().name+' · '+(state.tab==='learn'?'Explication, puis ':'')+'défi '+(curr()+1)+' — '+q.prompt.split('\n')[0]+'.');
+    if(state.history.length){lines.push('','Dernières actions');state.history.slice(-15).forEach(a=>lines.push('- Étape '+(a.s+1)+', défi '+(a.q+1)+' · '+a.action));}
+    return lines.join('\n');
+  }
+  const begin='<!-- debut-carnet-final-local -->',end='<!-- fin-carnet-final-local -->';
+  function sync(){if(!rootFile)return;const h=rootFile;writeQueue=writeQueue.then(async()=>{const file=await h.getFile(),old=await file.text();if(!old.startsWith('# Suivi de révision'))throw Error('Le titre du fichier ne correspond pas au suivi du cours.');const a=old.indexOf(begin),b=old.indexOf(end);if((a===-1)!==(b===-1)||b<a)throw Error('Les repères du carnet sont incomplets.');const block=begin+'\n'+bilan()+'\n'+end;const out=a<0?old.trimEnd()+'\n\n'+block+'\n':old.slice(0,a)+block+old.slice(b+end.length);const writer=await h.createWritable();await writer.write(out);await writer.close();fileNotice='Le suivi est relié pour cette ouverture de l’atelier.';}).catch(e=>{rootFile=null;fileNotice='Écriture interrompue · '+e.message;});return writeQueue;}
+  const backupFormat='ift2008-revision-finale';
+  function exportProgress(){
+    const time=new Date(), payload={format:backupFormat,version:1,date:time.toISOString(),state};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}));
+    const a=el('a');a.href=url;a.download='Revision-finale-'+payload.date.slice(0,19).replace(/:/g,'-')+'.json';
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  function readProgress(raw){
+    let data;
+    try{data=JSON.parse(raw);}catch{throw Error('Ce fichier ne contient pas une sauvegarde JSON lisible.');}
+    if(data?.format!==backupFormat)throw Error('Choisis le fichier JSON créé avec « Exporter ma progression » dans cet atelier.');
+    if(data.version!==1)throw Error('Cette version de la sauvegarde est incompatible avec cet atelier.');
+    function requireValue(ok){if(!ok)throw Error('La sauvegarde est incomplète ou contient une valeur incompatible.');}
+    const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+    const uint=v=>Number.isSafeInteger(v)&&v>=0;
+    const index=(v,n)=>uint(v)&&v<n;
+    const validPair=(s,q)=>index(s,M.length)&&index(q,M[s].questions.length);
+    function checkDraft(kind,draft,spec){
+      if(kind==='tree'){requireValue(window.validTreeDraft(draft,spec));return;}
+      if(kind==='hash'){
+        const pos=draft?.positions;
+        requireValue(Array.isArray(pos)&&pos.length<=spec.keys.length&&new Set(pos).size===pos.length&&pos.every(i=>index(i,spec.size)));return;
+      }
+      if(kind==='heap'){
+        const signature=a=>a.slice().sort((a,b)=>a-b).join(',');
+        const expected=signature(spec.start);
+        const valid=a=>Array.isArray(a)&&a.length===spec.start.length&&a.every(Number.isSafeInteger)&&signature(a)===expected;
+        requireValue(valid(draft?.values)&&Array.isArray(draft.history)&&draft.history.every(valid));return;
+      }
+      if(kind==='choice')requireValue(index(draft,spec.options.length));else requireValue(typeof draft==='string');
+    }
+    const v=data.state;
+    requireValue(obj(v)&&index(v.station,M.length)&&['learn','practice'].includes(v.tab)&&typeof v.started==='boolean');
+    requireValue(obj(v.cursor)&&obj(v.records)&&obj(v.lab)&&Array.isArray(v.history));
+    for(const [k,q] of Object.entries(v.cursor))requireValue(String(Number(k))===k&&validPair(Number(k),q));
+    for(const [k,r] of Object.entries(v.records)){
+      const [s,i]=k.split('-').map(Number);
+      requireValue(k===key(s,i)&&validPair(s,i)&&obj(r)&&uint(r.attempts));
+      requireValue(r.result===undefined||Object.hasOwn(statusNames,r.result));
+      requireValue(r.errors===undefined||uint(r.errors));
+      for(const field of ['shown','comparing','replaying','hint'])requireValue(r[field]===undefined||typeof r[field]==='boolean');
+      if(r.feedback!==undefined)requireValue(obj(r.feedback)&&['right','wrong','empty'].includes(r.feedback.kind)&&typeof r.feedback.message==='string');
+      const q=M[s].questions[i];if(r.draft!==undefined)checkDraft(q.kind,r.draft,q[q.kind]||q);
+    }
+    requireValue(v.history.every(h=>obj(h)&&validPair(h.s,h.q)&&typeof h.action==='string'));
+    const l=v.lab;
+    requireValue(l.type===undefined||['tree','hash','heap'].includes(l.type));
+    const numbers=(a,max)=>Array.isArray(a)&&a.length>0&&a.length<=max&&a.every(n=>uint(n)&&n<=9999);
+    if(l.hashSpec!==undefined){const s=l.hashSpec;requireValue(obj(s)&&s.size===11&&s.r===7&&['linear','quadratic','double'].includes(s.mode)&&numbers(s.keys,5)&&new Set(s.keys).size===s.keys.length);}
+    if(l.heapSpec!==undefined)requireValue(obj(l.heapSpec)&&numbers(l.heapSpec.start,15));
+    if(l.tree!==undefined)checkDraft('tree',l.tree,{mode:'free',keys:[]});
+    if(l.hash!==undefined)checkDraft('hash',l.hash,l.hashSpec||{size:11,keys:[15,26,37,48]});
+    if(l.heap!==undefined)checkDraft('heap',l.heap,l.heapSpec||{start:[4,10,3,5,1,12,2]});
+    return {...v,view:v.started?'station':'home'};
+  }
+  function portableControls(savebox){
+    const input=el('input');input.type='file';input.accept='.json,application/json';input.hidden=true;
+    const note=el('div');note.setAttribute('aria-live','polite');
+    const exportBtn=button('Exporter ma progression',exportProgress,'linkcard');
+    const pick=button('Reprendre depuis une sauvegarde',()=>{input.value='';input.click();},'linkcard');
+    let selection=0;
+    input.onchange=async()=>{
+      const file=input.files[0];if(!file)return;const seq=++selection;note.replaceChildren();
+      try{
+        const candidate=readProgress(await file.text());if(selection!==seq)return;
+        const n=Object.values(candidate.records).filter(r=>r.result).length;
+        const question=(candidate.cursor[candidate.station]??0)+1;
+        note.append(el('p','small',file.name+' · '+n+'/'+TOTAL+' défis parcourus. Point de reprise · '+M[candidate.station].short+', défi '+question+'.'));
+        note.append(el('p','small','Restaurer remplacera la progression de ce navigateur. Tu peux d’abord en exporter une copie.'));
+        const actions=el('div','actions');actions.append(button('Restaurer cette progression',()=>{
+          try{localStorage.setItem(STORE,JSON.stringify(candidate));}catch{note.textContent='Le navigateur ne peut pas enregistrer cette sauvegarde. Ta progression actuelle est conservée.';return;}
+          state=candidate;cloud?.changed();draw(true);sync();
+        },'primary'),button('Annuler',()=>note.replaceChildren(),'pale'));note.append(actions);
+      }catch(e){if(seq===selection)note.textContent=e.message;}
+    };
+    savebox.append(el('p','small','Pour changer d’appareil, exporte ta progression dans iCloud Drive. Sur l’autre appareil, ouvre cet atelier puis choisis le fichier dans le carnet.'),exportBtn,pick,input,note);
+  }
+// La version attendue rend une écriture concurrente détectable par le serveur.
+function connectProgressStore(api, ui){
+  const metaKey=STORE+'.sync.'+api.id;
+  let checkpoint=null, timer=0, running=false, queued=false, stopped=false, conflict=null;
+  try{checkpoint=JSON.parse(localStorage.getItem(metaKey));}catch{}
+  const snapshot=()=>JSON.stringify({...state,view:'home'});
+  const meaningful=()=>state.started||Object.keys(state.lab).length>0||state.history.length>0;
+  function remember(revision,baseline){
+    checkpoint={revision,baseline};
+    localStorage.setItem(metaKey,JSON.stringify(checkpoint));
+  }
+  function adopt(remote){
+    const oldView=state.view;
+    const next=readProgress(JSON.stringify({format:backupFormat,version:1,state:remote.state}));
+    next.view=['book','lex','lab'].includes(oldView)?oldView:next.view;
+    localStorage.setItem(STORE,JSON.stringify(next));state=next;
+    remember(remote.revision,snapshot());draw(false);
+  }
+  function showConflict(remote){
+    conflict=remote;
+    ui('Deux versions sont disponibles.',{
+      remote:()=>{if(running||stopped)return;adopt(remote);conflict=null;ui('Progression synchronisée.');schedule();},
+      local:()=>{if(running||stopped)return;remember(remote.revision,null);conflict=null;schedule(0);}
+    });
+  }
+  async function reconcile(){
+    if(stopped||conflict)return;
+    if(running){queued=true;return;}
+    running=true;queued=false;
+    try{
+      const remote=await api.read();if(stopped)return;
+      const local=snapshot();
+      if(remote){
+        if(!checkpoint||remote.revision!==checkpoint.revision){
+          if((checkpoint&&local===checkpoint.baseline)||(!checkpoint&&!meaningful())){
+            adopt(remote);ui('Progression synchronisée.');return;
+          }
+          if(JSON.stringify({...remote.state,view:'home'})===local){remember(remote.revision,local);ui('Progression synchronisée.');return;}
+          showConflict(remote);return;
+        }
+        if(local===checkpoint.baseline){ui('Progression synchronisée.');return;}
+      }
+      const revision=await api.write(JSON.parse(local),remote?.revision??null);
+      if(stopped)return;
+      remember(revision,local);ui('Progression synchronisée.');
+      if(snapshot()!==local)queued=true;
+    }catch(error){
+      if(stopped)return;
+      if(error.status===409){queued=true;}
+      else{ui('Sauvegarde locale · '+(error.message||'connexion à reprendre'));schedule(20000);}
+    }finally{
+      running=false;
+      if(queued&&!conflict&&!stopped)schedule(100);
+    }
+  }
+  function schedule(delay=700){if(!stopped&&!conflict){clearTimeout(timer);timer=setTimeout(reconcile,delay);}}
+  const refresh=()=>{if(document.visibilityState==='visible')schedule(0);};
+  window.addEventListener('online',refresh);document.addEventListener('visibilitychange',refresh);
+  schedule(0);
+  return {changed:()=>schedule(),stop(){stopped=true;clearTimeout(timer);window.removeEventListener('online',refresh);document.removeEventListener('visibilitychange',refresh);}};
+}
+  const progressRepo='PatrioteQc/revision-ift2008-progression';
+  const tokenForm='https://github.com/settings/personal-access-tokens/new?name=Atelier+IFT-2008&target_name=PatrioteQc&contents=write&expires_in=30';
+  const accessKey=STORE+'.github-access';
+  let cloud=null, cloudStatus='', conflictActions=null, connectionBusy=false;
+  function updateCloud(message,actions=null){
+    cloudStatus=message;conflictActions=actions;
+    const short=document.getElementById('cloud-indicator');
+    if(short)short.textContent=message?'Ma progression · '+message:'Ma progression';
+    const detail=document.getElementById('cloud-message');
+    if(detail)detail.textContent=message;
+    const buttons=document.getElementById('cloud-choices');
+    if(buttons){
+      buttons.replaceChildren();
+      if(actions)buttons.append(button('Reprendre la version en ligne',actions.remote,'secondary'),button('Envoyer la version de cet appareil',actions.local,'secondary'));
+    }
+  }
+  function githubProgress(code){
+    const baseURL='https://api.github.com/repos/'+progressRepo;
+    const path='/contents/progression.json';
+    let retryCreate=false;
+    async function request(endpoint,method='GET',body){
+      const r=await fetch(baseURL+endpoint,{method,cache:'no-store',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',headers:{
+        Authorization:'Bearer '+code,Accept:'application/vnd.github+json',...(body?{'Content-Type':'application/json'}:{})
+      },body:body?JSON.stringify(body):undefined});
+      return r;
+    }
+    function failure(r){
+      const message=r.status===401?'clé expirée ou invalide.':r.status===403?'accès refusé ou limite GitHub atteinte.':r.status===404?'vérifie que la clé autorise le dépôt privé.':'GitHub a répondu '+r.status+'.';
+      return Object.assign(Error(message),{status:r.status});
+    }
+    async function verify(){
+      const repo=await request('');
+      if(!repo.ok)throw failure(repo);
+      if((await repo.json()).private!==true)throw Error('Le dépôt de progression doit être privé.');
+    }
+    return {id:progressRepo,verify,async read(){
+      // Vérifier la visibilité avant toute écriture, même lors d’une reprise sur un autre appareil.
+      await verify();
+      const r=await request(path);
+      if(r.status===404)return null;
+      if(!r.ok)throw failure(r);
+      const f=await r.json();
+      let json;
+      if(f.encoding==='base64')json=new TextDecoder().decode(Uint8Array.from(atob(f.content),c=>c.charCodeAt(0)));
+      else{
+        const blob=await request('/git/blobs/'+encodeURIComponent(f.sha));if(!blob.ok)throw failure(blob);
+        json=new TextDecoder().decode(Uint8Array.from(atob((await blob.json()).content),c=>c.charCodeAt(0)));
+      }
+      return {revision:f.sha,state:readProgress(json)};
+    },async write(value,revision){
+      const bytes=new TextEncoder().encode(JSON.stringify({format:backupFormat,version:1,state:value}));
+      const parts=[];for(let i=0;i<bytes.length;i+=16384)parts.push(String.fromCharCode(...bytes.subarray(i,i+16384)));
+      const r=await request(path,'PUT',{message:'Enregistrer la progression',content:btoa(parts.join('')),...(revision?{sha:revision}:{})});
+      if(!revision&&r.status===422&&!retryCreate){retryCreate=true;throw Object.assign(Error('Une autre sauvegarde vient d’être créée.'),{status:409});}
+      if(!r.ok)throw failure(r);
+      retryCreate=false;return (await r.json()).content.sha;
+    }};
+  }
+  function forgetCode(){
+    try{localStorage.removeItem(accessKey);sessionStorage.removeItem(accessKey);}catch{}
+  }
+  async function signIn(code,remember){
+    if(connectionBusy)return;
+    if(!code.startsWith('github_pat_')){updateCloud('Utilise une clé fine-grained créée avec le lien du carnet.');return;}
+    connectionBusy=true;updateCloud('Connexion en cours…');
+    try{
+      const api=githubProgress(code);await api.verify();cloud?.stop();forgetCode();
+      try{(remember?localStorage:sessionStorage).setItem(accessKey,code);}catch{}
+      cloud=connectProgressStore(api,updateCloud);draw(false);updateCloud('Vérification de la sauvegarde…');
+    }catch(e){updateCloud('Connexion impossible · '+e.message);}
+    finally{connectionBusy=false;}
+  }
+  function cloudPanel(){
+    const p=panel('Sauvegarde sur GitHub','Reprends ta révision sur un autre appareil avec ta clé personnelle.');
+    if(!cloud){
+      const instructions=el('p','small','Dans GitHub, sélectionne « Only select repositories », puis « revision-ift2008-progression ». Laisse « Contents » en lecture et écriture, puis génère la clé.');
+      const a=link('Créer ma clé personnelle',tokenForm);a.rel='noopener noreferrer';
+      const form=el('form'),label=el('label','', 'Clé personnelle GitHub'),input=el('input','answerinput');
+      input.type='password';input.autocomplete='off';input.required=true;input.spellcheck=false;label.append(input);
+      const cb=el('input');cb.type='checkbox';const opt=el('label','small');opt.append(cb,document.createTextNode(' Mémoriser sur cet appareil personnel'));
+      const submit=el('button','primary','Activer la sauvegarde');submit.type='submit';
+      form.append(label,opt,submit);form.className='stack';form.onsubmit=e=>{e.preventDefault();const code=input.value.trim();input.value='';signIn(code,cb.checked);};
+      p.append(a,instructions,form);
+    }else p.append(button('Déconnecter cet appareil',()=>{cloud.stop();cloud=null;forgetCode();updateCloud('');draw(false);},'pale'));
+    const message=el('p','small',cloudStatus);message.id='cloud-message';message.setAttribute('aria-live','polite');
+    const actions=el('div','actions');actions.id='cloud-choices';if(conflictActions)actions.append(button('Reprendre la version en ligne',conflictActions.remote),button('Envoyer la version de cet appareil',conflictActions.local));
+    p.append(message,actions);return p;
+  }
+  function book(main){
+    const t=totals();main.append(fragment('Suivi personnel','Ton carnet',t.done+' défis parcourus sur '+TOTAL+' · '+t.stops+' étapes terminées sur 7.'));
+    const cols=el('div','columns'),left=el('div','stack'),right=aside();cols.append(left,right);main.append(cols);const recap=panel('Ce que tu as pratiqué');
+    for(const [label,n] of [['Réussites sans aide',t.solo],['Réussites après accompagnement',t.supported],['Réponses ouvertes autoévaluées',t.self],['Corrections étudiées',t.read]]){const row=el('div','summaryline');row.append(el('span','',label),el('b','',n));recap.append(row);}left.append(recap);
+    const retry=panel('À consolider');let num=0;M.forEach((m,s)=>m.questions.forEach((q,i)=>{const r=state.records[key(s,i)];if(r&&(r.errors||r.hint||r.result==='relu'||r.shown)){num++;retry.append(button(m.short+' · Défi '+(i+1)+' · '+typeNames[q.kind],()=>goQ(s,i),'linkcard'));}}));if(!num)retry.append(el('p','','Les défis qui demandent une seconde visite apparaîtront ici.'));left.append(retry);
+    const savebox=panel('Sauvegarde du parcours','Ta question en cours et tes manipulations sont conservées dans ce navigateur.');portableControls(savebox);savebox.append(button('Télécharger mon bilan',()=>{const u=URL.createObjectURL(new Blob([bilan()],{type:'text/markdown;charset=utf-8'})),a=el('a');a.href=u;a.download='Bilan-revision-finale.md';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);},'linkcard'));
+    if(typeof window.showOpenFilePicker==='function'){const note=el('p','small',fileNotice||'Tu peux aussi relier SuiviRevision.md pour y consigner les corrections pendant cette séance.');savebox.append(button('Relier SuiviRevision.md',async()=>{try{const [h]=await window.showOpenFilePicker({multiple:false});if(h.name!=='SuiviRevision.md')throw Error('Choisis le fichier SuiviRevision.md du cours.');if(await h.requestPermission({mode:'readwrite'})!=='granted')throw Error('Accès en écriture requis.');rootFile=h;await sync();note.textContent=fileNotice;}catch(e){if(e.name!=='AbortError')note.textContent=e.message;}},'linkcard'),note);}right.append(cloudPanel(),savebox,documents());right.append(forward('Reprendre ma révision',resume));
+
+  }
+  function draw(scroll){
+    work=null;top();const main=document.getElementById('main');main.replaceChildren();({home,station,lex,lab,book}[state.view]||home)(main);
+    if(scroll){window.scrollTo(0,0);main.focus({preventScroll:true});}
+  }
+  document.getElementById('brand').onclick=()=>nav('home');draw(false);save();
+  try{const remembered=localStorage.getItem(accessKey),code=remembered||sessionStorage.getItem(accessKey);if(code)signIn(code,!!remembered);}catch{}
+})();
+</script></body></html>
