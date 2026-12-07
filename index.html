@@ -53,6 +53,8 @@ main{min-height:70vh;padding-top:30px;padding-bottom:48px}.hero{position:relativ
 .lesson-tree .ls-N text:not(.ls-color){fill:#fff}
 .lesson-tree .ls-R .ls-color{fill:#852f26}
 .lesson-tree .ls-color{font-size:13px}
+.lesson-tree .ls-index{font-size:14px;paint-order:stroke;stroke:#fffdf7;stroke-width:5px;stroke-linejoin:round}
+.lesson-tree .ls-focus circle{fill:#f7e8d8;stroke:#995320;stroke-width:3}
 .lesson-tree .is-visited circle{fill:#dbeadc}
 .lesson-tree .is-current circle{fill:#193e36;stroke:#193e36;stroke-width:3}
 .lesson-tree .is-current text{fill:#fff}
@@ -256,7 +258,7 @@ button.split-token{cursor:pointer}
       questions: [
         choice("Un arbre a 12 à la racine, 8 à gauche et 9 à droite. Seul 9 possède un enfant, qui vaut 2 à gauche. Est-ce un tas-max ?", ["Oui, car 12 est maximal.", "Oui, car chaque parent domine ses enfants.", "Non, car le dernier niveau comporte des trous à gauche."], 2, "Considère d’abord la disposition des cases du dernier niveau.", "L’ordre des clés est bon, mais les places des enfants de 8 sont vides alors qu’un enfant de 9 est présent. L’arbre ne satisfait pas la propriété de forme complète."),
         text("Un monceau possède 13 clés. Quel est l’indice de son dernier parent si les positions commencent à 1 ?", ["6"], "Un parent doit avoir au moins un fils à la position 2i ≤ 13.", "⌊13/2⌋ = 6. La position 7 est déjà une feuille."),
-        text("On insère 14 dans le tas-max [12, 8, 10, 4, 7]. Après la percolation montante, quelle clé occupe la case 3 (indices à partir de 1) ?", ["12"], "14 commence en case 6. Suis le contenu des cases 6, 3 et 1 lors des échanges.", "14 dépasse 10 en case 3, puis 12 en case 1. Le tas obtenu est [14, 8, 12, 4, 7, 10]."),
+        text("L’arbre ci-dessous montre 14 juste après son ajout comme feuille dans un tas-max. Fais-le remonter. Quelle clé occupe l’indice 3 après les échanges ?", ["12"], "14 commence en case 6. Suis le contenu des cases 6, 3 et 1 lors des échanges.", "14 dépasse 10 en case 3, puis 12 en case 1. Le tas obtenu est [14, 8, 12, 4, 7, 10]."),
         choice("Pourquoi la construction bottom-up d’un tas prend-elle O(n) même si une percolation depuis la racine peut coûter O(log n) ?", ["Chaque clé remonte jusqu’à la racine.", "La majorité des nœuds ont peu de niveaux à descendre.", "On trie d’abord le tableau en O(n)."], 1, "Compte combien de feuilles ne demandent aucune percolation.", "Environ la moitié des nœuds sont des feuilles, environ un quart peuvent descendre d’un niveau, etc. La somme de ces distances est linéaire."),
         code("v est un std::vector<int> non vide et forme un tas-max. Après std::pop_heap(v.begin(), v.end());, écris l’appel de méthode qui retire physiquement le maximum du vecteur.", ["v.pop_back();","v.pop_back()"], "Après pop_heap, le maximum se trouve à la fin du vecteur.", "v.pop_back(); raccourcit le vecteur. Le préfixe restant avait déjà été réorganisé en tas."),
         text("Le tableau du tri par tas est [11, 7, 9, 4, 3 | 14, 18], où la barre sépare la zone active du suffixe trié. Quelle valeur est la prochaine à rejoindre le suffixe ?", ["11"], "La zone active forme un tas-max.", "Sa racine vaut 11. Elle est échangée avec la dernière case active avant la percolation dans le préfixe raccourci.")
@@ -1055,7 +1057,7 @@ button.split-token{cursor:pointer}
     ],
     [
       topic('Reconnaître un tas-max','Contrôle d’abord la forme, puis les valeurs.',tree('Niveaux complets ou remplis de gauche à droite',12,[[12,8,9],[8,2,5]]),['Le fond se remplit de gauche à droite. Déplacer 2 sous 9 laisserait des trous sous 8.','Chaque parent est au moins aussi grand que ses enfants. La racine contient le maximum.'],0),
-      topic('Voir l’arbre et les indices côte à côte','Écris les valeurs niveau par niveau, de gauche à droite. Le cours utilise ici des indices à partir de 1.',table(['Indice i','1','2','3','4','5'],[['Valeur','12','8','9','2','5'],['Parent','—','1','1','2','2']]),['Les enfants de i sont 2i et 2i + 1, quand ces cases existent. Le parent de i est ⌊i/2⌋.','Le dernier parent d’un tas de n valeurs est à l’indice ⌊n/2⌋.'],1),
+      topic('Lire les indices sur l’arbre','Numérote les positions niveau par niveau, de gauche à droite. Commence à 1.',heapTree([12,8,9,2,5],'Chaque nœud affiche sa clé et son indice.'),['Les enfants de i sont 2i et 2i + 1, quand ces cases existent. Le parent de i est ⌊i/2⌋.','Le dernier parent d’un tas de n valeurs est à l’indice ⌊n/2⌋.'],1),
       topic('Insérer et extraire','L’insertion monte depuis le fond. Après une extraction, la clé déplacée à la racine redescend.',stages({title:'Insertion de 11 à la fin',visual:tree('11 dépasse son parent 9',12,[[12,8,9],[8,2,5],[9,11]])},{title:'Après un échange',visual:tree('11 reste sous 12',12,[[12,8,11],[8,2,5],[11,9]])},{title:'Extraire 12',visual:tree('9 remplace 12. Compare 8 et 11.',9,[[9,8,11],[8,2,5]])},{title:'Rétablir le tas',visual:tree('11 monte et 9 descend',11,[[11,8,9],[8,2,5]])}),['À la montée, compare au parent. À la descente, compare au plus grand enfant.','Chaque opération suit au plus une branche et coûte O(log n).'],2),
       topic('Construire et trier','Floyd part du dernier parent et descend chaque parent dans son sous-arbre. Un tri par tas place les maxima à droite.',table(['Action','Zone active','Suffixe trié'],[['Tas de départ','12 8 9 2 5','—'],['Extrais 12, rétablis le tas','9 8 5 2','12'],['Extrais 9, rétablis le tas','8 2 5','9 12']]),['La construction bottom-up prend O(n), car la plupart des nœuds sont proches du bas. Le tri complet prend O(n log n).','En C++, pop_heap déplace le maximum en fin de vecteur. pop_back l’enlève.'],5),
     ],
@@ -1082,12 +1084,18 @@ button.split-token{cursor:pointer}
     ],
   ];
 
-  window.visualTools = {table, tree, stages, split};
+  function heapTree(values,caption,focus){
+    const edges=values.map((value,i)=>[value,values[2*i+1],values[2*i+2]])
+      .filter(([,left,right])=>left!=null||right!=null);
+    const indices=Object.fromEntries(values.map((value,i)=>[value,i+1]));
+    return {...tree(caption,values[0],edges),indices,focus};
+  }
+  window.visualTools = {table, tree, stages, split, heapTree};
 })();
 (() => {
   'use strict';
 
-  const {table, tree, split} = window.visualTools;
+  const {table, tree, split, heapTree} = window.visualTools;
   const triples = [
     [
       ['Trouver le premier indice',0,'Calcule le reste de la division de 38 par 11.',{type:'slots',label:'Indices de la table',slots:Array(11).fill(null)}],
@@ -1122,7 +1130,7 @@ button.split-token{cursor:pointer}
     [
       ['Vérifier la forme du tas',0,'Vérifie séparément la position des nœuds et la comparaison parent-enfant.',tree('Arbre à vérifier',12,[[12,8,9],[9,2]])],
       ['Repérer le dernier parent',1,'Compte les indices à partir de 1. Un parent doit avoir au moins un enfant dans le tableau.'],
-      ['Faire monter 14',2,'Ajoute d’abord 14 à la fin du tableau. Suis-le en comparant à son parent.',table(['Indice','1','2','3','4','5','6'],[['Avant insertion','12','8','10','4','7','Libre']])],
+      ['Faire monter 14',2,'Compare 14 à son parent. Après un échange, suis 14 et compare-le à son nouveau parent.',heapTree([12,8,10,4,7,14],'14 vient d’être ajouté comme feuille, à l’indice 6.',14)],
       ['Expliquer le coût de Floyd',3,'Compare le nombre de nœuds proches de la base à ceux proches du sommet.'],
       ['Retirer le maximum du vecteur',3,'Repère la différence entre la zone qui forme encore un tas et la taille physique du vecteur.'],
       ['Choisir le prochain maximum du tri',3,'Lis la racine de la zone active.',table(['Zone active','Suffixe trié'],[['11, 7, 9, 4, 3','14, 18']])],
@@ -1175,6 +1183,7 @@ button.split-token{cursor:pointer}
       modules[s].questions[i].practice={title,lesson,guide,visual};
     }
   }
+  modules[3].questions[2].practice.resultVisual=heapTree([14,8,12,4,7,10],'Après la percolation montante',12);
   const parcours = modules[2].questions;
   parcours[0].prompt='Quelle est la profondeur de D, avec la racine au niveau 0 ?';
   parcours[1].prompt='Écris le post-ordre de cet arbre, avec une espace entre les lettres.';
@@ -1277,24 +1286,25 @@ button.split-token{cursor:pointer}
       const [left,right]=entries.get(key)||[];
       for(const [child,direction] of [[left,-1],[right,1]]){
         if(child==null)continue;
-        const cx=x+direction*spread,cy=y+57;
+        const cx=x+direction*spread,cy=y+(spec.indices?72:57);
         links.push([x,y,cx,cy]);
         place(child,cx,cy,spread/2);
       }
     }
     place(spec.root,180,25,90);
-    const height=Math.max(...Array.from(points.values(),p=>p[1]))+25;
+    const height=Math.max(...Array.from(points.values(),p=>p[1]))+(spec.indices?43:25);
     const svg=svgMark('svg',{viewBox:'0 0 360 '+height,role:'img'});
     svg.classList.add('lesson-tree');
     const description=svgMark('title',{});
     description.textContent='Racine '+spec.root+'. '+spec.edges.map(([key,left,right])=>
       key+' · gauche '+(left??'vide')+', droite '+(right??'vide')).join(' ; ')+
-      (Object.keys(spec.colors).length?' · '+Object.entries(spec.colors).map(([k,c])=>k+' '+(c==='N'?'noir':'rouge')).join(', '):'');
+      (Object.keys(spec.colors).length?' · '+Object.entries(spec.colors).map(([k,c])=>k+' '+(c==='N'?'noir':'rouge')).join(', '):'') +
+      (spec.indices?' · '+Object.entries(spec.indices).sort((a,b)=>a[1]-b[1]).map(([key,i])=>'Indice '+i+', clé '+key).join(' · '):'');
     svg.append(description);
     for(const [x1,y1,x2,y2] of links)svg.append(svgMark('line',{x1,y1,x2,y2}));
     for(const [key,[x,y]] of points){
       const color=spec.colors[key];
-      const group=svgMark('g',{'data-node':key,class:'ls-node'+(color?' ls-'+color:'')});
+      const group=svgMark('g',{'data-node':key,class:'ls-node'+(color?' ls-'+color:'')+(key===spec.focus?' ls-focus':'')});
       group.append(svgMark('circle',{cx:x,cy:y,r:19}));
       const name=svgMark('text',{x,y:y+5});
       name.textContent=key;
@@ -1304,6 +1314,11 @@ button.split-token{cursor:pointer}
         group.append(badge);
       }
       group.append(name);
+      if(spec.indices){
+        const index=svgMark('text',{x,y:y+36,class:'ls-index'});
+        index.textContent='i = '+spec.indices[key];
+        group.append(index);
+      }
       svg.append(group);
     }
     if(spec.caption)figure.append(el('figcaption','',spec.caption));
@@ -1567,7 +1582,9 @@ button.split-token{cursor:pointer}
     }
     function reveal(){r.shown=true;log(s,qi,'Corrigé consulté sur demande');update();}
     function correction(){
-      const f=el('div','feedback review visual-feedback');f.append(el('strong','',freeAnswer?'Proposition de réponse':'Corrigé expliqué'),el(q.kind==='write'?'pre':'p','',q.why));return f;
+      const f=el('div','feedback review visual-feedback');f.append(el('strong','',freeAnswer?'Proposition de réponse':'Corrigé expliqué'),el(q.kind==='write'?'pre':'p','',q.why));
+      if(q.practice?.resultVisual)f.append(lessonVisual(q.practice.resultVisual));
+      return f;
     }
     function paint(){
       msg.replaceChildren();controls.replaceChildren();more.replaceChildren();
@@ -1575,7 +1592,9 @@ button.split-token{cursor:pointer}
       if(r.feedback?.kind==='wrong'||r.feedback?.kind==='empty'){const f=el('div','feedback review');f.append(el('strong','',r.feedback.kind==='wrong'?'Regardons cette étape':'À toi de jouer'),el('p','',r.feedback.message));msg.append(f);}
       input.inert=!!r.result&&!r.replaying;
       if(r.result&&!r.replaying){
-        const f=el('div','feedback visual-feedback');f.append(el('strong','',statusNames[r.result]));if(r.feedback?.kind==='right'&&r.feedback.message)f.append(el('p','',r.feedback.message));f.append(el(q.kind==='write'?'pre':'p','',q.why));msg.append(f);
+        const f=el('div','feedback visual-feedback');f.append(el('strong','',statusNames[r.result]));if(r.feedback?.kind==='right'&&r.feedback.message)f.append(el('p','',r.feedback.message));f.append(el(q.kind==='write'?'pre':'p','',q.why));
+        if(q.practice?.resultVisual)f.append(lessonVisual(q.practice.resultVisual));
+        msg.append(f);
         const n=nextQ(s,qi),ns=nextStation(s);controls.append(forward(n>=0?'Continuer dans cette étape':ns>=0?'Continuer vers '+M[ns].short:'Voir mon bilan',stepQuestion));
         more.append(button('Refaire ce défi',retry,'pale'));
       }else if(r.shown){
