@@ -1038,9 +1038,14 @@ main{min-height:70vh;padding-top:30px;padding-bottom:48px}.hero{position:relativ
       else if(freeAnswer){r.comparing=true;r.attempts++;log(s,qi,'Tentative rédigée, grille ouverte');update();return;}
       else{const correct=q.kind==='choice'?r.draft===q.answer:q.answer.some(a=>normal(r.draft,q.kind==='code')===normal(a,q.kind==='code'));data={ok:correct,message:''};}
       if(data.empty){r.feedback={kind:'empty',message:data.message};update();return;}
-      r.attempts++;if(data.ok){const result=r.hint||r.errors||r.shown?'aide':'solo';solved(r,result,s,qi);r.feedback={kind:'right',message:data.message};}
+      r.attempts++;if(data.ok){const result=r.hint||r.errors||r.shown||r.retriedAfterSolution?'aide':'solo';solved(r,result,s,qi);r.feedback={kind:'right',message:data.message};}
       else{r.errors=(r.errors||0)+1;r.feedback={kind:'wrong',message:data.message||'Tu peux reprendre ta réponse, demander un indice ou consulter l’exemple résolu.'};log(s,qi,'À consolider après une tentative');}
       update();
+    }
+    function retry(){
+      if(r.shown&&!r.result)r.retriedAfterSolution=true;
+      r.replaying=!!r.result;delete r.feedback;delete r.draft;
+      r.hint=false;r.comparing=false;r.shown=false;save();draw(true);
     }
     function reveal(){r.shown=true;log(s,qi,'Corrigé consulté sur demande');update();}
     function correction(){
@@ -1054,9 +1059,10 @@ main{min-height:70vh;padding-top:30px;padding-bottom:48px}.hero{position:relativ
       if(r.result&&!r.replaying){
         const f=el('div','feedback');f.append(el('strong','',statusNames[r.result]));if(r.feedback?.kind==='right'&&r.feedback.message)f.append(el('p','',r.feedback.message));f.append(el(q.kind==='write'?'pre':'p','',q.why));msg.append(f);
         const n=nextQ(s,qi),ns=nextStation(s);controls.append(forward(n>=0?'Continuer dans cette étape':ns>=0?'Continuer vers '+M[ns].short:'Voir mon bilan',stepQuestion));
-        more.append(button('Refaire ce défi',()=>{r.replaying=true;delete r.feedback;delete r.draft;r.hint=false;r.comparing=false;r.shown=false;save();draw(true);},'pale'));
+        more.append(button('Refaire ce défi',retry,'pale'));
       }else if(r.shown){
         msg.append(correction());controls.append(forward('Consigner « correction étudiée »',()=>{solved(r,'relu',s,qi);update();}));
+        if(s===1)more.append(button('Réessayer sans le corrigé',retry,'pale'));
       }else if(r.comparing && freeAnswer){
         msg.append(correction());const f=el('div','hint');f.append(el('strong','','Relis ta tentative avec ces critères'));const ul=el('ul','rubric');q.answer.forEach(t=>ul.append(el('li','',t)));f.append(ul);msg.append(f);
         controls.append(button('Mes critères sont remplis',()=>{solved(r,'auto',s,qi);update();},'primary'),button('À consolider',()=>{solved(r,'relu',s,qi);update();},'secondary'));
@@ -1142,7 +1148,7 @@ main{min-height:70vh;padding-top:30px;padding-bottom:48px}.hero{position:relativ
       requireValue(k===key(s,i)&&validPair(s,i)&&obj(r)&&uint(r.attempts));
       requireValue(r.result===undefined||Object.hasOwn(statusNames,r.result));
       requireValue(r.errors===undefined||uint(r.errors));
-      for(const field of ['shown','comparing','replaying','hint'])requireValue(r[field]===undefined||typeof r[field]==='boolean');
+      for(const field of ['shown','comparing','replaying','hint','retriedAfterSolution'])requireValue(r[field]===undefined||typeof r[field]==='boolean');
       if(r.feedback!==undefined)requireValue(obj(r.feedback)&&['right','wrong','empty'].includes(r.feedback.kind)&&typeof r.feedback.message==='string');
       const q=M[s].questions[i];if(r.draft!==undefined)checkDraft(q.kind,r.draft,q[q.kind]||q);
     }
