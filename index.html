@@ -485,6 +485,9 @@ button.split-token{cursor:pointer}
     const byKey = k => state.nodes.find(n => n.k === k);
     const parentOf = k => state.nodes.find(n => n.l === k || n.r === k);
     const bank = () => state.nodes.filter(n => n.k !== state.root && !parentOf(n.k));
+    const removedKeys=new Set((spec.removedKeys||[]).map(keyOf));
+    const retired=()=>bank().filter(n=>removedKeys.has(n.k)&&n.l===null&&n.r===null);
+    const replacementTarget=k=>spec.replaceBySuccessor&&removedKeys.has(k)&&contains(state.root,k);
     const snapshot = () => copy(state);
     const persist = () => { if (typeof onChange === 'function') onChange(snapshot()); };
     function say(text) { message = text; if (live) live.textContent = text; }
@@ -521,6 +524,32 @@ button.split-token{cursor:pointer}
       state.selected = null;
       say(parent === null ? `${k} est maintenant la racine.` : `${k} est maintenant le fils ${side === 'l' ? 'gauche' : 'droit'} de ${parent}.`);
       render(); persist();
+    }
+    function successor(k){
+      let node=byKey(byKey(k)?.r);
+      while(node?.l!=null)node=byKey(node.l);
+      return node;
+    }
+    function replaceBySuccessor(sourceKey,targetKey){
+      if(sourceKey===targetKey||!replacementTarget(targetKey))return;
+      const target=byKey(targetKey), source=successor(targetKey);
+      if(!source||source.k!==sourceKey){
+        say('Cherche la plus petite clé du sous-arbre droit du nœud à supprimer.');
+        return;
+      }
+      const oldParent=parentOf(source.k), targetParent=parentOf(target.k);
+      const child=source.r;
+      remember();
+      // Libère la place du successeur avant de lui donner les liens de la cible.
+      oldParent[oldParent.l===source.k?'l':'r']=child;
+      source.l=target.l;
+      source.r=target.r;
+      if(targetParent)targetParent[targetParent.l===target.k?'l':'r']=source.k;
+      else state.root=source.k;
+      target.l=target.r=null;
+      state.selected=source.k;
+      say(source.k+' remplace '+target.k+'.'+(child===null?'':' '+child+' reste relié à l’ancienne place de '+source.k+'.'));
+      render();persist();
     }
     function toBank(k) {
       if (k === null || !byKey(k)) { say('Choisis d’abord le nœud à détacher.'); return; }
@@ -571,8 +600,7 @@ button.split-token{cursor:pointer}
     function check() {
       const fail = message => ({ok:false, message}), pass = message => ({ok:true, message});
       if (state.root === null) return fail('Place d’abord la racine de ton arbre.');
-      const removals = new Set((spec.removedKeys || []).map(keyOf));
-      const remaining = bank().map(n => n.k).filter(k => !removals.has(k));
+      const remaining = bank().map(n => n.k).filter(k => !removedKeys.has(k));
       if (spec.mode !== 'free' && remaining.length) return fail(`Certaines valeurs sont encore dans la réserve, dont ${remaining.slice(0, 3).join(', ')}. Rattache-les à l’arbre.`);
       const mode = spec.mode === 'free' ? state.rule : spec.mode;
       if (mode === 'shape' && spec.target != null && spec.mode !== 'free') {
@@ -636,7 +664,9 @@ button.split-token{cursor:pointer}
     function chooseNode(k) {
       if (waitingPort) {
         const port = waitingPort; waitingPort = null; place(k, port.parent, port.side);
-      } else select(k);
+      }else if(state.selected!==null&&replacementTarget(k)&&successor(k)?.k===state.selected){
+        replaceBySuccessor(state.selected,k);
+      }else select(k);
     }
     function choosePort(parent, side) {
       if (state.selected !== null) { waitingPort = null; place(state.selected, parent, side); return; }
@@ -695,6 +725,7 @@ button.split-token{cursor:pointer}
       el.dataset.focus = JSON.stringify(['node', k]);
       draggable(el, {type:'node', key:k});
       droppable(el, 'port', payload => place(k, payload.parent, payload.side));
+      if(!chip&&replacementTarget(k))droppable(el,'node',payload=>replaceBySuccessor(payload.key,k));
       return el;
     }
     // Les contours permettent de rapprocher deux branches sans superposer leurs nœuds.
@@ -779,7 +810,7 @@ button.split-token{cursor:pointer}
       if(state.root===null){
         section.append(element('p','te-guide','Place une racine pour commencer.'));
       }else{
-        const separate=state.nodes.length-orders.pre.length;
+        const separate=state.nodes.length-orders.pre.length-retired().length;
         if(separate)section.append(element('p','te-guide',separate===1
           ?'Un nœud reste à rattacher à l’arbre.':separate+' nœuds restent à rattacher à l’arbre.'));
       }
@@ -797,12 +828,18 @@ button.split-token{cursor:pointer}
         const el = button(name,'te-tool',() => { waitingPort = null; revert(from,to); }); el.disabled = !from.length; el.dataset.focus = name; historyBar.append(el);
       }
       header.append(historyBar); widget.append(header);
-      widget.append(element('p','te-guide','Glisse une valeur sur la racine ou sur G (gauche) ou D (droite). Tu peux aussi cliquer sur la valeur, puis sur sa destination. Pour tracer le lien dans l’autre sens, pars de G ou D vers la valeur.'));
+      const guide=spec.replaceBySuccessor&&[...removedKeys].some(replacementTarget)
+        ?'Glisse le successeur sur le nœud à supprimer. Tu peux aussi cliquer sur le successeur, puis sur ce nœud.'
+        :'Glisse une valeur sur la racine ou sur G (gauche) ou D (droite). Tu peux aussi cliquer sur la valeur, puis sur sa destination. Pour tracer le lien dans l’autre sens, pars de G ou D vers la valeur.';
+      widget.append(element('p','te-guide',guide));
       const shelf = element('div','te-shelf'); shelf.append(element('span','te-caption','Réserve de nœuds'));
       const chips = element('div','te-chips');
       for (const n of bank()) chips.append(makeNode(n.k,true));
       if (!chips.childElementCount) chips.append(element('span','te-shelf-empty',spec.mode === 'free' && !state.nodes.length ? 'Ajoute ta première valeur ci-dessous.' : 'Tous les nœuds sont reliés.'));
-      shelf.append(chips); droppable(shelf, 'node', payload => toBank(payload.key)); widget.append(shelf);
+      shelf.append(chips);
+      const retiredKeys=retired().map(n=>n.k);
+      if(retiredKeys.length)shelf.append(element('p','te-guide','Clé'+(retiredKeys.length>1?'s retirées · ':' retirée · ')+retiredKeys.join(', ')));
+      droppable(shelf, 'node', payload => toBank(payload.key)); widget.append(shelf);
       if (spec.mode === 'free') {
         const entry = element('div','te-entry'); const label = element('label','te-field');
         label.append(element('span','te-caption','Nouvelle valeur'));
@@ -872,9 +909,9 @@ button.split-token{cursor:pointer}
     '23 va à droite de 18, puis 39 à gauche de 47. La recherche de l’emplacement de 26 suit 32 → 18 → 23. Comme 26 dépasse 23, il devient son fils droit.');
 
   challenge(4,
-    'Supprime la racine 40 de cet ABR en la remplaçant par son successeur. Conserve les autres clés, y compris le fils du successeur. « Détacher la branche » conserve ses descendants et « Retirer le nœud » libère ses deux branches dans la réserve.',
-    {mode:'shape',keys:[40,22,65,12,31,52,74,56],removedKeys:[40],initial:[40,[22,[12],[31]],[65,[52,null,[56]],[74]]],target:[52,[22,[12],[31]],[65,[56],[74]]]},
-    'Le successeur est le minimum du sous-arbre droit. Repère d’abord son éventuel fils droit. Tu peux détacher ce fils et le successeur, puis rattacher ce fils à la place libérée avant de retirer 40.',
+    'Supprime la racine 40 en la remplaçant par son successeur. Vérifie que toutes les autres clés restent reliées, y compris le fils du successeur.',
+    {mode:'shape',keys:[40,22,65,12,31,52,74,56],removedKeys:[40],replaceBySuccessor:true,initial:[40,[22,[12],[31]],[65,[52,null,[56]],[74]]],target:[52,[22,[12],[31]],[65,[56],[74]]]},
+    'Pars à droite de 40, puis descends tout à gauche. Glisse la clé obtenue sur 40 et vérifie où son ancien fils a été rattaché.',
     'Le successeur de 40 est 52. Dans son ancienne position à gauche de 65, on rattache son fils droit 56. On installe 52 à la racine avec la branche de 22 à gauche et celle de 65 à droite. L’ordre symétrique conserve 12, 22, 31, 52, 56, 65, 74.');
 
   const avlKeys = [48,24,72,12,36,30];
