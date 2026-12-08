@@ -123,6 +123,18 @@ button.split-token{cursor:pointer}
 }
 @media(max-width:480px){.te-orders{grid-template-columns:1fr}}
 
+
+.practice-nav{text-decoration:none;white-space:nowrap}
+.navbtn.practice-nav{color:#24483c;background:#e9f1e2}
+.navbtn.practice-nav:hover,.practice-nav:focus-visible{background:#dcead1}
+.hero-practice-link{display:inline-flex;align-items:center;text-decoration:none;font-size:.93rem;font-weight:650;color:#24483c;border:1px solid #95ac99;border-radius:9px;padding:.55rem .8rem}
+.hero-practice-link:hover{background:#f2f7eb}
+@media(max-width:540px){
+  .mast-in{flex-wrap:wrap;gap:3px 8px;padding-block:4px}
+  .mast #nav{flex:1 1 100%;min-width:0;justify-content:space-between}
+}
+@media(max-width:480px){.practice-nav .practice-label-long{display:none}}
+@media(min-width:481px){.practice-nav .practice-label-short{display:none}}
 </style></head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -1334,6 +1346,11 @@ button.split-token{cursor:pointer}
     const n=document.getElementById('nav');n.replaceChildren();
     for(const [name,id,v] of [['Parcours','route','home'],['Lexique','book','lex'],['Outils','tool','lab'],['Carnet','page','book']]){
       const b=iBtn(name,id,()=>nav(v),'navbtn');if(state.view===v||(v==='home'&&state.view==='station'))b.setAttribute('aria-current','page');n.append(b);}
+    const practiceNav=el('a','navbtn practice-nav');
+    practiceNav.href='./Atelier-Pratique-Guidee.html';
+    practiceNav.setAttribute('aria-label','Atelier de pratique guidée');
+    practiceNav.append(el('span','practice-label-long','Pratique guidée'),el('span','practice-label-short','Pratique'));
+    n.append(practiceNav);
     const tr=document.getElementById('tracker');tr.replaceChildren();const t=totals(),s=state.station,ns=nextStation(s);
     const label=el('div','track-label'),info=el('div');info.append(el('small','','Ma progression'),el('strong','track-current',t.stops===M.length?'Révision terminée':(state.started?'Étape ':'Étape 1 · ')+(state.started?(s+1)+' · ':'')+M[s].short));info.firstChild.id='cloud-indicator';if(cloudStatus)info.firstChild.textContent='Ma progression · '+cloudStatus;label.append(icon('book'),info);
     const bar=el('div','routebar');bar.setAttribute('aria-label','Étapes de la révision');
@@ -1347,7 +1364,10 @@ button.split-token{cursor:pointer}
   }
   function home(main){
     const hero=el('section','hero'),copy=el('div','hero-copy');copy.append(el('div','kicker','IFT-2008 / GLO-2100  ·  Examen final'),el('h1','','Révision finale'),el('p','','Sept étapes pour comprendre les structures de données, construire des arbres et pratiquer le C++ à ton rythme.'));
-    const acts=el('div','actions');acts.append(forward(state.started?'Reprendre ma révision':'Commencer la révision',resume));copy.append(acts);hero.append(copy,document.getElementById('tree-diagram').content.cloneNode(true));main.append(hero);
+    const acts=el('div','actions');acts.append(forward(state.started?'Reprendre ma révision':'Commencer la révision',resume));
+    const practice=el('a','hero-practice-link','Ouvrir l’atelier de pratique guidée');
+    practice.href='./Atelier-Pratique-Guidee.html';
+    acts.append(practice);copy.append(acts);hero.append(copy,document.getElementById('tree-diagram').content.cloneNode(true));main.append(hero);
     const cols=el('div','columns'),left=el('section'),head=el('div','section-head');head.append(el('h2','','Au programme'),el('small','','Chapitres 6 à 9'));left.append(head);
     const list=el('div','list');M.forEach((m,i)=>{const t=stat(i),b=button('',()=>openStop(i),'dest'+(i===state.station?' active':''));const dot=el('span','stopnum'+(t.done===t.total?' checked':''));if(t.done===t.total)dot.append(icon('check'));else dot.textContent=String(i+1).padStart(2,'0');const d=el('span','desttext');d.append(el('b','',m.name),el('small','',m.chapter+' · '+t.done+'/'+t.total+' défis'));b.append(dot,d,icon('arrow'));list.append(b);});left.append(list);
     const side=aside();side.append(documents());const lab=panel('Table de travail','Manipule un arbre, une table de dispersion ou un monceau en dehors des défis.');lab.append(iBtn('Ouvrir les outils','tool',()=>nav('lab'),'linkcard'));side.append(lab);

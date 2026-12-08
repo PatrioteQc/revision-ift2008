@@ -1,0 +1,1815 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Atelier de pratique guidée · IFT-2008</title>
+<style>
+.te-editor{--te-ink:#173f39;--te-paper:#fffdf8;--te-line:#c7d5c7;--te-orange:#a9461e;display:grid;gap:.75rem;min-width:0;padding:clamp(.75rem,2vw,1.2rem);border:1px solid var(--te-line);border-radius:17px;background:var(--te-paper);color:var(--te-ink);text-align:left}
+.te-header,.te-history,.te-chips,.te-actions,.te-controls,.te-entry,.te-freecheck{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem}
+.te-header,.te-controls{justify-content:space-between;gap:.6rem}
+.te-heading{font-size:1.05rem;line-height:1.3}.te-editor .te-guide,.te-editor .te-message{margin:0;line-height:1.45;font-size:.9rem;color:#36564e}.te-editor .te-message:empty{display:none}
+.te-editor .te-message{border-left:3px solid #c56c36;background:#f8f2e7;padding:.55rem .75rem;border-radius:0 .4rem .4rem 0}
+.te-editor .te-tool,.te-editor .te-chip,.te-editor .te-node,.te-editor .te-port{box-sizing:border-box;font:inherit;font-weight:650;box-shadow:none;cursor:pointer;text-transform:none;letter-spacing:normal;touch-action:manipulation;line-height:1.15;margin:0}
+.te-editor .te-tool{background:white;color:var(--te-ink);border:1px solid #aabbae;border-radius:9px;padding:.47rem .68rem;font-size:.82rem;min-height:32px}
+.te-editor .te-tool:disabled{opacity:.45;cursor:default}.te-editor .te-tool:hover:not(:disabled){background:#eff4ea}
+.te-editor :is(button,input,select,.te-view):focus-visible{outline:3px solid #b44b20;outline-offset:2px}
+.te-shelf{border:1px dashed #a7bba8;padding:.55rem .68rem;border-radius:10px;background:#f3f6ee}.te-caption{font:inherit;font-weight:650;line-height:1.3;font-size:.82rem;color:#294b41}.te-chips{margin-top:.45rem;min-height:30px}
+.te-shelf-empty{font-size:.82rem;color:#53655d}.te-editor .te-chip{display:inline-flex;align-items:center;gap:.3rem;border:1px solid #8fa99a;border-radius:8px;background:white;color:var(--te-ink);padding:.36rem .58rem;max-width:100%;min-height:32px;cursor:grab}
+.te-key{overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}.te-size,.te-colorletter{font-size:.63rem;opacity:.94;font-weight:700}.te-size{border-left:1px solid currentColor;padding-left:.26rem}
+.te-editor .te-selected,.te-editor .te-over,.te-dragging .te-over{outline:3px solid #c65521;outline-offset:2px}
+.te-entry,.te-freecheck{align-items:flex-end}.te-field{display:grid;gap:.25rem}.te-editor .te-input{background:white;color:var(--te-ink);padding:.42rem .55rem;min-height:34px;border:1px solid #aabbae;border-radius:8px;font:inherit;font-size:.87rem;width:auto;max-width:100%;margin:0}
+.te-view{max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid #d4ded1;border-radius:12px;background-color:#f9faf4;background-image:radial-gradient(#ccd7c8 1px,transparent 1px);background-size:14px 14px}
+.te-surface{position:relative;margin:10px auto;max-width:none}.te-surface svg{position:absolute;inset:0;overflow:visible;pointer-events:none;max-width:none;height:100%}.te-surface svg line{stroke:#7e9589;stroke-width:1.8}
+.te-surface>.te-node,.te-surface>.te-port{position:absolute;transform:translate(-50%,-50%)}
+.te-editor .te-node{display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #376457;border-radius:13px;background:#e2ecdc;color:#173f39;font-size:.93rem;padding:2px 4px;height:43px;cursor:grab}
+.te-editor .te-node.te-black,.te-editor .te-chip.te-black{color:#fff;background:#283b39;border-color:#283b39}.te-editor .te-node.te-red,.te-editor .te-chip.te-red{color:white;background:#a2343d;border-color:#a2343d}
+.te-editor .te-port{display:inline-grid;place-items:center;width:29px;height:27px;border:1px dashed #80958a;border-radius:7px;color:#335649;background:#fffef8;padding:0;font-size:.7rem;font-weight:700;cursor:crosshair}
+.te-editor .te-port:hover,.te-editor .te-port.te-over{border-color:#a34620;background:#fff1df}.te-editor .te-port.te-rootport{width:auto;min-width:112px;height:42px;font-size:.88rem}
+.te-emptyroot{min-height:94px;display:grid;place-items:center}.te-controls{border-top:1px solid #dce4d8;padding-top:.6rem}
+@media(max-width:550px){.te-editor{padding:.65rem}.te-editor .te-heading{font-size:.98rem}.te-editor .te-tool{min-height:36px}.te-editor .te-guide{font-size:.84rem}.te-controls{align-items:flex-start;flex-direction:column}}
+.te-rotate-tools{margin:10px 0;background:#edf3e8;border-radius:8px;padding:8px 10px}
+.te-traversals{margin-top:12px;padding:11px 12px;background:#edf3e8;border:1px solid #b6c6b6;border-radius:9px}
+.te-traversals h4{margin:0 0 7px}
+.te-orders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:0}
+.te-order{min-width:0}
+.te-order dt{font-weight:650}
+.te-order dd{margin:0;overflow-wrap:anywhere}
+.te-traversals .te-guide{margin:.65em 0 0}
+.te-editor{container-type:inline-size}
+@container (min-width:780px){
+  .te-board{display:grid;grid-template-columns:minmax(0,1fr) minmax(215px,.48fr);align-items:start;gap:13px}
+  .te-board .te-traversals{margin-top:0}
+  .te-board .te-orders{grid-template-columns:1fr}
+}
+@media(max-width:480px){.te-orders{grid-template-columns:1fr}}
+
+
+:root {
+  color: #162e29;
+  background: #f6f6ef;
+  --ink: #162e29;
+  --muted: #486057;
+  --green: #224b3e;
+  --lime: #daeac4;
+  --line: #d4dcd1;
+  --paper: #fffef9;
+  --gold: #fbefcb;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.54;
+}
+* { box-sizing: border-box }
+body { margin: 0; min-height: 100vh }
+[hidden] { display: none !important }
+button { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid #aabdb0; border-radius: 9px; padding: .48rem .83rem; font-weight: 670; cursor: pointer; line-height: 1.25; min-height: 42px }
+button:hover { background: #edf3e6 }
+button:disabled { cursor: default; opacity: .55 }
+button:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid #a8561d; outline-offset: 3px }
+strong { font-weight: 700 }
+h1,h2,h3,p,figure { margin: 0 }
+h1,h2 { font-family: Georgia, serif; font-weight: 600; letter-spacing: -.025em; line-height: 1.08 }
+h3 { line-height: 1.28 }
+small { font-size: .84rem }
+summary { font-weight: 680; cursor: pointer }
+.wrap { width: min(1190px,100% - 44px); margin-inline: auto }
+.skip { position: fixed; top: 6px; left: 8px; z-index: 10; transform: translateY(-150%); background: var(--paper); padding: .6rem }
+.skip:focus { transform: none }
+.top { position: sticky; top: 0; z-index: 6; color: #fffef6; background: #183d33; box-shadow: 0 3px 13px #16352c1d }
+.top-inner { display: grid; grid-template-columns: 1fr minmax(160px,330px) 1fr; align-items: center; gap: 1rem; min-height: 66px }
+.brand { justify-self: start; display: inline-flex; align-items: center; gap: .6rem; color: inherit; background: transparent; border: 0; padding: 0; font-weight: 740 }
+.brand:hover,.top-action:hover { background: #33574a }
+.logo { display: grid; place-items: center; width: 34px; aspect-ratio: 1; border-radius: 9px; background: var(--lime); color: var(--ink); font-size: 1.23rem }
+.top-actions { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: .35rem }
+.top-action { min-height: 40px; display: inline-flex; align-items: center; color: #fffef6; background: transparent; border: 1px solid #708c79; border-radius: 9px; text-decoration: none; padding: .4rem .6rem; font-size: .9rem; font-weight: 670; white-space: nowrap }
+.track-caption { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; font-size: .85rem }
+.track-caption span:last-child { color: #e2eccf }
+.segments { display: flex; gap: 5px; margin-top: .32rem }
+.segment { overflow: hidden; height: 6px; background: #486b5c; flex: 1; border-radius: 7px }
+.segment span { display: block; height: 100%; background: #d9eea9; border-radius: inherit }
+main { min-height: 75vh; padding: 1.65rem 0 2.5rem; outline: none }
+.kicker { color: #426056; font-size: .85rem; font-weight: 720 }
+.hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(236px, .8fr); gap: 1.4rem; align-items: center; background: #e8efdc; border: 1px solid #cbd8c0; border-radius: 20px; padding: clamp(1.2rem,3.4vw,2.8rem) }
+.hero h1 { max-width: 20ch; font-size: clamp(2.4rem, 5.1vw, 4.25rem); margin: .2em 0 .24em }
+.hero .intro { max-width: 52ch; color: #3a534a }
+.hero .actions { margin-top: 1.15rem }
+.primary { color: #fffef6; border-color: #21493e; background: #21493e; padding-inline: 1rem }
+.primary:hover { background: #316052 }
+.quiet { background: transparent }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem }
+.hero-visual { min-width: 0; padding: 1rem; border-radius: 16px; background: #f8faf1; border: 1px solid #c7d6c1 }
+.hero-visual figcaption { font-size: .85rem; color: var(--muted); margin-top: .55rem; text-align: center }
+.preview-tree { display: block; inline-size: 100%; block-size: 123px }
+.preview-tree line { stroke: #668a72; stroke-width: 2 }
+.preview-tree circle { fill: #e1ead5; stroke: #577965; stroke-width: 1.5 }
+.preview-tree circle:first-of-type { fill: #254d40 }
+.preview-tree text { font: 700 14px system-ui,sans-serif; text-anchor: middle; dominant-baseline: central; fill: #254d40 }
+.preview-tree text:first-of-type { fill: white }
+.preview-cases { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; list-style: none; padding: 0; margin: 0 }
+.preview-cases li { display: grid; justify-items: center; align-content: center; min-height: 48px; border: 1px solid var(--line); border-radius: 6px; color: #45665b; font-size: .83rem }
+.preview-cases li:nth-child(4) { background: var(--gold); border-color: #c6a96b }
+.preview-cases li:nth-child(5) { background: var(--lime); border-color: #a0bda1 }
+.home-heading { font-size: 1.85rem; margin: 1.75rem 0 .75rem }
+.topic-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .7rem }
+.topic { display: grid; grid-template-columns: auto minmax(0,1fr); align-content: start; align-items: start; gap: .34rem .7rem; padding: .95rem; text-align: left; background: var(--paper); border: 1px solid var(--line); border-radius: 13px }
+.topic > span { min-width: 0 }
+.topic-icon { width: 32px; height: 32px; padding: 5px; background: #e7eddf; border-radius: 8px; stroke: #315848; fill: none; stroke-width: 1.5 }
+.topic-name { display: block; line-height: 1.28; font-weight: 750 }
+.topic-lead,.topic-info { grid-column: 2; display: block; color: var(--muted); line-height: 1.42; font-weight: 440; font-size: .92rem }
+.topic-info { font-size: .82rem; font-weight: 650; margin-top: .17rem }
+.work-layout { display: grid; grid-template-columns: 234px minmax(0,1fr); gap: 1rem; align-items: start }
+.rail { min-width: 0 }
+.rail-head { padding: .35rem .5rem .55rem }
+.rail-group { margin-bottom: .34rem; border: 1px solid var(--line); border-radius: 9px; background: var(--paper) }
+.rail-group summary { padding: .56rem .65rem; font-size: .92rem }
+.rail-group ul { margin: 0 0 .4rem; padding: 0 .3rem; list-style: none }
+.rail-group button { text-align: left; min-height: 36px; width: 100%; border: 0; border-radius: 6px; background: transparent; color: #35554b; font-size: .87rem; font-weight: 520; display: grid; grid-template-columns: 1.15rem 1fr; align-items: baseline; padding: .36rem .35rem }
+.rail-group button:hover,.rail-group button[aria-current] { background: #e7efdd; color: #1a3d33; font-weight: 720 }
+.rail-group .check { color: #357552 }
+.work { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 17px; padding: clamp(.85rem,2.6vw,1.7rem) }
+.work h1 { font-size: clamp(1.95rem,3.8vw,2.8rem); margin: .22rem 0 .5rem }
+.source { font-size: .87rem; color: #49655b; margin-bottom: .38rem }
+.prompt { font-size: 1.06rem; font-weight: 570; margin: .8rem 0 }
+.lesson-mode { border: 0; background: #eaf1e3; border-radius: 9px; display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; padding: .42rem .55rem }
+.lesson-mode > span { font-size: .88rem; color: #36564b; margin-right: .25rem }
+.lesson-mode button { font-size: .9rem; min-height: 37px; padding: .25rem .62rem }
+.lesson-mode button[aria-pressed=true] { background: var(--green); color: #fffaf0; border-color: var(--green) }
+.lesson-mode .quiet { margin-left: auto; border-color: transparent }
+.method { margin: .65rem 0; padding: .54rem .72rem; background: #f1f4e9; border-radius: 9px }
+.method ol { margin: .3rem 0 .24rem; padding-inline-start: 1.32rem }
+.method li { margin: .3rem 0 }
+.gesture { margin: .68rem 0; border: 1px solid #bfcec0; border-radius: 13px; padding: .75rem .86rem; background: #edf3e6 }
+.gesture-head { display: flex; gap: .65rem; justify-content: space-between; align-items: baseline; flex-wrap: wrap }
+.gesture h2 { font: 720 1.08rem/1.3 system-ui,sans-serif; letter-spacing: 0 }
+.gesture p { margin-top: .35rem }
+.gesture .details { margin-top: .42rem }
+.gesture .details > * { margin: .3rem .32rem .05rem 0 }
+.gesture button { font-size: .88rem; min-height: 37px }
+.gesture .next-hint { margin-top: .55rem; border-left: 3px solid #b38549; padding-left: .58rem }
+.gesture[data-tone="try"] { background: #fbf1df; border-color: #d3b384 }
+.recap { color: #365a4a; font-size: .94rem; margin: 0 0 .47rem; padding: 0 }
+.recap:empty { display: none }
+.recap p { margin-top: .2rem }
+.recap[data-tone="try"] { color: #7b431b }
+.orders,.sequence,.hash-header { margin: .65rem 0; display: grid; gap: .32rem }
+.sequence-row { display: flex; gap: .3rem; flex-wrap: wrap; align-items: center }
+.sequence-row > strong { margin-right: .24rem; font-size: .9rem }
+.chip { display: inline-grid; place-items: center; min-width: 1.8rem; min-height: 1.7rem; padding: 0 .3rem; border: 1px solid var(--line); background: #f8f9f1; border-radius: 5px; font-weight: 620; font-variant-numeric: tabular-nums }
+.chip.current { color: #fff; background: #234c3e; border-color: #234c3e }
+.hash-board,.heap-board { background: #f8f9f1; border: 1px solid var(--line); border-radius: 12px; padding: .75rem }
+.hash-board h3,.heap-board h3 { font-size: 1rem; margin: 0 0 .48rem }
+.hash-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(62px,100%),1fr)); gap: .32rem }
+.hash-cell { text-align: center; display: grid; gap: .05rem; align-content: center; justify-items: center; color: #2c4c40; background: #fffef9; border: 1px solid #becbbc; border-radius: 7px; min-width: 0; min-height: 55px; line-height: 1.2; padding: .35rem .18rem; overflow-wrap: anywhere }
+.hash-cell .index { color: #3f6255; font-size: .84rem; font-weight: 550 }
+.hash-cell .cell-val { font-size: .98rem; font-weight: 750; max-width: 100% }
+.hash-cell[data-state="empty"] .cell-val,.hash-cell[data-state="deleted"] .cell-val { font-size: .7rem }
+.hash-cell[data-state="deleted"] { background: repeating-linear-gradient(135deg,#f8ebd2,#f8ebd2 6px,#fff5e5 6px,#fff5e5 13px); color: #6f471f }
+.hash-cell[data-state="active"] { background: #e7efdf }
+.hash-cell.visited { border-bottom: 3px solid #618873 }
+.hash-cell.highlight { outline: 3px solid #a66027; outline-offset: 1px }
+.hash-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(102px,100%),1fr)); align-items: stretch; gap: .4rem }
+.hash-list .hash-cell { width: 100%; min-height: 44px }
+.chain-column { display: grid; align-content: start; grid-template-rows: auto auto; gap: .25rem; padding: .34rem; border-radius: 8px; background: #eaf0e4 }
+.chain-column button.maillon,.chain-column .maillon { display: block; text-align: center; border-radius: 6px; min-height: 38px; border: 1px solid #b8c9b8; padding: .36rem .23rem; background: #fffef9 }
+.chain-arrow { line-height: 1; text-align: center; color: #4c725c }
+.hash-trace { display: grid; gap: .25rem; list-style: none; padding: 0; margin: .55rem 0 0; max-height: 12rem; overflow: auto }
+.hash-trace li { font-size: .88rem; border-bottom: 1px solid var(--line); padding: .23rem 0 }
+.hash-trace li:last-child { font-weight: 700 }
+.old-board { margin: .55rem 0 }
+.old-board .hash-grid { margin-top: .45rem }
+.game-board { min-width: 0 }
+.heap-figure { width: min(100%,570px); margin: 0 auto; position: relative; height: 217px }
+.heap-figure svg { width: 100%; height: 100%; inset: 0; position: absolute; pointer-events: none }
+.heap-figure line { stroke: #7e9886; stroke-width: 2; vector-effect: non-scaling-stroke }
+.heap-figure button { position: absolute; transform: translate(-50%,-50%); width: 46px; height: 46px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid #4c735d; background: #e8efdf; font-weight: 760 }
+.heap-figure button[aria-pressed=true] { background: var(--green); color: white }
+.heap-figure button.highlight { outline: 3px solid #b36c37; outline-offset: 2px }
+.completion { margin-top: .8rem; border: 1px solid #9cb997; border-radius: 10px; background: #e1efd6; padding: .75rem .85rem; display: grid; gap: .5rem }
+.completion h3 { font-size: 1rem }
+.footer { border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: .65rem; padding: .95rem 0 1.8rem; color: var(--muted); font-size: .87rem }
+.footer details { max-width: 420px }
+.footer summary { text-align: right }
+.footer p { margin: .35rem 0 }
+dialog { background: var(--paper); color: var(--ink); border: 1px solid var(--line); padding: 1rem; border-radius: 13px; max-width: min(700px,100% - 25px); box-shadow: 0 20px 90px #132b2450 }
+dialog::backdrop { background: #132b247a }
+.glossary-head { display: flex; gap: .5rem; justify-content: space-between; align-items: center }
+dialog dt { font-weight: 720; margin: .55rem 0 .16rem }
+dialog dd { margin: 0; border-bottom: 1px solid var(--line); padding-bottom: .4rem }
+.te-editor .te-port { min-width: 34px; min-height: 33px }
+.te-editor .te-port.te-rootport { min-width: 112px }
+.te-editor .te-port.te-nilport { font-size: .63rem }
+.te-editor .te-heights { font-size: .69rem; font-weight: 720; line-height: 1.1 }
+.work[data-mode="guided"] .te-editor .te-alert-height { background: #f5e1ce !important; border-color: #aa6030 !important }
+.te-editor .te-completed .te-port { opacity: .65 }
+.te-editor { grid-template-columns: minmax(0,1fr); gap: .55rem; padding: .85rem }
+.te-editor .te-board { min-width: 0 }
+.te-rotate-tools { margin: .28rem 0 }
+.te-editor .te-guide { font-size: .94rem }
+.te-editor .te-tool { min-height: 42px; font-size: .88rem }
+@media (max-width: 910px) {
+  .wrap { width: min(100% - 28px,1190px) }
+  .work-layout { grid-template-columns: 188px minmax(0,1fr); gap: .65rem }
+  .topic-grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
+@media (max-width: 700px) {
+  .top-inner { grid-template-columns: 1fr auto; gap: .3rem .5rem; padding: .32rem 0 .5rem }
+  .top-actions { grid-column: 2; grid-row: 1 }
+  .top-action { min-height: 36px; font-size: .82rem }
+  .track { grid-column: 1/-1; grid-row: 2 }
+  .brand { min-height: 34px }
+  main { padding-top: .85rem }
+  .work-layout,.hero { grid-template-columns: 1fr }
+  .rail { grid-row: 2 }
+  .rail-head { padding: .45rem .5rem }
+  .hero-visual { max-width: 100%; padding: .65rem }
+  .preview-tree { block-size: 92px }
+  .work h1 { font-size: clamp(1.9rem,7vw,2.5rem) }
+}
+@media (max-width: 420px) {
+  .wrap { width: calc(100% - 20px) }
+  .top-actions { gap: .25rem }
+  .top-action { font-size: .76rem; padding-inline: .42rem }
+  .brand { font-size: .89rem; gap: .35rem }
+  .logo { width: 28px }
+  .topic-grid { grid-template-columns: 1fr }
+  .footer { display: block }
+  .footer summary { text-align: left; margin-top: .3rem }
+  .hash-grid { grid-template-columns: repeat(auto-fit,minmax(min(53px,100%),1fr)) }
+  .heap-figure button { width: 38px; height: 38px }
+}
+@media (prefers-reduced-motion: reduce) { *,*::after,*::before { scroll-behavior: auto !important } }
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <button class="brand" id="home" type="button"><span class="logo" aria-hidden="true">⌘</span><span>Pratique guidée</span></button>
+    <div class="track" id="track"></div>
+    <nav class="top-actions" aria-label="Navigation de l’atelier">
+      <a class="top-action" id="back-to-revision" href="./">Révision finale</a>
+      <button class="quiet top-action" id="library" type="button" aria-label="Repères du cours">Repères</button>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1"></main>
+<footer class="wrap footer">
+  <span>IFT-2008 / GLO-2100 · Algorithmes et structures de données</span>
+  <details id="save-box">
+    <summary>Sauvegarde</summary>
+    <p>Ton navigateur conserve tes exercices et le geste où tu t’es arrêté. Tu peux déplacer ta progression avec un fichier.</p>
+    <div class="actions"><button id="export" type="button">Exporter</button><button id="import" type="button">Importer</button><input type="file" id="import-file" accept=".json,application/json" hidden></div>
+    <p id="save-status" role="status"></p>
+  </details>
+</footer>
+<dialog id="glossary" aria-labelledby="glossary-title">
+  <div class="glossary-head"><h2 id="glossary-title">Repères du cours</h2><form method="dialog"><button>Fermer</button></form></div>
+  <dl>
+    <dt>Reste et modulo</dt><dd>Pour 17 mod 7, retire deux groupes de 7. Il reste 3, donc l’indice est 3.</dd>
+    <dt>Collision et alvéole</dt><dd>Deux clés donnent la même case de départ. Le chaînage externe les conserve dans une liste. L’adressage ouvert essaie des cases dans la table.</dd>
+    <dt>EMPTY et DELETED</dt><dd>EMPTY termine la recherche. DELETED garde la trace d’une occupation passée et laisse la recherche continuer. Dans l’exercice 1 du final, on franchit DELETED aussi à l’insertion.</dd>
+    <dt>Sondages</dt><dd>À partir de h(x), ajoute i en linéaire, i² en quadratique ou i × h₂(x) en double hachage, puis applique mod N. Commence à i = 0.</dd>
+    <dt>Défilements (parcours)</dt><dd>Pré-ordre ou priorité au père = père, gauche, droite. Symétrique = gauche, père, droite. Post-ordre ou priorité aux fils = gauche, droite, père.</dd>
+    <dt>ABR et successeur</dt><dd>Toutes les clés du sous-arbre gauche sont plus petites. Toutes celles du droit sont plus grandes. Le successeur est la plus petite clé du sous-arbre droit.</dd>
+    <dt>Hauteur et HB[1]</dt><dd>Compte les arêtes du plus long chemin descendant. Vide vaut −1, feuille vaut 0. En AVL, l’écart entre les hauteurs gauche et droite est au plus 1 à chaque nœud.</dd>
+    <dt>Zig-zig et zig-zag</dt><dd>En zig-zig, les deux liens penchent du même côté. Tourne au nœud critique. En zig-zag, les côtés alternent. Aligne d’abord par une rotation au fils.</dd>
+    <dt>Feuille NIL et hauteur noire</dt><dd>Un enfant absent représente une feuille NIL noire. La hauteur noire de Cormen compte les nœuds noirs jusqu’à un NIL, en incluant NIL et en excluant le point de départ.</dd>
+    <dt>Monceau (tas-max)</dt><dd>Arbre binaire complet où chaque parent est au moins aussi grand que ses enfants. Lors d’une descente, échange avec le plus grand des enfants seulement s’il dépasse le parent.</dd>
+  </dl>
+</dialog>
+<script>
+(() => {
+  'use strict';
+
+  const copy = value => JSON.parse(JSON.stringify(value));
+  const keyOf = value => String(value).trim();
+  const collator = new Intl.Collator('fr', { sensitivity: 'variant' });
+  const numericKey = key => /^[-+]?\d+(?:[.,]\d+)?$/.test(key) && Number.isFinite(Number(key.replace(',', '.')));
+  function compare(a, b) {
+    const an = numericKey(a), bn = numericKey(b);
+    if (an && bn) return Math.sign(Number(a.replace(',', '.')) - Number(b.replace(',', '.')));
+    if (an !== bn) return an ? -1 : 1;
+    return collator.compare(a, b);
+  }
+  function element(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+  function button(label, className, action) {
+    const el = element('button', className, label);
+    el.type = 'button';
+    if (action) el.addEventListener('click', action);
+    return el;
+  }
+  function initialState(spec) {
+    const nodes = new Map();
+    function add(k) {
+      if (!nodes.has(k)) nodes.set(k, {k, l: null, r: null, c: spec.colors?.[k] === 'R' ? 'R' : 'N'});
+      return nodes.get(k);
+    }
+    (spec.keys || []).forEach(k => add(keyOf(k)));
+    function visit(branch) {
+      if (branch == null) return null;
+      const [raw, left, right] = Array.isArray(branch) ? branch : [branch];
+      const k = keyOf(raw), node = add(k);
+      node.l = visit(left); node.r = visit(right);
+      return k;
+    }
+    const root = visit(spec.initial);
+    return {v: 1, root, nodes: [...nodes.values()], selected: null, rule: 'shape'};
+  }
+  function restore(saved, spec, fallback) {
+    if (!saved || saved.v !== 1 || !Array.isArray(saved.nodes)) return fallback();
+    try {
+      const keys = new Set(saved.nodes.map(n => n.k));
+      const expected = new Set((spec.keys || []).map(keyOf));
+      if (keys.size !== saved.nodes.length || (saved.root !== null && !keys.has(saved.root)) ||
+          (spec.mode !== 'free' && (keys.size !== expected.size || [...expected].some(k => !keys.has(k))))) return fallback();
+      const parented = new Set();
+      const map = new Map(saved.nodes.map(node => [node.k, node]));
+      for (const node of saved.nodes) {
+        if (typeof node.k !== 'string' || !node.k || !['N','R'].includes(node.c)) return fallback();
+        for (const child of [node.l, node.r]) {
+          if (child === null) continue;
+          if (!keys.has(child) || parented.has(child) || child === saved.root) return fallback();
+          parented.add(child);
+        }
+      }
+      const visited = new Set();
+      function walk(k) {
+        if (k === null || visited.has(k)) return;
+        visited.add(k); walk(map.get(k).l); walk(map.get(k).r);
+      }
+      for (const k of keys) if (!parented.has(k)) walk(k);
+      if (visited.size !== keys.size) return fallback();
+      const state = copy(saved);
+      if (!keys.has(state.selected)) state.selected = null;
+      if (!['shape','avl','rb'].includes(state.rule)) state.rule = 'shape';
+      return state;
+    } catch { return fallback(); }
+  }
+
+  window.validTreeDraft = (draft, spec) => restore(draft, spec, () => null) !== null;
+  window.mountTree = function mountTree(container, spec, saved, onChange) {
+    let state = restore(saved, spec, () => initialState(spec));
+    const showColors = spec.mode === 'rb' || spec.mode === 'free' || !!spec.targetColors || spec.showColors;
+    let message = '', scrollX = 0;
+    let pendingName = '';
+    const history = [], future = [];
+    const widget = element('div', 'te-editor');
+    container.replaceChildren(widget);
+    let live;
+    const byKey = k => state.nodes.find(n => n.k === k);
+    const parentOf = k => state.nodes.find(n => n.l === k || n.r === k);
+    const bank = () => state.nodes.filter(n => n.k !== state.root && !parentOf(n.k));
+    const removedKeys=new Set((spec.removedKeys||[]).map(keyOf));
+    const retired=()=>bank().filter(n=>removedKeys.has(n.k)&&n.l===null&&n.r===null);
+    const replacementTarget=k=>{
+      const node=byKey(k);
+      return spec.replaceBySuccessor&&removedKeys.has(k)&&node?.l!=null&&node?.r!=null&&contains(state.root,k);
+    };
+    const snapshot = () => copy(state);
+    const persist = () => { if (typeof onChange === 'function') onChange(snapshot()); };
+    function say(text) { message = text; if (live) live.textContent = text; }
+    function remember() {
+      history.push(snapshot());
+      if (history.length > 100) history.shift();
+      future.length = 0;
+    }
+    function detach(k) {
+      const parent = parentOf(k);
+      if (parent) parent[parent.l === k ? 'l' : 'r'] = null;
+      if (state.root === k) state.root = null;
+    }
+    function contains(k, candidate) {
+      if (k === null) return false;
+      if (k === candidate) return true;
+      const n = byKey(k);
+      return !!n && (contains(n.l, candidate) || contains(n.r, candidate));
+    }
+    function count(k) {
+      if (k === null) return 0;
+      const n = byKey(k);
+      return 1 + count(n.l) + count(n.r);
+    }
+    function select(k) {
+      state.selected = k; say(''); render(); persist();
+    }
+    function place(k, parent, side) {
+      if (k === null || !byKey(k)) { say('Choisis d’abord une valeur ou un nœud.'); return; }
+      if (parent !== null && contains(k, parent)) { say('Ce lien créerait une boucle dans le sous-arbre. Choisis un parent en dehors de cette branche.'); return; }
+      if (parent === null ? state.root !== null : byKey(parent)[side] !== null) { say('Cet emplacement est déjà occupé.'); return; }
+      remember(); detach(k);
+      if (parent === null) state.root = k; else byKey(parent)[side] = k;
+      state.selected = null;
+      say(parent === null ? `${k} est maintenant la racine.` : `${k} est maintenant le fils ${side === 'l' ? 'gauche' : 'droit'} de ${parent}.`);
+      render(); persist();
+    }
+    function successor(k){
+      let node=byKey(byKey(k)?.r);
+      while(node?.l!=null)node=byKey(node.l);
+      return node;
+    }
+    function replaceBySuccessor(sourceKey,targetKey){
+      if(sourceKey===targetKey||!replacementTarget(targetKey))return;
+      const target=byKey(targetKey), source=successor(targetKey);
+      if(!source||source.k!==sourceKey){
+        say('Cherche la plus petite clé du sous-arbre droit du nœud à supprimer.');
+        return;
+      }
+      const oldParent=parentOf(source.k), targetParent=parentOf(target.k);
+      const child=source.r;
+      remember();
+      // Libère la place du successeur avant de lui donner les liens de la cible.
+      oldParent[oldParent.l===source.k?'l':'r']=child;
+      source.l=target.l;
+      source.r=target.r;
+      if(targetParent)targetParent[targetParent.l===target.k?'l':'r']=source.k;
+      else state.root=source.k;
+      target.l=target.r=null;
+      state.selected=source.k;
+      say(source.k+' remplace '+target.k+'.'+(child===null?'':' '+child+' reste relié à l’ancienne place de '+source.k+'.'));
+      render();persist();
+    }
+    function toBank(k) {
+      if (k === null || !byKey(k)) { say('Choisis d’abord le nœud à détacher.'); return; }
+      if (state.root !== k && !parentOf(k)) { say('Cette valeur est déjà dans la réserve.'); return; }
+      remember(); detach(k); state.selected = k;
+      say(`La branche de ${k} est dans la réserve avec tous ses descendants.`); render(); persist();
+    }
+    function recolor() {
+      const n = byKey(state.selected);
+      if (!n) return;
+      remember(); n.c = n.c === 'N' ? 'R' : 'N';
+      say(`${n.k} est maintenant ${n.c === 'R' ? 'rouge' : 'noir'}.`); render(); persist();
+    }
+    function rotate(direction) {
+      const pivot = byKey(state.selected);
+      const side = direction === 'l' ? 'r' : 'l';
+      const child = pivot && byKey(pivot[side]);
+      if (!child) return;
+      const parent = parentOf(pivot.k);
+      remember();
+      if (parent) parent[parent.l === pivot.k ? 'l' : 'r'] = child.k;
+      else if (state.root === pivot.k) state.root = child.k;
+      pivot[side] = child[direction];
+      child[direction] = pivot.k;
+      state.selected = child.k;
+      say(`Rotation vers la ${direction === 'l' ? 'gauche' : 'droite'} autour de ${pivot.k}. ${child.k} est maintenant la racine de ce sous-arbre.`);
+      render(); persist();
+    }
+    function remove() {
+      const n = byKey(state.selected);
+      if (!n) return;
+      remember(); detach(n.k); n.l = null; n.r = null; n.c = 'N';
+      if (spec.mode === 'free') state.nodes = state.nodes.filter(node => node.k !== n.k);
+      state.selected = null;
+      say(`${n.k} a été retiré. Ses éventuelles branches sont disponibles dans la réserve.`); render(); persist();
+    }
+    function revert(from, to) {
+      if (!from.length) return;
+      to.push(snapshot()); state = from.pop(); say('Modification appliquée.'); render(); persist();
+    }
+    function addKey(raw) {
+      const k = keyOf(raw);
+      if (!k) { say('Entre une lettre, un mot ou un nombre.'); return; }
+      if (byKey(k)) { pendingName = ''; select(k); say(`${k} existe déjà et est sélectionné.`); return; }
+      remember(); state.nodes.push({k, l: null, r: null, c: 'N'}); state.selected = k; pendingName = '';
+      say(`Choisis l’emplacement de ${k}.`); render(); persist();
+    }
+    function check() {
+      const fail = message => ({ok:false, message}), pass = message => ({ok:true, message});
+      if (state.root === null) return fail('Place d’abord la racine de ton arbre.');
+      const remaining = bank().map(n => n.k).filter(k => !removedKeys.has(k));
+      if (spec.mode !== 'free' && remaining.length) return fail(`Certaines valeurs sont encore dans la réserve, dont ${remaining.slice(0, 3).join(', ')}. Rattache-les à l’arbre.`);
+      const mode = spec.mode === 'free' ? state.rule : spec.mode;
+      if (mode === 'shape' && spec.target != null && spec.mode !== 'free') {
+        function match(k, target, where) {
+          if (target == null && k === null) return '';
+          if (target == null) return `${where} devrait être vide. Reprends les comparaisons qui placent ${k}.`;
+          if (k === null) return `Il manque un nœud ${where.toLocaleLowerCase('fr')}. Reprends la trace des opérations.`;
+          const [expected, left, right] = Array.isArray(target) ? target : [target];
+          if (k !== keyOf(expected)) return `${where}, la valeur ${k} diffère de celle obtenue par la suite d’opérations. Retrace la première opération qui touche cette position.`;
+          const n = byKey(k);
+          return match(n.l, left, `À gauche de ${k}`) || match(n.r, right, `À droite de ${k}`);
+        }
+        const error = match(state.root, spec.target, 'À la racine');
+        if (error) return fail(error);
+        if (spec.targetColors) {
+          for (const [k, expected] of Object.entries(spec.targetColors)) {
+            if (byKey(k)?.c !== expected) return fail(`Les liens sont bien placés. Reprends le rôle du nœud ${k} dans la correction pour déterminer sa couleur finale.`);
+          }
+          return pass('Les liens et les couleurs correspondent aux opérations de l’algorithme.');
+        }
+        return pass('La racine et tous les liens correspondent à la suite d’opérations.');
+      }
+      function order(k, low, high) {
+        if (k === null) return '';
+        if (low !== null && compare(k, low) <= 0) return `${k} appartient au sous-arbre droit de ${low}. Toutes les clés de ce sous-arbre doivent être supérieures à ${low}.`;
+        if (high !== null && compare(k, high) >= 0) return `${k} appartient au sous-arbre gauche de ${high}. Toutes les clés de ce sous-arbre doivent être inférieures à ${high}.`;
+        const n = byKey(k);
+        return order(n.l, low, k) || order(n.r, k, high);
+      }
+      const ordering = order(state.root, null, null);
+      if (ordering) return fail(ordering);
+      if (mode === 'avl') {
+        let error = '';
+        function height(k) {
+          if (k === null) return -1;
+          const n = byKey(k), left = height(n.l), right = height(n.r);
+          if (!error && Math.abs(left - right) > 1) error = `Au nœud ${k}, les hauteurs sont ${left} à gauche et ${right} à droite. L’écart de ${Math.abs(left-right)} dépasse 1.`;
+          return 1 + Math.max(left, right);
+        }
+        height(state.root);
+        return error ? fail(error) : pass('L’ordre de recherche et la condition HB[1] sont respectés à chaque nœud. C’est un AVL valide.');
+      }
+      if (mode === 'rb') {
+        if (byKey(state.root).c !== 'N') return fail(`La racine ${state.root} doit être noire.`);
+        let error = '';
+        function black(k, parent) {
+          if (k === null) return 1;
+          const n = byKey(k);
+          if (parent?.c === 'R' && n.c === 'R' && !error) error = `${parent.k} et son fils ${k} sont tous les deux rouges. Un fils de nœud rouge doit être noir.`;
+          const left = black(n.l, n), right = black(n.r, n);
+          if (left !== right && !error) error = `À partir de ${k}, un chemin passant à gauche compte ${left} nœud(s) noir(s) et un chemin passant à droite en compte ${right}, en incluant les feuilles NIL et en excluant ${k}. Les comptes doivent être égaux.`;
+          return left + (n.c === 'N' ? 1 : 0);
+        }
+        black(state.root, null);
+        return error ? fail(error) : pass('Arbre rouge-noir valide. L’ordre de recherche, la racine noire, les enfants des nœuds rouges et la hauteur noire de tous les chemins sont vérifiés.');
+      }
+      return pass(`Les ${count(state.root)} nœuds rattachés à la racine respectent l’ordre d’un arbre binaire de recherche.`);
+    }
+    let waitingPort = null;
+    let drag = null;
+    function chooseNode(k) {
+      if (waitingPort) {
+        const port = waitingPort; waitingPort = null; place(k, port.parent, port.side);
+      }else if(state.selected!==null&&replacementTarget(k)&&successor(k)?.k===state.selected){
+        replaceBySuccessor(state.selected,k);
+      }else select(k);
+    }
+    function choosePort(parent, side) {
+      if (state.selected !== null) { waitingPort = null; place(state.selected, parent, side); return; }
+      waitingPort = {parent, side};
+      say(parent === null ? 'Choisis la valeur à placer à la racine.' : `Choisis le fils ${side === 'l' ? 'gauche' : 'droit'} à relier à ${parent}.`);
+      render();
+    }
+    function draggable(el, payload) {
+      el.draggable = true;
+      el.addEventListener('dragstart', event => {
+        waitingPort = null; drag = payload;
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', payload.type === 'node' ? payload.key : 'Lien');
+        widget.classList.add('te-dragging');
+      });
+      el.addEventListener('dragend', () => { drag = null; widget.classList.remove('te-dragging'); widget.querySelectorAll('.te-over').forEach(n => n.classList.remove('te-over')); });
+    }
+    function droppable(el, type, handler) {
+      el.addEventListener('dragover', event => {
+        if (drag?.type !== type) return;
+        event.preventDefault(); event.dataTransfer.dropEffect = 'move'; el.classList.add('te-over');
+      });
+      el.addEventListener('dragleave', () => el.classList.remove('te-over'));
+      el.addEventListener('drop', event => {
+        if (drag?.type !== type) return;
+        event.preventDefault(); event.stopPropagation(); el.classList.remove('te-over');
+        const payload = drag; drag = null; widget.classList.remove('te-dragging'); handler(payload);
+      });
+    }
+    function makePort(parent, side) {
+      const isRoot = parent === null;
+      const nil = showColors && !isRoot;
+      const name = isRoot ? 'Emplacement de la racine' : `Emplacement ${side === 'l' ? 'gauche' : 'droit'} de ${parent}`;
+      const el = button(isRoot ? '＋ Racine' : nil ? 'NIL' : side === 'l' ? 'G' : 'D', 'te-port' + (isRoot ? ' te-rootport' : nil ? ' te-nilport' : ''), () => choosePort(parent, side));
+      el.setAttribute('aria-label', name); el.title = name + (nil ? ' · feuille NIL noire' : '');
+      if (waitingPort && waitingPort.parent === parent && waitingPort.side === side) el.classList.add('te-selected');
+      el.dataset.focus = JSON.stringify(['port',parent,side]);
+      draggable(el, {type:'port', parent, side});
+      droppable(el, 'node', payload => place(payload.key, parent, side));
+      return el;
+    }
+    function branchHeight(k) {
+      if (k === null) return -1;
+      const n = byKey(k);
+      return 1 + Math.max(branchHeight(n.l),branchHeight(n.r));
+    }
+    function makeNode(k, chip) {
+      const n = byKey(k);
+      const el = button('', chip ? 'te-chip' : 'te-node', () => chooseNode(k));
+      if (k === state.selected) el.classList.add('te-selected');
+      el.setAttribute('aria-pressed', String(k === state.selected));
+      const label = element('span', 'te-key', k); el.append(label);
+      if (showColors) {
+        el.classList.add(n.c === 'R' ? 'te-red' : 'te-black');
+        el.append(element('span', 'te-colorletter', n.c));
+      }
+      if (spec.showHeights && !chip) {
+        const l = branchHeight(n.l), r = branchHeight(n.r);
+        el.append(element('span','te-heights', 'h = ' + (1 + Math.max(l,r))));
+        if(Math.abs(l-r)>1 && spec.rotations)el.classList.add('te-alert-height');
+      }
+      const subtree = chip ? count(k) : 1;
+      if (subtree > 1) el.append(element('span', 'te-size', `+${subtree-1}`));
+      const color = showColors ? (n.c === 'R' ? ', rouge' : ', noir') : spec.showHeights && !chip ? ', hauteur '+branchHeight(k) : '';
+      el.title = `${k}${color}${subtree > 1 ? ` et ${subtree-1} descendant(s)` : ''}`;
+      el.setAttribute('aria-label', `${chip ? 'Réserve, ' : ''}nœud ${el.title}`);
+      el.dataset.focus = JSON.stringify(['node', k]);
+      draggable(el, {type:'node', key:k});
+      droppable(el, 'port', payload => place(k, payload.parent, payload.side));
+      if(!chip&&replacementTarget(k))droppable(el,'node',payload=>replaceBySuccessor(payload.key,k));
+      return el;
+    }
+    // Les contours permettent de rapprocher deux branches sans superposer leurs nœuds.
+    function layout(k, parent, side) {
+      if (k === null) return {items:[{k, parent, side, x:0, y:0}], edges:[], contours:[[-15,15]]};
+      const n = byKey(k), left = layout(n.l,k,'l'), right = layout(n.r,k,'r');
+      const levels = Math.min(left.contours.length, right.contours.length);
+      let spread = 23;
+      for (let i = 0; i < levels; i++) spread = Math.max(spread, (left.contours[i][1] - right.contours[i][0] + 12) / 2);
+      const width = Math.max(46, Math.min(132, 16 + k.length * 9));
+      const first = {k, parent, side, x:0, y:0, width};
+      const result = {items:[first], edges:[], contours:[[-width/2, width/2]]};
+      for (const [branch, dx] of [[left,-spread],[right,spread]]) {
+        const [child] = branch.items;
+        for (const pos of branch.items) { pos.x += dx; pos.y += 1; }
+        result.items.push(...branch.items); result.edges.push([first, child], ...branch.edges);
+        branch.contours.forEach(([lo,hi], depth) => {
+          const entry = result.contours[depth+1];
+          if (entry) { entry[0] = Math.min(entry[0], lo+dx); entry[1] = Math.max(entry[1], hi+dx); }
+          else result.contours[depth+1] = [lo+dx,hi+dx];
+        });
+      }
+      return result;
+    }
+    function diagram() {
+      const view = element('div','te-view'); view.tabIndex = 0;
+      view.setAttribute('role','region'); view.setAttribute('aria-label','Arbre à construire, défilement horizontal possible');
+      if (state.root === null) { const empty = element('div','te-emptyroot'); empty.append(makePort(null,null)); view.append(empty); return view; }
+      const tree = layout(state.root, null, null), pad = 16, dy = 69;
+      const min = Math.min(...tree.contours.map(row => row[0])), max = Math.max(...tree.contours.map(row => row[1]));
+      const width = Math.ceil(max-min+2*pad), height = (tree.contours.length-1) * dy + 57;
+      const surface = element('div','te-surface'); surface.style.width = `${width}px`; surface.style.height = `${height}px`;
+      const ns = 'http://www.w3.org/2000/svg', lines = document.createElementNS(ns,'svg');
+      lines.setAttribute('width',width); lines.setAttribute('height',height); lines.setAttribute('aria-hidden','true');
+      const center = p => [p.x-min+pad, p.y*dy+30];
+      for (const [from,to] of tree.edges) {
+        const line = document.createElementNS(ns,'line');
+        const [x1,y1] = center(from), [x2,y2] = center(to);
+        Object.entries({x1,y1,x2,y2}).forEach(([key,value]) => line.setAttribute(key, value));
+        if (to.k === null) line.setAttribute('stroke-dasharray','4 4');
+        lines.append(line);
+      }
+      surface.append(lines);
+      for (const pos of tree.items) {
+        const item = pos.k === null ? makePort(pos.parent,pos.side) : makeNode(pos.k,false);
+        const [x,y] = center(pos); item.style.left = `${x}px`; item.style.top = `${y}px`;
+        if (pos.width) item.style.width = `${pos.width}px`;
+        surface.append(item);
+      }
+      view.append(surface); return view;
+    }
+    function showTraversals(){
+      const section=element('section','te-traversals');
+      section.append(element('h4','','Parcours de ton arbre'));
+      const orders={pre:[],in:[],post:[],level:[]};
+      const nodes=new Map(state.nodes.map(n=>[n.k,n]));
+      function visit(key){
+        const node=nodes.get(key);
+        if(!node)return;
+        orders.pre.push(key);
+        visit(node.l);
+        orders.in.push(key);
+        visit(node.r);
+        orders.post.push(key);
+      }
+      visit(state.root);
+      const queue=state.root===null?[]:[state.root];
+      for(let i=0;i<queue.length;i++){
+        const key=queue[i], node=nodes.get(key);
+        orders.level.push(key);
+        if(node.l!==null)queue.push(node.l);
+        if(node.r!==null)queue.push(node.r);
+      }
+      const list=element('dl','te-orders');
+      const labels={'pre':'Pré-ordre','in':'Symétrique (en-ordre)','post':'Post-ordre','level':'En largeur'};
+      for(const [id,label] of Object.entries(labels)){
+        const row=element('div','te-order');
+        row.append(element('dt','',label),element('dd','',orders[id].join(' → ')||'—'));
+        list.append(row);
+      }
+      section.append(list);
+      if(state.root===null){
+        section.append(element('p','te-guide','Place une racine pour commencer.'));
+      }else{
+        const separate=state.nodes.length-orders.pre.length-retired().length;
+        if(separate)section.append(element('p','te-guide',separate===1
+          ?'Un nœud reste à rattacher à l’arbre.':separate+' nœuds restent à rattacher à l’arbre.'));
+      }
+      return section;
+    }
+    function render() {
+      const active = widget.contains(document.activeElement) ? document.activeElement?.dataset.focus : null;
+      const oldView = widget.querySelector('.te-view');
+      if (oldView) scrollX = oldView.scrollLeft;
+      widget.replaceChildren();
+      const header = element('div','te-header');
+      header.append(element('strong','te-heading','Table de construction'));
+      const historyBar = element('div','te-history');
+      for (const [name,from,to] of [['Annuler',history,future],['Rétablir',future,history]]) {
+        const el = button(name,'te-tool',() => { waitingPort = null; revert(from,to); }); el.disabled = !from.length; el.dataset.focus = name; historyBar.append(el);
+      }
+      header.append(historyBar); widget.append(header);
+      const shortGuide = spec.replaceBySuccessor && [...removedKeys].some(replacementTarget)
+        ? 'Glisse le successeur sur le nœud à retirer, ou clique sur ces deux nœuds dans cet ordre.'
+        : 'Glisse un nœud vers sa place, ou clique sur le nœud puis sur sa destination.';
+      widget.append(element('p','te-guide',shortGuide + (showColors ? ' Les enfants absents sont des NIL noirs.' : '')));
+
+      const shelf = element('div','te-shelf'); shelf.append(element('span','te-caption','Réserve de nœuds'));
+      const chips = element('div','te-chips');
+      for (const n of bank()) chips.append(makeNode(n.k,true));
+      if (!chips.childElementCount) chips.append(element('span','te-shelf-empty',spec.mode === 'free' && !state.nodes.length ? 'Ajoute ta première valeur ci-dessous.' : 'Tous les nœuds sont reliés.'));
+      shelf.append(chips);
+      const retiredKeys=retired().map(n=>n.k);
+      if(retiredKeys.length)shelf.append(element('p','te-guide','Clé'+(retiredKeys.length>1?'s retirées · ':' retirée · ')+retiredKeys.join(', ')));
+      droppable(shelf, 'node', payload => toBank(payload.key)); widget.append(shelf);
+      if (spec.mode === 'free') {
+        const entry = element('div','te-entry'); const label = element('label','te-field');
+        label.append(element('span','te-caption','Nouvelle valeur'));
+        const input = element('input','te-input'); input.type = 'text'; input.placeholder = 'Ex. 12 ou M'; input.value = pendingName; input.dataset.focus = 'new';
+        input.addEventListener('input',() => { pendingName = input.value; });
+        input.addEventListener('keydown',e => { if (e.key === 'Enter') { e.preventDefault(); addKey(input.value); } });
+        label.append(input); entry.append(label, button('Ajouter','te-tool',() => addKey(input.value))); widget.append(entry);
+      }
+      function control(text,enabled,action) {
+        const b=button(text,'te-tool',()=>{waitingPort=null;action();});
+        b.disabled=!enabled;b.dataset.focus=text;
+        return b;
+      }
+      const chosen=state.selected!==null;
+      const selected=byKey(state.selected);
+      const selectionText=chosen?'Nœud sélectionné · '+selected.k:'Aucun nœud sélectionné';
+      const rotations=spec.rotations||spec.mode==='free';
+      if(rotations){
+        const bar=element('div','te-controls te-rotate-tools');
+        const turns=element('div','te-actions');
+        turns.append(
+          control('Rotation vers la gauche',chosen&&selected.r!==null,()=>rotate('l')),
+          control('Rotation vers la droite',chosen&&selected.l!==null,()=>rotate('r')),
+        );
+        if(showColors)turns.append(control(chosen&&selected.c==='R'?'Colorier en noir':'Colorier en rouge',chosen,recolor));
+        bar.append(element('strong','te-caption',chosen?selectionText:'Sélectionne le nœud autour duquel tourner.'),turns);
+        widget.append(bar);
+      }
+      const view=diagram(),board=element('div','te-board');
+      const overflow = element('p','te-guide te-scroll-note','Fais défiler le dessin de gauche à droite pour voir toute la branche.');
+      overflow.hidden=true;
+      widget.append(overflow);
+      board.append(view,showTraversals());widget.append(board);view.scrollLeft=scrollX;
+      requestAnimationFrame(() => {
+        if(view.isConnected)overflow.hidden=view.scrollWidth<=view.clientWidth+2;
+      });
+      const controls=element('div','te-controls');
+      if(!rotations)controls.append(element('strong','te-caption',selectionText));
+      const actions=element('div','te-actions');
+      if(showColors&&!rotations)actions.append(control(chosen&&selected.c==='R'?'Colorier en noir':'Colorier en rouge',chosen,recolor));
+      actions.append(
+        control('Détacher la branche',chosen&&(state.selected===state.root||!!parentOf(state.selected)),()=>toBank(state.selected)),
+        ...((spec.removedKeys||[]).length || spec.mode==='free' ? [control('Retirer le nœud',chosen,remove)] : []),
+      );
+      controls.append(actions);
+      if (!spec.rotations || (spec.removedKeys||[]).length)widget.append(controls);
+      if (spec.mode === 'free') {
+        const verify = element('div','te-freecheck'); const field = element('label','te-field'); field.append(element('span','te-caption','Propriété à vérifier'));
+        const rules = element('select','te-input');
+        for (const [value,name] of [['shape','Arbre binaire de recherche'],['avl','Arbre AVL'],['rb','Arbre rouge-noir']]) {
+          const o=element('option',null,name); o.value=value; rules.append(o);
+        }
+        rules.value=state.rule; rules.addEventListener('change',() => { state.rule=rules.value; say(''); persist(); }); field.append(rules);
+        verify.append(field,button('Vérifier mon arbre','te-tool',() => say(check().message))); widget.append(verify);
+      }
+      live = element('div','te-message',message); live.setAttribute('role','status'); live.setAttribute('aria-live','polite'); widget.append(live);
+      if (active) {
+        let dest=[...widget.querySelectorAll('[data-focus]')].find(el => el.dataset.focus === active && !el.disabled);
+        if (!dest) dest=widget.querySelector('.te-selected') || widget.querySelector('.te-view');
+        dest?.focus({preventScroll:true});
+      }
+    }
+    render();
+    return {check, serialize: snapshot};
+  };
+})();
+</script>
+<script>
+const course = [
+  {id:'dispersion', name:'Tables de dispersion', week:'Semaine 10', chapter:'Chapitre 6', mark:'cases', lead:'Calcule la case de départ, puis suis la méthode de résolution des collisions.'},
+  {id:'parcours', name:'Arbres et parcours', week:'Semaines 10 et 11', chapter:'Chapitre 7', mark:'tree', lead:'Découpe les parcours pour retrouver les sous-arbres. Vois tes propres parcours se mettre à jour.'},
+  {id:'abr', name:'Arbres binaires de recherche', week:'Semaine 11', chapter:'Chapitre 8', mark:'tree', lead:'Pars de la racine, compare les clés et manipule les liens.'},
+  {id:'avl', name:'Arbres AVL', week:'Semaine 12', chapter:'Chapitre 8', mark:'tree', lead:'Lis les hauteurs, repère le nœud critique et tourne au bon endroit.'},
+  {id:'rn', name:'Arbres rouge-noir', week:'Semaine 13', chapter:'Chapitre 9', mark:'colors', lead:'Repère parent, oncle ou frère. Fais les rotations et les recolorations dans l’arbre.'},
+  {id:'tas', name:'Monceaux', week:'Semaine 11', chapter:'Chapitre 7', mark:'heap', lead:'Suis les percolations directement sur le tas-max, dessiné en arbre.'},
+];
+const lessons = [];
+function exercise(group, id, title, source, prompt, method, model) {
+  lessons.push({group, id, title, source, prompt, method, ...model});
+}
+const tdHash = 'Semaine 10 · ExercicesHachage, exercice 2, et son corrigé';
+const finalHash = 'Révision du final · exercice 1, p. 1–2';
+const tdTree = 'Semaine 11 · ExercicesArbresEtMonceaux et son corrigé';
+const tdAvl = 'Semaine 12 · ExercicesArbresAVL';
+const finalRN = 'Révision du final · exercice 3, p. 4–7';
+const tdRN = 'Semaine 13 · QuestionsRedBlackTree et son corrigé';
+const hKeys = [4371,1323,6173,4199,4344,9679,1989];
+const operations = (op, keys) => keys.map(key=>({op,key}));
+const hash = (n, rule, ops, options={}) => ({kind:'hash', n, rule, ops, ...options});
+const startHash = [
+  'Prends le reste de la division de la clé par le nombre de cases. Pour 10 mod 7, un groupe de 7 laisse 3 jetons. La case de départ est 3.',
+  'Au premier essai, i = 0. Si la case est occupée, augmente i et calcule la prochaine case pour la même clé.',
+];
+exercise('dispersion','lineaire-court','Insérer après une collision','Échauffement · chapitre 6 et exercice 2b du TD',
+  'Dans 7 cases vides, insère 3, 10, 17, 6 et 13 par sondage linéaire.',
+  [...startHash,'Avance d’une case à chaque collision. Après la case 6, reviens à la case 0.'],
+  hash(7,'lin',operations('insert',[3,10,17,6,13])));
+exercise('dispersion','chainage-td','Ajouter à une liste chaînée',tdHash+' · a)',
+  'Insère les sept clés du TD par chaînage externe. Ajoute chaque clé à la fin de la liste de son alvéole. Retire ensuite 4199.',
+  [startHash[0],'Une collision met deux clés dans la même liste. Pour retirer une clé, clique sur son alvéole, puis sur son maillon.'],
+  hash(10,'chain',[...operations('insert',hKeys),{op:'remove',key:4199}]));
+exercise('dispersion','lineaire-td','Refaire le TD au sondage linéaire',tdHash+' · b)',
+  'Insère les sept clés du TD par adressage ouvert. Pour chaque clé, clique sur toutes les cases sondées jusqu’à sa place.',
+  ['Calcule h(x) = x mod 10. Pour 6173, le départ est 3.','En cas de collision, essaie (h(x) + i) mod 10 avec i = 1, 2, 3…'],
+  hash(10,'lin',operations('insert',hKeys)));
+exercise('dispersion','quadratique-td','Refaire le TD au sondage quadratique',tdHash+' · c)',
+  'Reprends les sept mêmes clés dans une table vide. Cette fois, applique le sondage quadratique.',
+  ['Commence à h(x). À partir de cette même adresse, essaie les décalages 0, 1, 4, 9…','Avec h(x) = 3, les valeurs avant le modulo sont 3, 4, 7, 12… Dans 10 cases, cela donne 3, 4, 7, 2…'],
+  hash(10,'quad',operations('insert',hKeys)));
+exercise('dispersion','double-court','Calculer le pas et l’appliquer','Échauffement · chapitre 6 et exercice 2d du TD',
+  'Dans 11 cases vides, insère 15, 26, 37 et 48. Utilise h₁(x) = x mod 11 et h₂(x) = 7 − (x mod 7).',
+  ['Pour 26, 26 = 2 × 11 + 4, donc le départ est 4. Le reste de 26 ÷ 7 vaut 5, donc le pas vaut 7 − 5 = 2.','Si 4 est occupée, le premier déplacement donne (4 + 1 × 2) mod 11 = 6. Recalcule le pas lorsque tu changes de clé.'],
+  hash(11,'double',operations('insert',[15,26,37,48]),{r:7}));
+exercise('dispersion','double-td','Reconnaître un sondage qui boucle',tdHash+' · d)',
+  'Reprends les clés du TD avec le double hachage. Observe les cases atteignables lorsque tu arrives à 1989.',
+  ['Le pas vient de h₂(x) = 7 − (x mod 7). Incrémente i à chaque collision.','Pour un pas de 6 dans une table de 10, cinq pas ajoutent 30, soit trois tours complets. Si toutes les cases de cette boucle sont occupées, la clé ne rentre pas.'],
+  hash(10,'double',operations('insert',hKeys),{r:7}));
+const finalKeys = [18,41,22,44,59,32,31,73];
+exercise('dispersion','quadratique-final','Insérer les huit clés du final',finalHash+' · a)',
+  'Insère 18, 41, 22, 44, 59, 32, 31 et 73 par sondage quadratique. Garde les 13 cases fixées par l’énoncé le temps de cette trace.',
+  ['Pour chaque clé, calcule h(k) = k mod 13 avant de commencer.','Si tu dépasses 12, ramène le résultat entre 0 et 12 avec mod 13. Par exemple, (5 + 3²) mod 13 = 1.'],
+  hash(13,'quad',operations('insert',finalKeys)));
+exercise('dispersion','recherche-lineaire','Savoir quand arrêter une recherche','Semaine 10 · ExercicesHachage, exercice 3, et son corrigé',
+  'En sondage linéaire, supprime 10, cherche 17, puis cherche 24. Observe pourquoi une recherche s’arrête plus tôt que l’autre.',
+  ['Calcule d’abord le reste modulo 7. Les clés 10, 17 et 24 ont le même départ, en case 3.',
+   'Au passage sur DELETED, continue le sondage. Une clé active identique termine la recherche avec succès. Une case EMPTY termine la recherche sans résultat.'],
+  hash(7,'lin',[{op:'remove',key:10},{op:'find',key:17},{op:'find',key:24}],{initial:{3:3,4:10,5:17}}));
+const finalTable = {1:31,2:41,5:18,6:44,7:59,8:73,9:22,10:32};
+exercise('dispersion','supprime-final','Traverser une case DELETED',finalHash+' · b), c) et d)',
+  'La table du final est déjà remplie. Supprime 44, cherche 31, insère 57, puis essaie d’insérer 31 de nouveau.',
+  ['EMPTY signifie que le sondage peut s’arrêter. DELETED signale qu’une clé a été supprimée ici et que le sondage doit continuer.',
+   'Dans la convention de Weiss utilisée dans la révision du final, même l’insertion traverse DELETED et place une nouvelle clé dans une case EMPTY. Si elle trouve la clé active, elle refuse le doublon.'],
+  hash(13,'quad',[{op:'remove',key:44},{op:'find',key:31},{op:'insert',key:57},{op:'insert',key:31}],{initial:finalTable}));
+exercise('dispersion','rehachage-final','Réinsérer après un redimensionnement',finalHash+' · g) avec la table après la suppression de 44',
+  'Le redimensionnement de 13 à 29 est décidé. Dans ce scénario, 44 a été supprimée et 57 a été ajoutée. Réinsère les clés actives dans l’ordre des indices de l’ancienne table.',
+  ['Le TD demande une table quadratique suffisamment libre. Dans le final, dès que la charge dépasse 1/2, la nouvelle taille proposée est le premier nombre premier au moins égal à 2 × 13, donc 29.',
+   'Recalcule h(k) = k mod 29 pour chaque clé active. Par exemple, 31 passe de la case 1 de l’ancienne table à un départ en case 2 dans la nouvelle.'],
+  hash(29,'quad',operations('insert',[31,41,57,18,59,73,22,32]),{old:{n:13,at:{...finalTable,4:57,6:'D'}}}));
+
+const leaf = key => [key];
+const place = (key,parent=null,side=null) => ({type:'place', key,parent,side});
+const turn = (key,side) => ({type:'turn',key,side});
+const color = (key,c) => ({type:'color',key,c});
+const remove = key => ({type:'remove',key});
+const replace = (key, successor) => ({type:'replace',key,successor});
+const assess = (action, cue, feedback, hint) => ({action,cue,feedback,hint});
+function tree(initial, keys, steps, options={}) {
+  return {kind:'tree', initial, keys, steps, ...options};
+}
+const reconstructMethod = [
+  'Le premier élément du pré-ordre donne la racine. Avec le post-ordre, prends le dernier élément.',
+  'Repère cette racine dans le parcours symétrique. Les lettres avant elle forment son sous-arbre gauche. Les lettres après elle forment son sous-arbre droit.',
+  'Reprends la même règle dans chaque sous-arbre. Place les lettres par glisser-déposer ou par deux clics. Les parcours de ton arbre s’affichent en direct.',
+];
+function reconstruction(pre, sym, post) {
+  const steps = [];
+  const order = (pre || post).split(' ');
+  function split(inorder, visit, parent=null, side=null) {
+    if (!visit.length) return;
+    const root = pre ? visit[0] : visit.at(-1);
+    const n = inorder.indexOf(root);
+    if (n < 0) throw Error('Parcours incompatibles');
+    const label = parent === null ? 'racine' : `fils ${side==='l'?'gauche':'droit'} de ${parent}`;
+    const left = inorder.slice(0,n), right=inorder.slice(n+1);
+    const trace = `${left.join(' ')||'∅'}  |  ${root}  |  ${right.join(' ')||'∅'}`;
+    steps.push(assess(place(root,parent,side),
+      `Cherche la clé à placer comme ${label}. Dans ce groupe, le ${pre?'pré-ordre':'post-ordre'} donne ${visit.join(' ')}.`,
+      `${root} est ${parent===null?'à la racine':`le ${label}`}. Le symétrique se coupe ainsi → ${trace}.`,
+      `Prends la ${pre?'première':'dernière'} lettre de ${visit.join(' ')}, puis relie-la à l’emplacement indiqué.`));
+    const rest = pre ? visit.slice(1) : visit.slice(0,-1);
+    split(left, rest.slice(0,n),root,'l');
+    split(right,rest.slice(n),root,'r');
+  }
+  split(sym.split(' '),order);
+  return tree(null, order, steps,{orders:{[pre?'Pré-ordre · priorité au père':'Post-ordre · priorité aux fils']:pre||post,'Symétrique':sym}});
+}
+exercise('parcours','pre-td','Reconstruire avec le pré-ordre',tdTree+' · exercice 1',
+  'Dessine l’arbre à partir des deux parcours du TD. Les lettres sont des étiquettes.',
+  reconstructMethod,reconstruction('E H C F A B G D','C H A F E B G D'));
+exercise('parcours','post-td','Reconstruire avec le post-ordre',tdTree+' · exercice 6',
+  'Construis l’arbre à partir du parcours par priorité aux fils et du symétrique.',
+  reconstructMethod,reconstruction(null,'E A D G C B F','A E C G F B D'));
+exercise('parcours','pre-final','Construire l’arbre du final','Révision du final · exercice 2a–b, p. 2–3',
+  'Reconstitue les neuf nœuds. Sur ton arbre terminé, lis le post-ordre et retrouve les deux parcours donnés.',
+  reconstructMethod,reconstruction('A B D E G H C F I','D B G E H A C I F'));
+exercise('parcours','post-td-long','Reconstruire dix nœuds',tdTree+' · exercice 5',
+  'Pars des deux parcours du TD. Le groupe de gauche et celui de droite ne contiennent pas forcément le même nombre de clés.',
+  reconstructMethod,reconstruction(null,'C G A J I E H F D B','C G J I A H D F B E'));
+
+const abrMethod = [
+  'Pars de la racine à chaque insertion. Une clé plus petite mène à gauche. Une clé plus grande mène à droite.',
+  'Recommence la comparaison au nœud que tu rencontres. Quand le lien du bon côté est libre, place la clé à cet endroit.',
+];
+const avlMethod = [
+  'Insère la clé comme dans un ABR. En remontant, calcule h = 1 + max(hG, hD). Un sous-arbre vide vaut −1 et une feuille vaut 0.',
+  'Le premier nœud critique rencontré en remontant a un écart de 2. Suis le côté lourd depuis ce nœud puis depuis son fils.',
+  'G-G donne une rotation à droite au critique, et D-D une rotation à gauche. En zig-zag, tourne d’abord au fils pour aligner, puis au critique.',
+];
+const rnMethod = [
+  'Insère la clé rouge comme dans un ABR. Un parent noir permet d’arrêter. Les feuilles NIL sont noires.',
+  'Parent rouge et oncle rouge → noircis les deux, rougis le grand-parent et reprends à cet étage. Termine avec une racine noire.',
+  'Parent rouge et oncle noir ou NIL → en zig-zag, tourne au parent pour aligner. En ligne droite, tourne directement au grand-parent. Noircis le nouveau sommet et rougis l’ancien.',
+];
+function skeleton(initial, keys, colors={}) {
+  const nodes = keys.map(key=>({k:String(key), l:null, r:null, c:colors[key]||'N'}));
+  const node = key => nodes.find(n=>n.k===String(key));
+  function build(branch) {
+    if (branch==null) return null;
+    const [key,l,r] = branch;
+    const n = node(key);
+    n.l=build(l); n.r=build(r);
+    return n.k;
+  }
+  return {v:1,root:build(initial),nodes,selected:null,rule:'shape'};
+}
+const nodeAt = (s,k) => s.nodes.find(n=>n.k===String(k));
+const parentOf = (s,k) => s.nodes.find(n=>n.l===String(k)||n.r===String(k));
+const sideOf = (p,k) => p.l===String(k)?'l':'r';
+const other = side=>side==='l'?'r':'l';
+const sideName = side=>side==='l'?'gauche':'droite';
+function setLink(s,p,side,k) {
+  if (p) p[side] = k;
+  else s.root = k;
+}
+function perform(s,a) {
+  const n=nodeAt(s,a.key), p=parentOf(s,a.key);
+  if (!n) throw Error('Clé inconnue '+a.key);
+  if (a.type==='place') {
+    setLink(s,a.parent==null?null:nodeAt(s,a.parent),a.side,n.k);
+  } else if (a.type==='turn') {
+    const toward = other(a.side), newTop = nodeAt(s,n[toward]);
+    if (!newTop) throw Error('Rotation impossible '+a.key);
+    setLink(s,p,p&&sideOf(p,n.k),newTop.k);
+    n[toward]=newTop[a.side]; newTop[a.side]=n.k;
+  } else if (a.type==='color') {
+    n.c=a.c;
+  } else if (a.type==='remove') {
+    setLink(s,p,p&&sideOf(p,n.k),null);
+    n.l=n.r=null; n.c='N';
+  } else if (a.type==='replace') {
+    const next=nodeAt(s,a.successor), old=parentOf(s,next.k);
+    old[sideOf(old,next.k)]=next.r;
+    next.l=n.l; next.r=n.r;
+    setLink(s,p,p&&sideOf(p,n.k),next.k);
+    n.l=n.r=null;
+  }
+}
+function height(s,k) {
+  if(k===null) return -1;
+  const n=nodeAt(s,k);
+  return 1+Math.max(height(s,n.l),height(s,n.r));
+}
+function searchPort(s,key) {
+  const path = [];
+  let k=s.root, parent=null,side=null;
+  while(k!==null){
+    parent=k; side=(typeof key==='number'?key<Number(k):key.localeCompare(k,'fr')<0)?'l':'r';
+    path.push(`${key} ${side==='l'?'<':'>'} ${k}`);
+    k=nodeAt(s,k)[side];
+  }
+  return {parent,side,path};
+}
+function insertionScript(keys,options={}) {
+  const kind=options.algorithm||'abr', steps=[];
+  const reds=kind==='rn'?Object.fromEntries(keys.slice(options.present||0).map(k=>[k,'R'])):{};
+  const colors={...reds,...options.colors};
+  const s=skeleton(options.initial||null,keys,colors);
+  function add(a,cue,feedback,hint){
+    steps.push(assess(a,cue,feedback,hint));
+    perform(s,a);
+  }
+  function rotation(p,d,cue){
+    const n=nodeAt(s,p), next=n[other(d)], branch=nodeAt(s,next)[d];
+    add(turn(p,d),cue,
+      `${next} prend la place de ${p} dans ce sous-arbre.${branch===null?'':` Le sous-arbre de ${branch} reste relié, maintenant ${sideName(other(d))==='gauche'?'à gauche':'à droite'} de ${p}.`}`,
+      `Sélectionne ${p}, puis « Rotation vers la ${sideName(d)} ». ${next} monte d’un niveau.`);
+  }
+  function paint(key,c,cue){
+    if(nodeAt(s,key).c===c)return;
+    add(color(key,c),cue,`${key} est maintenant ${c==='N'?'noir':'rouge'}.`,`Sélectionne ${key}, puis « Colorier en ${c==='N'?'noir':'rouge'} ».`);
+  }
+  function repairAVL(key){
+    for(let n=parentOf(s,key);n;n=parentOf(s,n.k)){
+      const lh=height(s,n.l),rh=height(s,n.r);
+      if(Math.abs(lh-rh)<=1)continue;
+      const d=lh>rh?'l':'r', child=nodeAt(s,n[d]), crit=n.k;
+      const inner=height(s,child[other(d)])>height(s,child[d]);
+      const intro=`Au nœud critique ${crit}, hG = ${lh} et hD = ${rh}. Le côté lourd est à ${sideName(d)}.`;
+      if(inner)rotation(child.k,d,`${intro} Au fils ${child.k}, le côté lourd est à ${sideName(other(d))}. C’est un zig-zag. Quel pivot permet d’aligner les trois nœuds ?`);
+      rotation(crit,other(d),inner?`Le trajet est maintenant aligné. Tourne autour du nœud critique ${crit}.`:`${intro} Son fils ${child.k} penche aussi de ce côté. Répare ce zig-zig avec une rotation simple.`);
+      break;
+    }
+  }
+  function repairRN(key){
+    let x=String(key);
+    while(parentOf(s,x)?.c==='R'){
+      const p=parentOf(s,x), g=parentOf(s,p.k);
+      if(!g)throw Error('Racine rouge avant réparation');
+      const d=sideOf(g,p.k), u=nodeAt(s,g[other(d)]);
+      if(u?.c==='R'){
+        paint(p.k,'N',`Parent ${p.k} et oncle ${u.k} sont rouges. Commence par le parent.`);
+        paint(u.k,'N',`Termine de noircir les deux enfants du grand-parent ${g.k}.`);
+        paint(g.k,'R',`Recolore ${g.k} pour reporter la correction au grand-parent.`);
+        x=g.k;
+      } else {
+        const same = sideOf(p,x)===d, top=same?p.k:x;
+        const uncle=u?`l’oncle ${u.k} est noir`:'l’oncle est une feuille NIL noire';
+        if(!same)rotation(p.k,d,`Le parent ${p.k} est rouge et ${uncle}. Le trajet ${g.k} → ${p.k} → ${x} change de côté. Aligne-le par une rotation au parent.`);
+        rotation(g.k,other(d),`Le trajet ${g.k} → ${top} → ${same?x:p.k} est aligné et ${uncle}. Tourne une fois au grand-parent.`);
+        paint(top,'N',`Noircis le nouveau sommet local ${top} pour conserver la hauteur noire.`);
+        paint(g.k,'R',`Rougis l’ancien grand-parent ${g.k}.`);
+        break;
+      }
+    }
+    if(s.root!==null)paint(s.root,'N','Vérifie la racine à la fin. Colorie-la en noir.');
+  }
+  for(const key of keys.slice(options.present||0)){
+    const {parent,side,path}=searchPort(s,key);
+    const cue=parent===null?`L’arbre est vide. Place ${key}${kind==='rn'?' rouge':''}.`:`Insère ${key}${kind==='rn'?' rouge':''}. Pars de ${s.root} et suis les comparaisons.`;
+    add(place(key,parent,side),cue,parent===null?`${key} devient la racine.`:`Trajet ${path.join(' → ')}. ${key} se place à ${sideName(side)} de ${parent}.`,
+      parent===null?`Prends ${key} dans la réserve et place-la à la racine.`:`${path.join(' → ')}. Glisse ${key} sur ${kind==='rn'?`le NIL ${sideName(side)}`:side==='l'?'G':'D'} sous ${parent}.`);
+    if(kind==='avl')repairAVL(key);
+    if(kind==='rn')repairRN(key);
+  }
+  return tree(options.initial||null,keys,steps,{colors, rotations:kind!=='abr', showColors:kind==='rn', heights:kind==='avl', sequence:keys.slice(options.present||0)});
+}
+const abrDeleteMethod = [
+  'Pour supprimer un nœud à deux enfants, pars d’un pas à droite puis descends à gauche tant que possible. Tu trouves son successeur.',
+  'Glisse le successeur sur le nœud à supprimer. S’il avait un fils droit, celui-ci prend son ancienne place. Relis le parcours symétrique pour retrouver les clés dans l’ordre.',
+];
+exercise('abr','abr-court','Retrouver le bon lien','Échauffement · chapitre 8 et TD de la semaine 11',
+ 'Construis un ABR vide en insérant 32, 18, 47, 23, 39 et 26 dans cet ordre.',
+ abrMethod,insertionScript([32,18,47,23,39,26]));
+exercise('abr','abr-td','Construire l’ABR du TD',tdTree+' · exercice 3',
+ 'Construis l’arbre binaire de tri du TD. Insère les lettres dans l’ordre donné, puis lis le symétrique.',
+ abrMethod,insertionScript('J R D G T E M H P A F Q'.split(' ')));
+exercise('abr','abr-chaine','Voir une chaîne de neuf nœuds',tdTree+' · exercice 4, trace adaptée à neuf clés',
+ 'Insère toutes les clés de 1 à 9 en ordre croissant dans un ABR vide. Suis le seul chemin qui s’allonge et lis la hauteur à la racine.',
+ ['Chaque clé est plus grande que toutes les précédentes et descend toujours à droite.','La hauteur compte les liens, appelés arêtes. Une chaîne de neuf nœuds contient huit arêtes.'],
+ {...insertionScript([1,2,3,4,5,6,7,8,9]),heights:true});
+exercise('abr','abr-successeur','Supprimer une clé à deux enfants','Chapitre 8 · suppression par le successeur, nombres d’entraînement',
+ 'Supprime 40, puis 65, en utilisant leur successeur. Observe ce qu’il advient de 56.',
+ abrDeleteMethod,tree([40,[22,[12],[31]],[65,[52,null,[56]],[74]]],[40,22,65,12,31,52,74,56],[
+   assess(replace(40,52),'Va à droite de 40, puis tout à gauche. Glisse le successeur sur 40.','52 prend la racine. Son fils 56 prend l’ancienne place de 52, à gauche de 65.','Le chemin est 40 → 65 → 52. Sélectionne 52 puis clique sur 40.'),
+   assess(replace(65,74),'Trouve le successeur de 65. Il est déjà proche de 65.','74 était le fils droit direct. Il remplace 65 et garde 56 comme fils gauche.','Va à droite de 65 et arrête-toi à 74.'),
+ ],{removedKeys:[40,65],replaceBySuccessor:true}));
+
+exercise('avl','avl-court','Faire un zig-zig',tdAvl+' · trois premières insertions de l’exercice 1',
+ 'Insère 26, 15 et 13 dans l’ordre. Rétablis la condition HB[1] quand un nœud devient critique.',
+ avlMethod,insertionScript([26,15,13],{algorithm:'avl'}));
+exercise('avl','avl-lettres','Faire un zig-zag avec des lettres',tdAvl+' · exercice 4',
+ 'Construis l’AVL en insérant D, J, E, F, H, Q, M et A. Répare le premier nœud critique après chaque insertion.',
+ avlMethod,insertionScript('D J E F H Q M A'.split(' '),{algorithm:'avl'}));
+exercise('avl','avl-td','Refaire la trace complète du TD',tdAvl+' · exercice 1',
+ 'Insère les seize clés du TD dans l’ordre. Les hauteurs visibles se recalculent après chaque geste.',
+ avlMethod,insertionScript([26,15,13,39,41,40,12,5,32,18,16,17,21,22,25,27],{algorithm:'avl'}));
+exercise('avl','avl-retrait','Rééquilibrer après un retrait','Chapitre 8 · enlèvement et balancement HB[1]',
+ 'Supprime la feuille 60, puis répare le nœud critique. Vérifie le signe de l’écart à la racine et l’écart chez son fils.',
+ ['Repars de l’endroit du retrait et remonte vers la racine. Compare les hauteurs des deux côtés.',
+  'Si le côté lourd de la racine est à gauche et que son fils gauche a deux côtés de même hauteur, une rotation à droite suffit.'],
+ tree([40,[20,[10],[30]],[60]],[40,20,10,30,60],[
+  assess(remove(60),'Sélectionne la feuille 60 et retire-la.','À 40, hG = 1 et hD = −1. L’écart vaut +2. À 20, hG = hD = 0.','Choisis « Retirer le nœud » après avoir sélectionné 60.'),
+  assess(turn(40,'r'),'Le fils gauche de 40 a un facteur 0. Choisis une rotation simple au nœud critique.','20 devient racine. La branche de 30 prend la place libérée à gauche de 40.','Sélectionne 40 puis tourne vers la droite.'),
+ ],{heights:true,rotations:true,removedKeys:[60]}));
+
+exercise('rn','rn-aligne','Redresser un cas aligné',tdRN+' · question 2',
+ 'Insère 5, 4 et 1 en respectant les couleurs d’un arbre rouge-noir après chaque insertion.',
+ rnMethod,insertionScript([5,4,1],{algorithm:'rn'}));
+exercise('rn','rn-zigzag','Faire les deux rotations du zig-zag',finalRN+' · zoom sur l’insertion de 28',
+ 'L’arbre correspond à l’état du corrigé juste avant 28. Insère 28 et répare le conflit rouge-rouge.',
+ rnMethod,insertionScript([20,10,30,5,15,25,1,28],{algorithm:'rn',present:7,
+   initial:[20,[10,[5,[1]],[15]],[30,[25]]],colors:{10:'R',1:'R',25:'R'}}));
+exercise('rn','rn-insert-final','Enchaîner les insertions du final',finalRN+' · a)',
+ 'Insère 10, 20, 30, 15, 25, 5, 1, 28 et 27 dans l’ordre. Répare l’arbre après chaque insertion.',
+ rnMethod,insertionScript([10,20,30,15,25,5,1,28,27],{algorithm:'rn'}));
+exercise('rn','rn-retrait-final','Suivre le noir manquant après un retrait',finalRN+' · b), les quatre suppressions',
+ 'Pars de l’arbre du corrigé après les neuf insertions. Supprime 30, 20, 28 et 25 dans l’ordre. Rétablis les propriétés après chaque retrait.',
+ ['Lorsqu’une feuille noire est retirée, repère le côté qui manque d’un noir. Le frère est l’autre enfant du parent.',
+  'Un neveu extérieur est du côté du frère, loin de la position doublement noire. Le neveu intérieur est du côté de cette position. Les NIL comptent comme noirs.',
+  'Frère noir avec seul neveu intérieur rouge → prépare le cas extérieur. Frère noir avec deux enfants noirs → rougis le frère et reporte le manque au parent.'],
+ tree([20,[10,[5,[1]],[15]],[28,[25,null,[27]],[30]]],[20,10,5,1,15,28,25,27,30],[
+  assess(remove(30),'Retire la feuille noire 30.','Il manque un noir à droite de 28. Le frère 25 est noir et seul son enfant intérieur 27 est rouge.','Clique sur 30 puis sur « Retirer le nœud ».'),
+  assess(color(27,'N'),'Le cas intérieur prépare un nouveau frère noir. Noircis le neveu intérieur.','27 est noir et pourra devenir le frère du NIL doublement noir.','Noircis 27.'),
+  assess(color(25,'R'),'Rougis l’ancien frère avant la rotation de préparation.','25 est rouge et deviendra le neveu extérieur.','Rougis 25.'),
+  assess(turn(25,'l'),'Agis au frère 25 pour faire monter le neveu intérieur.','27 est le nouveau frère. À sa gauche, 25 est rouge. On est maintenant dans le cas du neveu extérieur rouge.','Rotation gauche au nœud 25.'),
+  assess(color(27,'R'),'Donne au frère 27 la couleur du parent 28.','27 reçoit le rouge de 28.','Rougis 27.'),
+  assess(color(28,'N'),'Noircis le parent.','28 est noir.','Noircis 28.'),
+  assess(color(25,'N'),'Noircis le neveu extérieur.','25 est noir.','Noircis 25.'),
+  assess(turn(28,'r'),'Tourne au parent pour que le frère 27 monte.','La rotation termine la correction. Le côté qui manquait d’un noir a retrouvé la même hauteur noire.','Rotation droite à 28.'),
+  assess(replace(20,25),'Supprime 20 en utilisant son successeur.','25 prend la place de 20 et sa couleur noire. L’ancienne place de 25, à gauche de 27, manque d’un noir.','Va à droite de 20, tout à gauche jusqu’à 25, puis glisse 25 sur 20.'),
+  assess(color(28,'R'),'Le frère 28 est noir et a deux NIL noirs. Recolore le frère.','28 devient rouge. Le manque d’un noir remonte au parent 27, qui est rouge.','Rougis 28.'),
+  assess(color(27,'N'),'Le parent 27 peut absorber le noir manquant.','27 passe du rouge au noir. Les deux côtés retrouvent la même hauteur noire.','Noircis 27.'),
+  assess(remove(28),'Supprime 28. Observe sa couleur avant de le retirer.','Une feuille rouge en moins laisse la même hauteur noire. Tu peux passer à la suppression suivante.','Sélectionne 28, puis « Retirer le nœud ».'),
+  assess(replace(25,27),'Remplace 25 par son successeur.','Le successeur 27 était le fils droit noir de 25. Il devient racine et un noir manque à sa droite. Son frère 10 est rouge.','Glisse 27 sur 25.'),
+  assess(color(10,'N'),'Le frère 10 est rouge. La préparation du cas suivant commence par le noircir.','10 pourra devenir le sommet noir de cette partie de l’arbre.','Noircis 10.'),
+  assess(color(27,'R'),'Rougis le parent 27.','27 prend la couleur de l’ancien frère.','Rougis 27.'),
+  assess(turn(27,'r'),'Fais monter 10 en tournant autour du parent.','10 est la racine. Le nouveau frère du NIL doublement noir est 15. Il est noir et a deux enfants NIL noirs.','Rotation droite à 27.'),
+  assess(color(15,'R'),'Le frère noir 15 a deux enfants noirs. Recolore-le pour reporter le manque.','Le problème remonte au parent rouge 27.','Rougis 15.'),
+  assess(color(27,'N'),'Absorbe le noir manquant au parent.','27 devient noir. Les quatre suppressions sont terminées, et tous les chemins de 10 vers un NIL ont la même hauteur noire.','Noircis 27.'),
+ ],{rotations:true,showColors:true,removedKeys:[30,20,28,25],replaceBySuccessor:true,colors:{10:'R',1:'R',28:'R',27:'R'}}));
+
+const heapMethod = [
+  'Lis le tas-max comme un arbre. La clé d’un parent doit être au moins aussi grande que celles de ses enfants.',
+  'Après une insertion, compare la nouvelle feuille à son parent et fais-la monter si elle est plus grande.',
+  'Après le retrait du maximum, place la dernière feuille à la racine. À chaque descente, choisis le plus grand enfant et échange si cet enfant dépasse le parent.',
+];
+const heap = (values,start,direction) => ({kind:'heap',values,start,direction});
+exercise('tas','tas-monte','Faire monter une nouvelle feuille','Chapitre 7 · monceaux, percolation montante',
+ 'Le tas-max contenait 12, 8, 10, 4 et 7. On vient d’ajouter 14 au prochain emplacement libre. Remonte 14 dans l’arbre.',
+ heapMethod,heap([12,8,10,4,7,14],5,'up'));
+exercise('tas','tas-descend','Faire descendre la clé de remplacement','Chapitre 7 · monceaux, percolation descendante',
+ 'Le maximum a été retiré. La dernière feuille, 3, est déjà à la racine. Rétablis le tas-max.',
+ heapMethod,heap([3,18,16,12,7,9],0,'down'));
+exercise('tas','tas-floyd','Construire un monceau en remontant les parents','Chapitre 7 · construction d’un monceau par la méthode de Floyd',
+ 'Réorganise les valeurs de cet arbre en tas-max avec la méthode de Floyd. Traite les parents du dernier jusqu’à la racine.',
+ ['Commence au dernier parent, le premier nœud qui possède un enfant en lisant les indices de droite à gauche.',
+  'Pour chaque parent, fais descendre sa clé tant qu’un enfant la dépasse. Choisis le plus grand des enfants. Reviens ensuite au parent d’indice précédent.'],
+ heap([2,19,5,8,13,11,17],null,'floyd'));
+
+function compileTree(lesson) {
+  const initial = skeleton(lesson.initial,lesson.keys,lesson.colors);
+  const s = structuredClone(initial);
+  const frames = [initial];
+  for(const step of lesson.steps){
+    perform(s,step.action);
+    frames.push(structuredClone(s));
+  }
+  return {frames, spec:{mode:'shape', initial:lesson.initial, keys:lesson.keys, colors:lesson.colors,
+    rotations:lesson.rotations, showHeights:lesson.heights, showColors:lesson.showColors,
+    removedKeys:lesson.removedKeys, replaceBySuccessor:lesson.replaceBySuccessor}};
+}
+function compileHeap(lesson) {
+  const values=lesson.values.slice(), steps=[];
+  function swap(a,b,comparison){
+    [values[a],values[b]]=[values[b],values[a]];
+    steps.push({a,b,values:values.slice(), ...comparison});
+  }
+  if(lesson.direction==='up'){
+    let n=lesson.start;
+    while(n>0){
+      const p=Math.floor((n-1)/2);
+      if(values[p]>=values[n])break;
+      swap(n,p,{cue:`Compare ${values[n]} à son parent ${values[p]}.`, feedback:`${values[n]} > ${values[p]}. ${values[n]} monte d’un niveau.`});
+      n=p;
+    }
+  } else {
+    function down(start){
+      let p=start;
+      while(2*p+1<values.length){
+        const left=2*p+1,right=left+1, child=right<values.length&&values[right]>values[left]?right:left;
+        if(values[child]<=values[p])break;
+        const children=right<values.length?`${values[left]} et ${values[right]}`:`${values[left]}`;
+        swap(p,child,{cue:`Au nœud ${values[p]}, compare les enfants disponibles (${children}).`,feedback:`${values[child]} est le plus grand enfant et dépasse ${values[p]}. Fais-le monter.`});
+        p=child;
+      }
+    }
+    if(lesson.direction==='down')down(lesson.start);
+    else {
+      for(let i=Math.floor(values.length/2)-1;i>=0;i--)down(i);
+    }
+  }
+  return steps;
+}
+
+const rules = {
+  chain:{name:'Chaînage externe',formula:'h(x) = x mod N'},
+  lin:{name:'Sondage linéaire',formula:'hᵢ(x) = (h(x) + i) mod N'},
+  quad:{name:'Sondage quadratique',formula:'hᵢ(x) = (h(x) + i²) mod N'},
+  double:{name:'Double hachage',formula:'hᵢ(x) = (h(x) + i × h₂(x)) mod N'},
+};
+const operationNames = {insert:'Insère',find:'Cherche',remove:'Supprime'};
+const cellText = cell => cell===null?'EMPTY':cell==='D'?'DELETED':Array.isArray(cell)?cell.join(' → ')||'Liste vide':String(cell);
+function hashArray(n,at,chain=false) {
+  return Array.from({length:n},(_,i)=>at?.[i]??(chain?[]:null));
+}
+function compileHash(lesson){
+  const {n,rule}=lesson, chain=rule==='chain';
+  const cells=hashArray(n,lesson.initial,chain);
+  const steps=[];
+  const initial=structuredClone(cells);
+  const finalize=() => { const p=steps.at(-1); if(p)p.operationEnd=true; };
+  lesson.ops.forEach(({op,key},j)=>{
+    const start=key%n, pass=rule==='double'?lesson.r-key%lesson.r:0;
+    if(chain){
+      const list=cells[start];
+      const step={j,op,key,at:start,start,i:0,raw:start,formula:`${key} mod ${n} = ${start}`,type:'cell',before:cellText(list)};
+      if(op==='insert'){
+        step.feedback=`Alvéole ${start}. ${list.length?`La liste contient déjà ${list.join(', ')}. Ajoute ${key} à la fin.`:`Crée le premier maillon avec ${key}.`}`;
+        cells[start]=[...list,key]; step.cells=structuredClone(cells); steps.push(step);
+      }else{
+        steps.push({...step,feedback:`La liste de l’alvéole ${start} contient ${list.join(', ')}. Clique maintenant sur le maillon à retirer.`,cells:structuredClone(cells)});
+        cells[start]=list.filter(k=>k!==key);
+        steps.push({...step,type:'maillon',feedback:`Le maillon ${key} a été retiré. ${cells[start].join(' → ')} reste dans la liste de ${start}.`,cells:structuredClone(cells)});
+      }
+      finalize();return;
+    }
+    let i=0;
+    const visited=[];
+    while(i<n){
+      const offset=rule==='quad'?i*i:rule==='double'?i*pass:i;
+      const raw=start+offset, at=raw%n, cell=cells[at];
+      const expression=rule==='quad'?`${i}²`:rule==='double'?`${i} × ${pass}`:String(i);
+      const step={j,op,key,at,start,pass,i,raw,type:'cell',before:cellText(cell),formula:`(${start} + ${expression}) mod ${n} = ${at}`};
+      visited.push(at);
+      let done=false;
+      if(cell===key){
+        done=true;
+        if(op==='insert') step.feedback=`La case ${at} contient déjà ${key}. Doublon refusé.`;
+        if(op==='find') step.feedback=`${key} est active en case ${at}. Recherche terminée.`;
+        if(op==='remove'){
+          step.feedback=`${key} est en case ${at}. Marque-la DELETED pour laisser les recherches passer par cette case.`;
+          cells[at]='D';
+        }
+      }else if(cell===null){
+        done=true;
+        if(op==='insert'){
+          step.feedback=`La case ${at} est EMPTY. Place ${key} ici.`;cells[at]=key;
+        }else step.feedback=`La case ${at} est EMPTY. Le sondage s’arrête et la clé ${key} est absente.`;
+      }else if(cell==='D'){
+        step.feedback=`La case ${at} est DELETED. Elle a déjà servi. Continue avec i = ${i+1}.`;
+      }else{
+        step.feedback=op==='insert'
+          ? `Collision en case ${at} avec ${cell}. Garde la clé ${key} et essaie i = ${i+1}.`
+          : `La case ${at} contient ${cell}. Continue la recherche de ${key} avec i = ${i+1}.`;
+      }
+      const full=rule==='double'?(raw+pass)%n===start:i===n-1;
+      if(!done&&full){
+        done=true;
+        step.feedback=`La suite accessible (${[...new Set(visited)].join(' → ')}) ${rule==='double'?'revient à son départ':'a été entièrement sondée'}. ${op==='insert'?`${key} ne peut pas être insérée avec cette suite.`:`La clé ${key} est absente.`}`;
+      }
+      step.cells=structuredClone(cells);
+      steps.push(step);
+      if(done)break;
+      i++;
+    }
+    finalize();
+  });
+  return {initial,steps};
+}
+
+const main=document.querySelector('#main');
+const key='ift2008-pratique-guidee-v1';
+const byId=new Map(lessons.map(l=>[l.id,l]));
+const compiled=new Map(lessons.map(l=>[l.id,l.kind==='tree'?compileTree(l):l.kind==='hash'?compileHash(l):compileHeap(l)]));
+const fresh=guided=>({guided,assisted:false,index:0,tree:null,done:false});
+const empty=()=>({version:1,last:null,runs:{},results:{}});
+function count(l){
+  const model=compiled.get(l.id);
+  return l.kind==='tree'?l.steps.length:l.kind==='hash'?model.steps.length:model.length;
+}
+function sanitize(input){
+  if(input?.version!==1||!input.runs||!input.results)throw Error('Format de sauvegarde inconnu');
+  const out=empty();
+  out.last=byId.has(input.last)?input.last:null;
+  for(const l of lessons){
+    const v=input.runs[l.id], result=input.results[l.id];
+    if(result==='guided'||result==='solo')out.results[l.id]=result;
+    if(!v||!Number.isInteger(v.index)||v.index<0||v.index>count(l))continue;
+    const run={...fresh(!!v.guided),assisted:!!v.assisted,index:v.index,done:!!v.done&&!!out.results[l.id]};
+    if(l.kind==='tree'&&v.tree&&window.validTreeDraft(v.tree,compiled.get(l.id).spec))run.tree=v.tree;
+    out.runs[l.id]=run;
+  }
+  return out;
+}
+let storageOk=true;
+let state=empty();
+try {
+  const raw=localStorage.getItem(key);
+  if(raw)state=sanitize(JSON.parse(raw));
+}catch{storageOk=false;}
+function save(){
+  try{localStorage.setItem(key,JSON.stringify(state));storageOk=true;}
+  catch{storageOk=false;}
+}
+const el=(tag,cls,txt)=>{
+  const n=document.createElement(tag);
+  if(cls)n.className=cls;
+  if(txt!==undefined)n.textContent=txt;
+  return n;
+};
+function btn(label,action,cls){
+  const b=el('button',cls,label);b.type='button';b.addEventListener('click',action);return b;
+}
+const svgNS='http://www.w3.org/2000/svg';
+function svgEl(tag,attrs){
+  const e=document.createElementNS(svgNS,tag);
+  for(const [attr,value] of Object.entries(attrs))e.setAttribute(attr,value);
+  return e;
+}
+const groupLessons=id=>lessons.filter(l=>l.group===id);
+let active=null;
+function renderTrack(){
+  const n=Object.keys(state.results).length;
+  const solo=Object.values(state.results).filter(x=>x==='solo').length;
+  const caption=el('div','track-caption');
+  caption.append(el('strong','',`${n}/${lessons.length} exercices terminés`),el('span','',`${solo} en autonomie`));
+  const row=el('div','segments');
+  for(const c of course){
+    const group=groupLessons(c.id),done=group.filter(l=>state.results[l.id]).length;
+    const segment=el('div','segment');segment.title=`${c.name} · ${done}/${group.length}`;
+    const bar=el('span');bar.style.width=`${100*done/group.length}%`;segment.append(bar);row.append(segment);
+  }
+  row.setAttribute('aria-hidden','true');
+  document.querySelector('#track').replaceChildren(caption,row);
+}
+function topicIcon(c){
+  const icon=svgEl('svg',{viewBox:'0 0 24 24','class':'topic-icon','aria-hidden':'true'});
+  if(c.mark==='cases'){
+    icon.append(svgEl('rect',{x:2,y:6,width:20,height:12,rx:2}),svgEl('path',{d:'M9 6v12m6-12v12'}));
+  }else{
+    icon.append(svgEl('path',{d:'M11 8 6 15m7-7 5 7'}));
+    [[12,6],[5,18],[19,18]].forEach(([x,y],i)=>icon.append(svgEl('circle',{cx:x,cy:y,r:3,fill:c.mark==='colors'&&i>0?'#a2343d':'#e7eddf'})));
+  }
+  return icon;
+}
+function visual(){
+  const f=el('figure','hero-visual');
+  const drawing=svgEl('svg',{viewBox:'0 0 270 112','class':'preview-tree','aria-hidden':'true'});
+  const nodes=[[135,20,'26'],[77,83,'15'],[193,83,'39']];
+  for(const [x,y] of nodes.slice(1))drawing.append(svgEl('line',{x1:135,y1:20,x2:x,y2:y}));
+  for(const [x,y] of nodes)drawing.append(svgEl('circle',{cx:x,cy:y,r:18}));
+  for(const [x,y,text] of nodes){const t=svgEl('text',{x,y});t.textContent=text;drawing.append(t);}
+  const cells=el('ol','preview-cases');cells.setAttribute('aria-hidden','true');
+  for(let i=0;i<7;i++){
+    const cell=el('li');cell.append(el('span','',i),el('strong','',i===3?'3':i===4?'10':'·'));cells.append(cell);
+  }
+  f.append(drawing,cells,el('figcaption','','Arbres à construire et cases à sonder'));
+  return f;
+}
+function firstInGroup(group){
+  const examples=groupLessons(group);
+  return examples.find(l=>!state.results[l.id])||examples[0];
+}
+function showHome(focus=false){
+  active=null;
+  if('speechSynthesis' in window)window.speechSynthesis.cancel();
+  const hero=el('section','hero'),copy=el('div');
+  const actions=el('div','actions');
+  const last=byId.get(state.last);
+  const next=last&&!state.runs[last.id]?.done?last:lessons.find(l=>!state.results[l.id])||last||lessons[0];
+  actions.append(btn(last&&next===last&&!state.runs[last.id]?.done?'Reprendre '+last.title.toLocaleLowerCase('fr'):'Commencer par '+next.title.toLocaleLowerCase('fr'),()=>openLesson(next.id),'primary'));
+  copy.append(el('p','kicker','IFT-2008 / GLO-2100 · Semaines 10 à 13'),el('h1','','Atelier de pratique guidée'),
+    el('p','intro','Refais les traces du cours, une case ou un lien à la fois. Tu peux demander un indice, voir le geste suivant et recommencer quand tu veux.'),actions);
+  hero.append(copy,visual());
+  const grid=el('section','topic-grid');grid.setAttribute('aria-label','Thèmes de pratique');
+  for(const c of course){
+    const all=groupLessons(c.id),n=all.filter(l=>state.results[l.id]).length;
+    const card=btn('',()=>openLesson(firstInGroup(c.id).id),'topic');
+    card.append(topicIcon(c),el('span','topic-name',c.name),el('span','topic-lead',c.lead),el('span','topic-info',`${n}/${all.length} terminés · ${c.week}`));
+    grid.append(card);
+  }
+  main.replaceChildren(hero,el('h2','home-heading','Choisir un thème'),grid);
+  renderTrack();
+  if(focus)topOfPage();
+}
+function topOfPage(){
+  window.scrollTo({top:0,behavior:'instant'});
+  main.focus({preventScroll:true});
+}
+function renderRail(rail,lesson,onlyUpdate=false){
+  const previous=onlyUpdate?Array.from(rail.querySelectorAll('details[open]'),d=>d.dataset.course):[];
+  const links=el('div');
+  links.append(el('p','rail-head kicker','Choisir un exercice'));
+  for(const c of course){
+    const section=el('details','rail-group');section.open=previous.length?previous.includes(c.id):c.id===lesson.group;section.dataset.course=c.id;
+    const items=groupLessons(c.id);
+    const solved=items.filter(l=>state.results[l.id]).length;
+    section.append(el('summary','',`${c.name} · ${solved}/${items.length}`));
+    const ul=el('ul');
+    for(const l of items){
+      const li=el('li'),b=btn('',()=>openLesson(l.id));
+      const label=state.results[l.id]==='solo'?'Terminé en autonomie':state.results[l.id]==='guided'?'Terminé avec aide':'À pratiquer';
+      const icon=el('span',state.results[l.id]?'check':'',state.results[l.id]?'✓':'·');
+      icon.setAttribute('aria-label',label);
+      b.append(icon,el('span','',l.title));
+      if(l.id===lesson.id)b.setAttribute('aria-current','page');
+      li.append(b);ul.append(li);
+    }
+    section.append(ul);links.append(section);
+  }
+  rail.replaceChildren(links);
+}
+function shapeSignature(s){
+  return JSON.stringify([s.root,[...s.nodes].sort((a,b)=>a.k.localeCompare(b.k)).map(n=>[n.k,n.l,n.r,n.c])]);
+}
+function sequence(values,label,index=-1){
+  const line=el('div','sequence-row');
+  line.append(el('strong','',label));
+  values.forEach((v,i)=>line.append(el('span',i===index?'chip current':'chip',v)));
+  return line;
+}
+function sayGuide(text,output){
+  if(!('speechSynthesis' in window))return;
+  window.speechSynthesis.cancel();
+  const talk=new SpeechSynthesisUtterance(text);
+  talk.lang='fr-CA';talk.rate=.95;
+  talk.onerror=e=>{
+    if(!['canceled','interrupted'].includes(e.error))output.textContent='La lecture audio est indisponible dans ce navigateur. L’aide écrite reste affichée.';
+  };
+  window.speechSynthesis.speak(talk);
+}
+function openLesson(id,keepScroll=false){
+  const lesson=byId.get(id);if(!lesson)return;
+  if('speechSynthesis' in window)window.speechSynthesis.cancel();
+  active=id;state.last=id;
+  const run=state.runs[id]??(state.runs[id]=fresh(true));
+  save();
+  let hint=false, remark='', warning=false, offPath=false, picked=null, treeUI;
+  const model=compiled.get(id), total=count(lesson);
+  const sigs=lesson.kind==='tree'?model.frames.map(shapeSignature):[];
+  const layout=el('div','work-layout'), rail=el('nav','rail'), work=el('article','work');
+  rail.setAttribute('aria-label','Exercices');renderRail(rail,lesson);
+  const c=course.find(g=>g.id===lesson.group);
+  work.append(el('p','kicker',`${c.week} · ${c.chapter} · ${c.name}`),el('h1','',lesson.title),el('p','source',lesson.source),el('p','prompt',lesson.prompt));
+  const modes=el('div','lesson-mode'), summary=el('p','recap'), guide=el('section','gesture'), display=el('div','game-board');
+  const references=el('div','orders'), after=el('div');
+  summary.setAttribute('role','status');
+  guide.setAttribute('aria-label','Aide au geste courant');
+  function switchMode(guided){
+    if(run.done){state.runs[id]=fresh(guided);openLesson(id,true);return;}
+    run.guided=guided;
+    if(guided){
+      run.assisted=true;
+      // Reprend le dernier état qui correspond à la trace guidée, si possible.
+      if(lesson.kind==='tree'&&run.tree){
+        const i=sigs.lastIndexOf(shapeSignature(run.tree));
+        offPath=i<0;
+        if(i>=0)run.index=Math.min(i,total-1);
+      }
+    }else offPath=false;
+    hint=false;warning=false;remark='';
+    save();renderModes();renderGuide();updateCompletion();
+  }
+  function renderModes(){
+    work.dataset.mode=run.guided?'guided':'solo';
+    const guided=btn('Pas à pas',()=>switchMode(true)), solo=btn('En autonomie',()=>switchMode(false));
+    guided.setAttribute('aria-pressed',String(run.guided&&!run.done));solo.setAttribute('aria-pressed',String(!run.guided&&!run.done));
+    modes.replaceChildren(el('span','',run.done?'Refaire l’exercice':'Niveau d’aide'),guided,solo);
+    if(!run.done) {
+      const reset=btn('Repartir du début',()=>{state.runs[id]=fresh(run.guided);openLesson(id,true);},'quiet');
+      modes.append(reset);
+    }
+  }
+  renderModes();
+  const method=el('details','method');
+  method.append(el('summary','','Revoir la méthode'));
+  const order=el('ol');
+  for(const part of lesson.method)order.append(el('li','',part));
+  method.append(order);
+  method.addEventListener('toggle',()=>{
+    if(method.open&&!run.done){run.assisted=true;save();}
+  });
+  function current(){return lesson.kind==='tree'?lesson.steps[run.index]:lesson.kind==='hash'?model.steps[run.index]:model[run.index];}
+  function hashHint(step){
+    if(step.type==='maillon')return `Clique sur le maillon ${step.key} dans l’alvéole ${step.at}.`;
+    if(step.i===0)return `${step.key} = ${Math.floor(step.key/lesson.n)} × ${lesson.n} + ${step.start}. Le reste vaut ${step.start}. Clique sur la case ${step.at}.`;
+    return `${step.formula}. Le calcul avant le modulo donne ${step.raw}. Clique sur la case ${step.at}.`;
+  }
+  function renderReferences(){
+    references.replaceChildren();
+    if(lesson.orders)for(const [name,letters] of Object.entries(lesson.orders))references.append(sequence(letters.split(' '),name));
+    if(lesson.sequence?.length) {
+      const action=current()?.action;
+      references.append(sequence(lesson.sequence,'Ordre d’insertion',action?.type==='place'?lesson.sequence.indexOf(action.key):-1));
+    }
+    if(lesson.kind==='hash'){
+      const step=current();
+      references.append(el('p','source',`N = ${lesson.n} · ${rules[lesson.rule].name} · ${rules[lesson.rule].formula}`+
+        (lesson.rule==='double'?` · h₂(x) = ${lesson.r} − (x mod ${lesson.r})`:'')),
+        sequence(lesson.ops.map(o=>o.key),'Clés à traiter',step?.j));
+    }
+  }
+  function renderGuide(){
+    renderReferences();
+    guide.replaceChildren();
+    guide.hidden=run.done;
+    summary.dataset.tone=warning?'try':'';
+    summary.textContent=remark;
+    if(run.done)return;
+    const step=current();
+    const head=el('div','gesture-head');
+    let title='À toi de jouer', cue='', clue='';
+    if(lesson.kind==='hash'){
+      title=`${operationNames[step.op]} ${step.key}`;
+      if(step.type==='maillon'){
+        cue='Clique sur le maillon à retirer dans la liste.';clue=hashHint(step);
+      }else if(!run.guided){
+        cue=`Sondage i = ${step.i}. Clique sur la case à examiner.`;clue=hashHint(step);
+      }else if(step.i===0){
+        cue=`Premier essai, i = 0. Calcule ${step.key} mod ${lesson.n}, puis clique sur la case de départ.`;
+        clue=hashHint(step);
+      }else{
+        const offset=lesson.rule==='quad'?`${step.i}²`:lesson.rule==='double'?`${step.i} × ${step.pass}`:String(step.i);
+        cue=`Garde ${step.key} et le départ ${step.start}. Pour i = ${step.i}, ajoute ${offset} au départ, puis applique mod ${lesson.n}.`;
+        if(lesson.rule==='double')cue+=` Ton pas est ${lesson.r} − (${step.key} mod ${lesson.r}) = ${step.pass}.`;
+        clue=hashHint(step);
+      }
+    }else if(offPath&&run.guided){
+      title='Retrouver le fil du geste';
+      cue='Reviens au dernier état guidé avec le bouton Annuler de l’arbre, ou restaure cet état pour continuer.';
+    }else if(lesson.kind==='tree'){
+      const at=Math.min(run.index,total-1),a=lesson.steps[at];
+      cue=run.guided?a.cue:'Utilise l’énoncé et ton arbre. Valide quand tu as terminé toutes les opérations.';
+      clue=a.hint;
+      if(!run.guided&&hint){
+        const now=treeUI?.serialize()||run.tree||model.frames[0];
+        const index=sigs.indexOf(shapeSignature(now));
+        clue=index<0?'Ton arbre a pris un autre chemin. Compare ses liens aux parcours de l’énoncé ou repasse en mode pas à pas.'
+          :lesson.steps[index]?.hint||'La trace est complète. Tu peux vérifier ton arbre.';
+      }
+    }else{
+      cue=run.guided?step.cue:'Clique sur les deux nœuds qui doivent être échangés.';
+      const values=run.index?model[run.index-1].values:lesson.values;
+      clue=`Échange ${values[step.a]} et ${values[step.b]}. Tu peux sélectionner les nœuds dans l’un ou l’autre ordre.`;
+    }
+    head.append(el('h2','',title));
+    if(lesson.kind!=='tree'||run.guided)head.append(el('small','',`Geste ${run.index+1} sur ${total}`));
+    guide.append(head,el('p','',cue));
+    const actions=el('div','actions details');
+    if(offPath&&run.guided){
+      actions.append(btn('Revenir au dernier geste validé',()=>{
+        run.assisted=true;run.tree=model.frames[run.index];
+        offPath=false;hint=false;remark='';warning=false;save();renderBoard();renderGuide();
+      }));
+    }else{
+      actions.append(btn(hint?'Masquer l’indice':'Donne-moi un indice',()=>{
+        hint=!hint;
+        if(hint){run.assisted=true;save();}
+        renderGuide();
+        guide.querySelector('.details button')?.focus({preventScroll:true});
+        if(lesson.kind!=='tree')renderBoard();
+      }));
+      if(hint){
+        const show=btn('Faire ce geste avec moi',()=>{
+          if(!run.guided&&lesson.kind==='tree'){
+            switchMode(true);
+            if(offPath)return;
+          }
+          run.assisted=true;
+          advance(true);
+        });
+        actions.append(show);
+      }
+    }
+    if('speechSynthesis' in window){
+      actions.append(btn('Lire l’aide',()=>sayGuide([cue,hint?clue:''].filter(Boolean).join(' '),summary),'quiet'));
+    }
+    guide.append(actions);
+    if(hint&&!offPath)guide.append(el('p','next-hint',clue));
+  }
+  function finish(){
+    run.index=total;run.done=true;
+    if(state.results[id]!=='solo')state.results[id]=run.assisted?'guided':'solo';
+    save();renderTrack();renderRail(rail,lesson,true);renderModes();updateCompletion();
+    if(lesson.kind==='tree')freezeTree();
+  }
+  function updateCompletion(){
+    after.replaceChildren();
+    if(!run.done&&lesson.kind==='tree'&&!run.guided){
+      const b=btn('Vérifier mon arbre',()=>{
+        const s=treeUI.serialize();
+        if(shapeSignature(s)===sigs[total]){
+          remark='Tous les liens et les couleurs demandés correspondent à la trace.';warning=false;
+          finish();renderGuide();
+        }else{
+          remark=lesson.orders?'Compare tes parcours affichés à ceux de l’énoncé. Si un premier groupe diffère, reprends son sous-arbre.'
+            :'Il reste une différence dans les liens ou les couleurs. Demande un indice si tu veux reprendre une opération à la fois.';
+          warning=true;renderGuide();
+        }
+      },'primary');
+      const bar=el('div','actions');bar.style.marginTop='.66rem';bar.append(b);after.append(bar);
+    }
+    if(!run.done)return;
+    const done=el('section','completion');done.append(el('h3','',run.assisted?'Terminé avec accompagnement':'Terminé en autonomie'));
+    const next=lessons[lessons.indexOf(lesson)+1];
+    const actions=el('div','actions');
+    if(next)actions.append(btn('Exercice suivant',()=>openLesson(next.id),'primary'));
+    actions.append(btn('Refaire en autonomie',()=>switchMode(false)),btn('Retour aux thèmes',()=>showHome(true)));
+    done.append(actions);after.append(done);
+  }
+  function advance(show=false){
+    if(run.guided)run.assisted=true;
+    const step=current();
+    if(!step||run.done)return;
+    hint=false;warning=false;picked=null;remark=step.feedback;
+    if(lesson.kind==='tree'&&show)run.tree=model.frames[run.index+1];
+    run.index++;
+    if(run.index>=total)finish();
+    else save();
+    if(lesson.kind!=='tree'||show)renderBoard();
+    renderGuide();
+  }
+  function onTreeChange(s){
+    if(run.done)return;
+    run.tree=s;
+    save();
+    if(!run.guided)return;
+    const sig=shapeSignature(s), frame=sigs.lastIndexOf(sig);
+    if(sig===sigs[run.index+1]){offPath=false;advance();return;}
+    if(sig===sigs[run.index]){
+      if(offPath){remark='Tu es revenu au dernier état validé.';warning=false;}
+      offPath=false;
+    }
+    else if(frame>=0&&frame<run.index){
+      run.index=frame;offPath=false;remark='Tu es revenu à un geste précédent.';warning=false;hint=false;save();
+    }else{
+      const a=current().action;
+      offPath=true;warning=true;
+      remark={
+        place:'Ce lien ne correspond pas au sous-arbre que tu construis. Vérifie le côté et le parent de la clé à placer.',
+        turn:'La rotation a changé un autre lien que prévu. Repère le nœud autour duquel le geste doit se faire.',
+        color:'Vérifie le rôle du nœud à recolorier dans le geste actuel.',
+        replace:'Le successeur se trouve tout à gauche dans le sous-arbre droit du nœud à retirer.',
+        remove:'Vérifie la clé à retirer avant de corriger les propriétés de l’arbre.',
+      }[a.type];
+    }
+    renderGuide();
+  }
+  function hashClick(index,maillon, focusToken){
+    if(run.done)return;
+    const step=current();
+    if(step.at===index&&(step.type==='maillon'?maillon===step.key:maillon===undefined)){
+      advance();
+    }else{
+      warning=true;
+      if(step.type==='maillon'){
+        remark=`Tu cherches le maillon qui contient ${step.key}. Il est dans la liste ouverte.`;
+      }else if(!run.guided){
+        remark=`La case ${index} ne correspond pas à ce sondage. Reprends le calcul pour i = ${step.i}.`;
+      }else{
+        remark=`La case ${index} ne correspond pas à i = ${step.i}. `+
+          (step.i===0?`Divise ${step.key} en groupes de ${lesson.n} et regarde le reste.`:`Applique le déplacement à la case de départ ${step.start}, puis le modulo ${lesson.n}.`);
+      }
+      renderGuide();
+    }
+    display.querySelector(`[data-focus="${focusToken}"]`)?.focus({preventScroll:true});
+  }
+  function hashBoard(cells,{isOld=false}={}){
+    const chain=lesson.rule==='chain', step=current();
+    const grid=el('div',chain?'hash-list':'hash-grid');
+    const visited=new Set();
+    if(!isOld){
+      for(const prior of model.steps.slice(0,run.index)){
+        if(prior.j===(step?.j??lesson.ops.length-1))visited.add(prior.at);
+      }
+    }
+    cells.forEach((v,i)=>{
+      const token='h-'+i;
+      const interactive=!isOld&&!run.done;
+      const cell=interactive?btn('',()=>hashClick(i,undefined,token),'hash-cell'):el('div','hash-cell');
+      cell.dataset.focus=token;
+      cell.dataset.state=(v===null||Array.isArray(v)&&!v.length)?'empty':v==='D'?'deleted':'active';
+      const val=chain?(v.length?`${v.length} maillon${v.length===1?'':'s'}`:'Liste vide'):cellText(v);
+      cell.append(el('span','index',chain?`Alvéole ${i}`:`Case ${i}`),el('strong','cell-val',val));
+      if(visited.has(i))cell.classList.add('visited');
+      if(hint&&!isOld&&step?.at===i&&step?.type==='cell')cell.classList.add('highlight');
+      if(!chain){grid.append(cell);return;}
+      const wrapper=el('div','chain-column');wrapper.append(cell);
+      v.forEach((k,j)=>{
+        const nodeToken=`m-${i}-${k}`;
+        const ready=step?.type==='maillon'&&step.at===i&&!run.done;
+        if(j>0)wrapper.append(el('span','chain-arrow','↓'));
+        const chip=ready?btn(String(k),()=>hashClick(i,k,nodeToken),'maillon'):el('span','maillon',k);
+        chip.dataset.focus=nodeToken;
+        wrapper.append(chip);
+      });
+      grid.append(wrapper);
+    });
+    return grid;
+  }
+  function swapWith(i){
+    if(run.done)return;
+    if(picked===null){picked=i;renderBoard();return;}
+    if(picked===i){picked=null;renderBoard();return;}
+    const step=current();
+    if([step.a,step.b].includes(i)&&[step.a,step.b].includes(picked)){advance();return;}
+    remark=run.guided?'Cet échange ne suit pas la percolation. Repars du nœud indiqué et compare ses voisins.':'Cet échange ne correspond pas à la trace.';
+    warning=true;picked=null;renderBoard();renderGuide();
+  }
+  function freezeTree(){
+    for(const button of display.querySelectorAll('button'))button.disabled=true;
+    for(const drag of display.querySelectorAll('[draggable=true]'))drag.draggable=false;
+  }
+  function renderBoard(){
+    if(lesson.kind==='tree'){
+      treeUI=window.mountTree(display,model.spec,run.tree||model.frames[run.index],onTreeChange);
+      if(run.done)freezeTree();
+      return;
+    }
+    display.replaceChildren();
+    if(lesson.kind==='hash'){
+      const panel=el('section','hash-board');
+      panel.append(el('h3','',lesson.old?'Nouvelle table · 29 cases':lesson.rule==='chain'?'Alvéoles et listes chaînées':'Table de dispersion'));
+      if(lesson.old){
+        const old=el('details','old-board');old.append(el('summary','','Voir l’ancienne table · 13 cases'),hashBoard(hashArray(13,lesson.old.at),{isOld:true}));panel.append(old);
+      }
+      const cells=run.index?model.steps[run.index-1].cells:model.initial;
+      panel.append(hashBoard(cells));
+      if(run.index){
+        const text=el('details','method'),list=el('ol','hash-trace');
+        text.open=!run.done; text.append(el('summary','','Trace de sondage'));
+        const j=current()?.j??lesson.ops.length-1;
+        for(const step of model.steps.slice(0,run.index).filter(s=>run.done||s.j===j||s.j===j-1)){
+          list.append(el('li','',`${step.key} · ${step.type==='cell'?step.formula:'maillon'} · ${step.feedback}`));
+        }
+        text.append(list);panel.append(text);
+      }
+      display.append(panel);
+    }else{
+      const panel=el('section','heap-board'),root=el('figure','heap-figure');
+      const svg=svgEl('svg',{viewBox:'0 0 100 100',preserveAspectRatio:'none','aria-hidden':'true'});
+      const values=run.index?model[run.index-1].values:lesson.values;
+      const positions=values.map((_,i)=>{
+        const layer=Math.floor(Math.log2(i+1)), width=2**layer;
+        return [100*(i+1-width+.5)/width,15+34*layer];
+      });
+      positions.forEach(([x,y],i)=>{
+        if(!i)return;
+        const [x1,y1]=positions[Math.floor((i-1)/2)];
+        svg.append(svgEl('line',{x1,y1,x2:x,y2:y}));
+      });
+      root.append(svg);
+      values.forEach((v,i)=>{
+        const [x,y]=positions[i],b=btn(String(v),()=>{
+          swapWith(i);display.querySelector(`[data-heap-index="${i}"]`)?.focus({preventScroll:true});
+        });
+        b.dataset.heapIndex=String(i);b.disabled=run.done;b.style.left=x+'%';b.style.top=y+'%';
+        b.setAttribute('aria-pressed',String(picked===i));
+        b.setAttribute('aria-label',`Nœud ${v}, position ${i+1}`);
+        if(hint&&!run.done&&[current().a,current().b].includes(i))b.classList.add('highlight');
+        root.append(b);
+      });
+      panel.append(el('h3','',run.done?'Tas-max obtenu':'Clique sur deux nœuds pour les échanger'),root);
+      display.append(panel);
+    }
+  }
+  work.append(modes,references,summary,guide,display,after,method);
+  layout.append(rail,work);main.replaceChildren(layout);
+  if(lesson.kind==='tree'&&run.guided&&run.tree&&!run.done){
+    offPath=shapeSignature(run.tree)!==sigs[run.index];
+  }
+  renderBoard();renderGuide();updateCompletion();renderTrack();
+  if(!keepScroll)topOfPage();
+}
+if(location.protocol==='file:')document.querySelector('#back-to-revision').href='./Atelier-Final.html';
+document.querySelector('#home').addEventListener('click',()=>showHome(true));
+document.querySelector('#library').addEventListener('click',()=>document.querySelector('#glossary').showModal());
+const status = document.querySelector('#save-status');
+document.querySelector('#export').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}), url=URL.createObjectURL(blob);
+  const a=el('a');a.href=url;a.download='Progression-pratique-IFT2008.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  status.textContent='Progression exportée.';
+});
+const file=document.querySelector('#import-file');
+document.querySelector('#import').addEventListener('click',()=>file.click());
+file.addEventListener('change',async()=>{
+  if(!file.files[0])return;
+  try{
+    const incoming=sanitize(JSON.parse(await file.files[0].text()));
+    for(const l of lessons){
+      const result=incoming.results[l.id], run=incoming.runs[l.id];
+      if(result&&(state.results[l.id]!=='solo'))state.results[l.id]=result;
+      if(run&&(!state.runs[l.id]||run.index>state.runs[l.id].index))state.runs[l.id]=run;
+    }
+    state.last=incoming.last||state.last;
+    save();status.textContent=storageOk?'Progression importée. Les réussites déjà enregistrées sont conservées.':'Progression importée pour cette session. Ce navigateur ne permet pas la sauvegarde locale.';
+    if(active)openLesson(active,true);else showHome();
+  }catch{status.textContent='Le fichier ne correspond pas à une progression de cet atelier.';}
+  finally{file.value='';}
+});
+showHome();
+if(!storageOk)status.textContent='Ce navigateur limite la sauvegarde locale. Tu peux exporter ta progression.';
+
+</script>
+</body>
+</html>
