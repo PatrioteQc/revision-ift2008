@@ -81,6 +81,19 @@ button.split-token{cursor:pointer}
 .split-figure [hidden]{display:none}
 .traversal-field{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .lesson-order{font-weight:680}
+.partition-figure .partition-current{outline:2px solid #995320;outline-offset:1px}
+.partition-branch{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;margin:14px 0}
+.partition-group,.median-side{min-width:0}
+.partition-group strong,.median-side strong{display:block;margin-bottom:6px}
+.partition-result{min-height:2em;font-weight:650}
+.median-root{text-align:center}
+.median-branches{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.median-side{border-top:2px solid #8ca695;padding-top:8px}
+@media(max-width:480px){
+  .partition-figure .split-token,.median-figure .split-token{min-width:31px;min-height:34px;padding:0 .26em}
+  .partition-branch{gap:6px}
+  .partition-group strong{font-size:.82em;overflow-wrap:anywhere}
+}
 .practice-note{background:#edf3e8;padding:9px 12px;margin:10px 0;border-left:3px solid #769381}
 .practice-title{overflow-wrap:anywhere}
 .heap-sort-view{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;margin:8px 0}
@@ -1085,7 +1098,15 @@ button.split-token{cursor:pointer}
       topic('Chercher et insérer','Pars de la racine et fais une comparaison à la fois.',ab,['Chercher 55 · 55 > 40, va à droite. 55 < 65, va à gauche. 55 > 50, va à droite. Tu trouves 55.','Insérer 52 · même début, puis 52 < 55. Le lien gauche de 55 est vide. Place 52 là.','Ces opérations suivent une branche. Leur coût est O(h + 1).'],1),
       topic('Supprimer avec le successeur','Avec deux enfants, remplace la clé par le minimum du sous-arbre droit.',stages({title:'Avant de supprimer 40',visual:ab},{title:'Après déplacement et rattachement',visual:tree('50 remplace 40. 55 prend l’ancienne place de 50.',50,[[50,20,65],[65,55]])}),['À droite de 40, pars de 65 et descends tout à gauche. Tu atteins 50.','Déplace les données de 50. Rattache son fils droit 55 à la place qu’il quitte.','Une feuille se retire directement. Avec un seul enfant, l’enfant prend la place du nœud.'],2),
       topic('Comparer chaîne et arbre équilibré','L’ordre d’insertion peut changer la hauteur sans changer les clés stockées.',stages({title:'Insérer 1, 2, 3, 4',visual:tree('Une chaîne de hauteur 3',1,[[1,null,2],[2,null,3],[3,null,4]])},{title:'Insérer 3, 2, 4, 1',visual:tree('Un arbre de hauteur 2',3,[[3,2,4],[2,1]])}),['Dans le pire cas, une chaîne impose O(n) comparaisons. Un arbre équilibré limite la hauteur.','Le parcours symétrique donne les clés en ordre strictement croissant pour un ABR à clés distinctes.'],3),
-      topic('Partitionner autour d’un pivot','Choisis un pivot et classe chaque clé selon son côté.',table(['Valeurs','Pivot','Plus petites','Plus grandes'],[['9 2 6 1 8','6','2 1','9 8']]),['Le pivot arrive après les deux petites clés, à l’indice 2 si on commence à 0.','Un indice au milieu peut fournir un pivot extrême dans un tableau non trié. Dans un tableau trié, l’indice du milieu donne une médiane.'],4),
+      {...topic('Partitionner une liste','Dans l’exercice 5a du PDF, on prend la clé à l’indice 0. C’est 7. On l’appelle le pivot.',{type:'partition',values:[7,3,9,1,8,2,6],index:0,caption:'La liste du PDF · compare une clé à la fois'},['Les clés plus petites vont à gauche de 7. Les plus grandes vont à droite.','Compte les clés avant 7 dans la liste obtenue. Il y en a quatre, donc 7 est à l’indice 4.'],null),
+        practice:{type:'partition',values:[8,5,2,7,1],index:1,practice:true,caption:'À toi · le pivot de cette liste est 5.'},
+        reference:'Révision du final · exercice 5a–b, pages 11 et 13.'},
+      {...topic('Construire un ABR par médianes','Dans l’exercice 5f, la liste est déjà triée. Elle a 10 clés, donc la médiane choisie est à l’indice 10 // 2 = 5. C’est 17.',stages(
+        {title:'Choisis 17',visual:{type:'median-split',pivot:17,left:[2,5,8,11,14],right:[21,25,30,33]}},
+        {title:'Répète de chaque côté',visual:tree('Les milieux des deux sous-listes donnent 8 et 30',17,[[17,8,30]])},
+        {title:'Arbre terminé',visual:tree('Arbre de la partie B du PDF',17,[[17,8,30],[8,5,14],[30,25,33],[5,2],[14,11],[25,21]])}
+      ),['Le pivot devient un nœud. Utilise les clés plus petites pour construire sa gauche, et les plus grandes pour sa droite.','Répète sur chaque sous-liste. Une liste vide donne un sous-arbre vide.','Sur une liste non triée, la clé d’indice milieu peut avoir un rang très différent. La partition garde l’ordre ABR, mais les côtés peuvent être de tailles très différentes.'],null),
+        reference:'Révision du final · exercice 5d–i, pages 12 à 14.'},
     ],
     [
       topic('Calculer le facteur signé','Lis les deux hauteurs du bas vers le haut. Le facteur indique de quel côté le nœud penche.',table(['Hauteur gauche','Hauteur droite','hG − hD','Lecture'],[['0','1','−1','Penche à droite et reste équilibré.'],['1','−1','+2','Penche à gauche. Il faut réparer.']]),['Vide = −1, feuille = 0. Pour un nœud, h = 1 + max(hG, hD).','Dans un AVL, |hG − hD| ≤ 1 à chaque nœud.'],0),
@@ -1475,6 +1496,91 @@ button.split-token{cursor:pointer}
     show(0);return box;
   }
 
+  function partitionLesson({values,index,practice,caption}){
+    const pivot=values[index];
+    const pending=values.filter((_,i)=>i!==index);
+    const left=[],right=[];
+    let step=0;
+    const box=el('figure','lesson-figure partition-figure');
+    const origin=el('div','split-cells'), leftRow=el('div','split-cells'),rightRow=el('div','split-cells');
+    const result=el('p','partition-result');
+    result.setAttribute('aria-live','polite');
+    const operations=el('div','actions');
+    const read=button('Comparer la prochaine clé',()=>place(pending[step]<pivot),'primary');
+    const less=button('Plus petite',()=>place(true),'secondary');
+    const more=button('Plus grande',()=>place(false),'secondary');
+    const again=button('Recommencer',()=>{
+      step=0;left.length=0;right.length=0;result.textContent='';paint();
+      (practice?less:read).focus({preventScroll:true});
+    },'pale');
+    operations.append(...(practice?[less,more]:[read]),again);
+    function chip(value,part){
+      const cell=el('span','split-token',String(value));
+      if(part)cell.dataset.part=part;
+      return cell;
+    }
+    function label(title,content){
+      const section=el('div','partition-group');
+      section.append(el('strong','',title),content);return section;
+    }
+    const branch=el('div','partition-branch');
+    branch.append(label('Plus petites',leftRow),label('Pivot',chip(pivot,'Racine')),label('Plus grandes',rightRow));
+    box.append(el('figcaption','',caption),origin,branch,result,operations);
+    function paint(){
+      origin.replaceChildren(...values.map((value,i)=>{
+        const classified=left.includes(value)?'Gauche':right.includes(value)?'Droite':'';
+        const token=chip(value,i===index?'Racine':classified);
+        if(value===pending[step])token.classList.add('partition-current');
+        return token;
+      }));
+      leftRow.replaceChildren(...left.map(value=>chip(value,'Gauche')));
+      rightRow.replaceChildren(...right.map(value=>chip(value,'Droite')));
+      for(const [group,row] of [[left,leftRow],[right,rightRow]]){
+        if(!group.length)row.append(el('span','small','vide'));
+      }
+      const finished=step===pending.length;
+      read.disabled=less.disabled=more.disabled=finished;
+      again.disabled=step===0;
+      if(finished){
+        result.textContent='Liste obtenue · ['+[...left,pivot,...right].join(', ')+']. Le pivot est à l’indice '+left.length+'.';
+      }else if(!result.textContent){
+        result.textContent='Prochaine clé · '+pending[step]+'.';
+      }
+    }
+    function place(goesLeft){
+      const value=pending[step];
+      if(goesLeft!==(value<pivot)){
+        result.textContent='Compare encore '+value+' et '+pivot+'.';
+        return;
+      }
+      (goesLeft?left:right).push(value);
+      step++;
+      result.textContent=value+(goesLeft?' < ':' > ')+pivot+' → '+(goesLeft?'à gauche':'à droite')+
+        (step<pending.length?' · Prochaine clé '+pending[step]+'.':'.');
+      paint();
+    }
+    paint();return box;
+  }
+
+  function medianSplit({left,pivot,right}){
+    const figure=el('figure','lesson-figure median-figure');
+    const root=el('div','median-root'), token=el('span','split-token',String(pivot));
+    token.dataset.part='Racine';root.append(token);
+    const branches=el('div','median-branches');
+    for(const [name,keys] of [['Sous-arbre gauche',left],['Sous-arbre droit',right]]){
+      const side=el('div','median-side');
+      const chips=el('div','split-cells');
+      for(const key of keys){
+        const chip=el('span','split-token',String(key));
+        chip.dataset.part=name.endsWith('gauche')?'Gauche':'Droite';
+        chips.append(chip);
+      }
+      side.append(el('strong','',name),chips);branches.append(side);
+    }
+    figure.append(el('figcaption','','La médiane devient la racine'),root,branches);
+    return figure;
+  }
+
   function lessonVisual(spec,onUse){
     switch(spec.type){
       case 'heap-sort':{
@@ -1487,6 +1593,8 @@ button.split-token{cursor:pointer}
         layout.append(lessonTree(spec.tree),sorted);
         return layout;
       }
+      case 'partition':return partitionLesson(spec);
+      case 'median-split':return medianSplit(spec);
       case 'slots':return dispersionDiagram(spec);
       case 'tree':return lessonTree(spec);
       case 'table':return lessonTable(spec);
@@ -1506,18 +1614,24 @@ button.split-token{cursor:pointer}
     function show(i){
       lessonChoices.set(s,i);
       buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
-      const {title,lead,visual,steps,challenge}=lessons[i];
+      const {title,lead,visual,steps,challenge,practice,reference}=lessons[i];
       const article=el('article','lesson visual-lesson');
       article.append(el('h2','',title),el('p','lesson-lead',lead),lessonVisual(visual));
       const list=el('ol','lesson-steps');
       for(const step of steps)list.append(el('li','',step));
       article.append(list);
+      if(practice){
+        const extra=el('details','learn-details');
+        extra.append(el('summary','','Essayer sur une autre liste'),lessonVisual(practice));
+        article.append(extra);
+      }
+      if(reference)article.append(el('p','src',reference));
       const actions=el('div','actions');
-      actions.append(forward('Essayer un défi lié à cette notion',()=>goQ(s,challenge)));
+      if(challenge!=null)actions.append(forward('Essayer un défi lié à cette notion',()=>goQ(s,challenge)));
       if(i+1<lessons.length)actions.append(button('Notion suivante',()=>{
         show(i+1);buttons[i+1].focus({preventScroll:true});
       }));
-      article.append(actions);body.replaceChildren(article);
+      if(actions.childElementCount)article.append(actions);body.replaceChildren(article);
     }
     show(lessonChoices.get(s)||0);
 
