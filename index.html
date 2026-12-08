@@ -83,6 +83,10 @@ button.split-token{cursor:pointer}
 .lesson-order{font-weight:680}
 .practice-note{background:#edf3e8;padding:9px 12px;margin:10px 0;border-left:3px solid #769381}
 .practice-title{overflow-wrap:anywhere}
+.heap-sort-view{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;margin:8px 0}
+.heap-sort-view .lesson-figure{flex:1 1 240px;min-width:0;margin:0}
+.heap-sort-sorted{flex:1 1 140px;padding:10px 12px;background:#edf3e8;border-radius:8px;max-width:215px}
+.heap-sort-sorted .split-cells{margin-top:7px}
 .visual-feedback p{white-space:pre-line}
 @media(max-width:480px){
   .learn-topics .pale,.stage-nav .pale{font-size:.9em;padding:.35em .5em;min-height:40px}
@@ -261,7 +265,7 @@ button.split-token{cursor:pointer}
         text("L’arbre ci-dessous montre 14 juste après son ajout comme feuille dans un tas-max. Fais-le remonter. Quelle clé occupe l’indice 3 après les échanges ?", ["12"], "14 commence en case 6. Suis le contenu des cases 6, 3 et 1 lors des échanges.", "14 dépasse 10 en case 3, puis 12 en case 1. Le tas obtenu est [14, 8, 12, 4, 7, 10]."),
         choice("Pourquoi la construction bottom-up d’un tas prend-elle O(n) même si une percolation depuis la racine peut coûter O(log n) ?", ["Chaque clé remonte jusqu’à la racine.", "La majorité des nœuds ont peu de niveaux à descendre.", "On trie d’abord le tableau en O(n)."], 1, "Compte combien de feuilles ne demandent aucune percolation.", "Environ la moitié des nœuds sont des feuilles, environ un quart peuvent descendre d’un niveau, etc. La somme de ces distances est linéaire."),
         code("v est un std::vector<int> non vide et forme un tas-max. Après std::pop_heap(v.begin(), v.end());, écris l’appel de méthode qui retire physiquement le maximum du vecteur.", ["v.pop_back();","v.pop_back()"], "Après pop_heap, le maximum se trouve à la fin du vecteur.", "v.pop_back(); raccourcit le vecteur. Le préfixe restant avait déjà été réorganisé en tas."),
-        text("Le tableau du tri par tas est [11, 7, 9, 4, 3 | 14, 18], où la barre sépare la zone active du suffixe trié. Quelle valeur est la prochaine à rejoindre le suffixe ?", ["11"], "La zone active forme un tas-max.", "Sa racine vaut 11. Elle est échangée avec la dernière case active avant la percolation dans le préfixe raccourci.")
+        text("On est au milieu d’un tri par tas. Le dessin montre les valeurs encore à trier. Les clés 14 et 18 sont déjà à leur place à droite. Quelle clé va se placer juste avant 14 au prochain tour ?", ["11"], "La plus grande valeur qui reste se trouve à la racine de l’arbre.", "La racine vaut 11. On l’échange avec 3, la dernière valeur du tas restant. 11 rejoint 14 et 18 à droite. Le 3 descend sous 9 pour rétablir le tas à gauche.")
       ],
       terms: [
         ["Arbre binaire complet", "Chaque niveau est plein sauf possiblement le dernier, rempli de gauche à droite sans trou."], ["Monceau (tas-max)", "Arbre binaire complet où la clé d’un parent est supérieure ou égale à celles de ses enfants."],
@@ -1034,6 +1038,16 @@ button.split-token{cursor:pointer}
   const linear = {type:'slots',label:'Juste avant d’insérer 17',slots:[null,null,null,3,10,null,null]};
   const depth = tree('A est la racine', 'A', [['A','B','C'],['B',null,'D']]);
 
+  function heapTree(values,caption,focus){
+    const edges=values.map((value,i)=>[value,values[2*i+1],values[2*i+2]])
+      .filter(([,left,right])=>left!=null||right!=null);
+    const indices=Object.fromEntries(values.map((value,i)=>[value,i+1]));
+    return {...tree(caption,values[0],edges),indices,focus};
+  }
+  function heapSortState(active,sorted,caption='Arbre des valeurs encore à trier'){
+    return {type:'heap-sort',tree:heapTree(active,caption),sorted};
+  }
+
   window.visualLessons = [
     [
       topic('De la clé à la case','Une table de 11 cases porte les indices 0 à 10. Où commence la recherche de 27 ?',table(['Clé','Groupes complets de 11','Reste','Case'],[['27','2 × 11 = 22','27 − 22 = 5','5']]),['Divise la clé par la taille de la table pour obtenir le reste.','Un multiple de 11 donne la case 0. Pour une clé plus petite que 11, la clé elle-même est le reste.'],0),
@@ -1059,7 +1073,12 @@ button.split-token{cursor:pointer}
       topic('Reconnaître un tas-max','Contrôle d’abord la forme, puis les valeurs.',tree('Niveaux complets ou remplis de gauche à droite',12,[[12,8,9],[8,2,5]]),['Le fond se remplit de gauche à droite. Déplacer 2 sous 9 laisserait des trous sous 8.','Chaque parent est au moins aussi grand que ses enfants. La racine contient le maximum.'],0),
       topic('Lire les indices sur l’arbre','Numérote les positions niveau par niveau, de gauche à droite. Commence à 1.',heapTree([12,8,9,2,5],'Chaque nœud affiche sa clé et son indice.'),['Les enfants de i sont 2i et 2i + 1, quand ces cases existent. Le parent de i est ⌊i/2⌋.','Le dernier parent d’un tas de n valeurs est à l’indice ⌊n/2⌋.'],1),
       topic('Insérer et extraire','L’insertion monte depuis le fond. Après une extraction, la clé déplacée à la racine redescend.',stages({title:'Insertion de 11 à la fin',visual:tree('11 dépasse son parent 9',12,[[12,8,9],[8,2,5],[9,11]])},{title:'Après un échange',visual:tree('11 reste sous 12',12,[[12,8,11],[8,2,5],[11,9]])},{title:'Extraire 12',visual:tree('9 remplace 12. Compare 8 et 11.',9,[[9,8,11],[8,2,5]])},{title:'Rétablir le tas',visual:tree('11 monte et 9 descend',11,[[11,8,9],[8,2,5]])}),['À la montée, compare au parent. À la descente, compare au plus grand enfant.','Chaque opération suit au plus une branche et coûte O(log n).'],2),
-      topic('Construire et trier','Floyd part du dernier parent et descend chaque parent dans son sous-arbre. Un tri par tas place les maxima à droite.',table(['Action','Zone active','Suffixe trié'],[['Tas de départ','12 8 9 2 5','—'],['Extrais 12, rétablis le tas','9 8 5 2','12'],['Extrais 9, rétablis le tas','8 2 5','9 12']]),['La construction bottom-up prend O(n), car la plupart des nœuds sont proches du bas. Le tri complet prend O(n log n).','En C++, pop_heap déplace le maximum en fin de vecteur. pop_back l’enlève.'],5),
+      topic('Suivre le tri par tas','Imagine que tu classes des cartes. À chaque tour, tu prends la plus grande carte restante et la poses juste avant celles déjà classées à droite.',stages(
+        {title:'1. Tas de départ',visual:heapSortState([12,8,9,2,5],[])},
+        {title:'2. Place 12 à droite',visual:heapSortState([5,8,9,2],[12],'5 prend la place de 12. Fais-le descendre.')},
+        {title:'3. Rétablis le tas',visual:heapSortState([9,8,5,2],[12],'Après l’échange entre 5 et 9')},
+        {title:'4. Recommence avec 9',visual:heapSortState([8,2,5],[9,12])}
+      ),['La partie encore à trier s’appelle la zone active. La partie déjà placée à droite s’appelle le suffixe trié.','À chaque tour, échange la racine avec la dernière case active, puis rétablis le tas dans la zone raccourcie. Le tableau entier garde sa taille pendant le tri.','Floyd construit le tas initial en O(n). Le tri complet prend O(n log n) au pire.'],5),
     ],
     [
       topic('Vérifier toutes les comparaisons','Chaque nœud impose une borne à tous ses descendants d’un même côté.',tree('Le côté gauche de 40 doit rester strictement inférieur à 40',40,[[40,18],[18,null,44]]),['44 est bien plus grand que 18.','44 est aussi dans le sous-arbre gauche de 40 et dépasse 40. L’ordre ABR échoue.'],0),
@@ -1084,18 +1103,12 @@ button.split-token{cursor:pointer}
     ],
   ];
 
-  function heapTree(values,caption,focus){
-    const edges=values.map((value,i)=>[value,values[2*i+1],values[2*i+2]])
-      .filter(([,left,right])=>left!=null||right!=null);
-    const indices=Object.fromEntries(values.map((value,i)=>[value,i+1]));
-    return {...tree(caption,values[0],edges),indices,focus};
-  }
-  window.visualTools = {table, tree, stages, split, heapTree};
+  window.visualTools = {table, tree, stages, split, heapTree, heapSortState};
 })();
 (() => {
   'use strict';
 
-  const {table, tree, split, heapTree} = window.visualTools;
+  const {table, tree, split, heapTree, heapSortState} = window.visualTools;
   const triples = [
     [
       ['Trouver le premier indice',0,'Calcule le reste de la division de 38 par 11.',{type:'slots',label:'Indices de la table',slots:Array(11).fill(null)}],
@@ -1133,7 +1146,7 @@ button.split-token{cursor:pointer}
       ['Faire monter 14',2,'Compare 14 à son parent. Après un échange, suis 14 et compare-le à son nouveau parent.',heapTree([12,8,10,4,7,14],'14 vient d’être ajouté comme feuille, à l’indice 6.',14)],
       ['Expliquer le coût de Floyd',3,'Compare le nombre de nœuds proches de la base à ceux proches du sommet.'],
       ['Retirer le maximum du vecteur',3,'Repère la différence entre la zone qui forme encore un tas et la taille physique du vecteur.'],
-      ['Choisir le prochain maximum du tri',3,'Lis la racine de la zone active.',table(['Zone active','Suffixe trié'],[['11, 7, 9, 4, 3','14, 18']])],
+      ['Placer la prochaine valeur du tri',3,'À chaque tour, on place la plus grande des valeurs qui restent à trier.',heapSortState([11,7,9,4,3],[14,18])],
       ['Faire descendre le remplaçant',2,'Pour chaque échange, compare les deux enfants avant de choisir.'],
       ['Construire un tas avec Floyd',3,'Commence au dernier parent. Les feuilles sont déjà des tas.'],
     ],
@@ -1184,6 +1197,8 @@ button.split-token{cursor:pointer}
     }
   }
   modules[3].questions[2].practice.resultVisual=heapTree([14,8,12,4,7,10],'Après la percolation montante',12);
+  modules[3].questions[5].practice.resultVisual=heapSortState([9,7,3,4],[11,14,18],'Le tas rétabli après avoir placé 11');
+  modules[3].questions[5].ref='Notes du cours · Chapitre 7, diapo 148 (page 149 du PDF).';
   const parcours = modules[2].questions;
   parcours[0].prompt='Quelle est la profondeur de D, avec la racine au niveau 0 ?';
   parcours[1].prompt='Écris le post-ordre de cet arbre, avec une espace entre les lettres.';
@@ -1462,6 +1477,16 @@ button.split-token{cursor:pointer}
 
   function lessonVisual(spec,onUse){
     switch(spec.type){
+      case 'heap-sort':{
+        const layout=el('div','heap-sort-view');
+        const sorted=el('div','heap-sort-sorted');
+        sorted.append(el('strong','','Déjà à leur place, à droite'));
+        const row=el('div','split-cells');
+        for(const value of spec.sorted)row.append(el('span','split-token',value));
+        sorted.append(spec.sorted.length?row:el('p','','Aucune valeur placée'));
+        layout.append(lessonTree(spec.tree),sorted);
+        return layout;
+      }
       case 'slots':return dispersionDiagram(spec);
       case 'tree':return lessonTree(spec);
       case 'table':return lessonTable(spec);
