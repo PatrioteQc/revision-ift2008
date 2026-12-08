@@ -107,6 +107,7 @@ button.split-token{cursor:pointer}
   .split-token{min-width:36px;min-height:40px}
 }
 
+.te-rotate-tools{margin:10px 0;background:#edf3e8;border-radius:8px;padding:8px 10px}
 .te-traversals{margin-top:12px;padding:11px 12px;background:#edf3e8;border:1px solid #b6c6b6;border-radius:9px}
 .te-traversals h4{margin:0 0 7px}
 .te-orders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:0}
@@ -848,20 +849,36 @@ button.split-token{cursor:pointer}
         input.addEventListener('keydown',e => { if (e.key === 'Enter') { e.preventDefault(); addKey(input.value); } });
         label.append(input); entry.append(label, button('Ajouter','te-tool',() => addKey(input.value))); widget.append(entry);
       }
+      function control(text,enabled,action) {
+        const b=button(text,'te-tool',()=>{waitingPort=null;action();});
+        b.disabled=!enabled;b.dataset.focus=text;
+        return b;
+      }
+      const chosen=state.selected!==null;
+      const selected=byKey(state.selected);
+      const selectionText=chosen?'Nœud sélectionné · '+selected.k:'Aucun nœud sélectionné';
+      const rotations=spec.rotations||spec.mode==='free';
+      if(rotations){
+        const bar=element('div','te-controls te-rotate-tools');
+        const turns=element('div','te-actions');
+        turns.append(
+          control('Rotation vers la gauche',chosen&&selected.r!==null,()=>rotate('l')),
+          control('Rotation vers la droite',chosen&&selected.l!==null,()=>rotate('r')),
+        );
+        bar.append(element('strong','te-caption',chosen?selectionText:'Sélectionne le nœud autour duquel tourner.'),turns);
+        widget.append(bar);
+      }
       const view=diagram(),board=element('div','te-board');
       board.append(view,showTraversals());widget.append(board);view.scrollLeft=scrollX;
-      const controls = element('div','te-controls');
-      controls.append(element('strong','te-caption',state.selected === null ? 'Aucun nœud sélectionné' : `Nœud sélectionné · ${state.selected}`));
-      const actions = element('div','te-actions');
-      function control(text,enabled,action) { const b=button(text,'te-tool',() => { waitingPort = null; action(); }); b.disabled=!enabled; b.dataset.focus=text; actions.append(b); }
-      const chosen = state.selected !== null;
-      if (spec.rotations || spec.mode === 'free') {
-        control('Rotation vers la gauche', chosen && byKey(state.selected).r !== null, () => rotate('l'));
-        control('Rotation vers la droite', chosen && byKey(state.selected).l !== null, () => rotate('r'));
-      }
-      if (showColors) control(chosen && byKey(state.selected)?.c === 'R' ? 'Colorier en noir' : 'Colorier en rouge',chosen,recolor);
-      control('Détacher la branche',chosen && (state.selected === state.root || !!parentOf(state.selected)),() => toBank(state.selected));
-      control('Retirer le nœud',chosen,remove); controls.append(actions); widget.append(controls);
+      const controls=element('div','te-controls');
+      if(!rotations)controls.append(element('strong','te-caption',selectionText));
+      const actions=element('div','te-actions');
+      if(showColors)actions.append(control(chosen&&selected.c==='R'?'Colorier en noir':'Colorier en rouge',chosen,recolor));
+      actions.append(
+        control('Détacher la branche',chosen&&(state.selected===state.root||!!parentOf(state.selected)),()=>toBank(state.selected)),
+        control('Retirer le nœud',chosen,remove),
+      );
+      controls.append(actions);widget.append(controls);
       if (spec.mode === 'free') {
         const verify = element('div','te-freecheck'); const field = element('label','te-field'); field.append(element('span','te-caption','Propriété à vérifier'));
         const rules = element('select','te-input');
@@ -920,19 +937,19 @@ button.split-token{cursor:pointer}
   const aligned = [48,[36,[24,[12],[30]]],[72]];
   const balanced = [36,[24,[12],[30]],[48,null,[72]]];
   challenge(5,
-    'Trace AVL, insertion de 30. L’arbre initial est équilibré. Place 30 comme dans un ABR et arrête-toi avant toute rotation, même si un déséquilibre apparaît.',
+    'Défi 9 · place 30 comme dans un ABR. Quand 30 est relié, valide l’insertion. Les deux rotations se font aux défis 10 et 11.',
     {mode:'shape',keys:avlKeys,initial:beforeInsert,target:inserted},
     'Compare 30 à 48, puis au nœud rencontré. Le premier lien vide sur ce chemin indique sa place.',
     'Le chemin est 48 → 24 → 36. On attache 30 à gauche de 36. En remontant, 36 et 24 respectent encore HB[1]. À 48, les hauteurs des sous-arbres deviennent 2 et 0.');
 
   challenge(5,
-    'Trace AVL, première rotation du zigzag. Tu repars juste après l’insertion de 30. Le trajet depuis le nœud déséquilibré 48 descend à gauche puis à droite. Aligne les trois pivots par une seule rotation dans le sous-arbre gauche. Sélectionne le pivot puis le bouton de rotation.',
+    'Défi 10 · fais la première rotation du zig-zag après l’insertion de 30. Clique sur le nœud autour duquel tu veux tourner, puis sur un bouton de rotation au-dessus de l’arbre. Fais un seul mouvement et valide pour passer à la seconde rotation.',
     {mode:'shape',keys:avlKeys,initial:inserted,target:aligned,rotations:true},
     'La première rotation doit faire monter le fils droit de 24, tout en gardant la racine 48 à sa place. Elle doit aussi conserver 30 entre 24 et 36 dans le parcours symétrique.',
     'La rotation vers la gauche autour de 24 fait monter 36. Le sous-arbre situé entre les deux pivots, ici 30, devient le fils droit de 24. On obtient désormais l’alignement 48 → 36 → 24 par deux liens gauches.');
 
   challenge(5,
-    'Trace AVL, seconde rotation. L’arbre est déjà dans l’état obtenu après la première rotation. Termine le rééquilibrage par une seule rotation autour du premier ancêtre déséquilibré.',
+    'Défi 11 · la première rotation est déjà faite dans cet arbre. Sélectionne le nœud autour duquel doit se faire la seconde rotation, puis termine le rééquilibrage.',
     {mode:'shape',keys:avlKeys,initial:aligned,target:balanced,rotations:true},
     'Les deux liens de l’alignement partent à gauche. Fais monter le fils gauche de 48, sans modifier l’ordre symétrique.',
     'La rotation vers la droite autour de 48 installe 36 à la racine. 24 garde 12 et 30 comme fils. 48 se retrouve à droite de 36 avec 72 comme fils droit. Les écarts de hauteurs valent au plus 1 à chaque nœud.');
@@ -1227,7 +1244,7 @@ button.split-token{cursor:pointer}
       ['Compter les mots du dictionnaire',4,'Pour chaque appel, vérifie si la clé est nouvelle avant de modifier le compteur.'],
       ['Ordonner les mises à jour des hauteurs',2,'Après la rotation, identifie lequel des deux anciens pivots est devenu un enfant.'],
       ['Lire la vérification HB[1] du TP3',4,'La méthode parcourt les nœuds en largeur et lit les hauteurs mémorisées.'],
-      ['Insérer 30 avant de rééquilibrer',1,'Place la nouvelle feuille comme dans un ABR. Arrête-toi après ce placement.'],
+      ['Insérer 30 avant de rééquilibrer',1,'Valide le placement de 30 pour ouvrir le défi de la première rotation.'],
       ['Aligner les pivots AVL',1,'Fais la première rotation du zig-zag au niveau du fils lourd.'],
       ['Terminer le zig-zag AVL',1,'Repère le nœud critique. Une seule rotation reste à faire sur ce dessin.'],
       ['Détruire un sous-arbre en C++',4,'Traite les deux liens enfants avant de libérer le nœud.'],
@@ -1257,6 +1274,9 @@ button.split-token{cursor:pointer}
   modules[3].questions[2].practice.resultVisual=heapTree([14,8,12,4,7,10],'Après la percolation montante',12);
   modules[3].questions[5].practice.resultVisual=heapSortState([9,7,3,4],[11,14,18],'Le tas rétabli après avoir placé 11');
   modules[3].questions[5].ref='Notes du cours · Chapitre 7, diapo 148 (page 149 du PDF).';
+  const avl=modules[5].questions;
+  avl[8].practice.next={question:9,label:'Défi 10 · Première rotation'};
+  avl[9].practice.next={question:10,label:'Défi 11 · Seconde rotation'};
   const parcours = modules[2].questions;
   parcours[0].prompt='Quelle est la profondeur de D, avec la racine au niveau 0 ?';
   parcours[1].prompt='Écris le post-ordre de cet arbre, avec une espace entre les lettres.';
@@ -1771,7 +1791,12 @@ button.split-token{cursor:pointer}
         const f=el('div','feedback visual-feedback');f.append(el('strong','',statusNames[r.result]));if(r.feedback?.kind==='right'&&r.feedback.message)f.append(el('p','',r.feedback.message));f.append(el(q.kind==='write'?'pre':'p','',q.why));
         if(q.practice?.resultVisual)f.append(lessonVisual(q.practice.resultVisual));
         msg.append(f);
-        const n=nextQ(s,qi),ns=nextStation(s);controls.append(forward(n>=0?'Continuer dans cette étape':ns>=0?'Continuer vers '+M[ns].short:'Voir mon bilan',stepQuestion));
+        const next=q.practice?.next;
+        if(next)controls.append(forward(next.label,()=>goQ(s,next.question)));
+        else{
+          const n=nextQ(s,qi),ns=nextStation(s);
+          controls.append(forward(n>=0?'Continuer dans cette étape':ns>=0?'Continuer vers '+M[ns].short:'Voir mon bilan',stepQuestion));
+        }
         more.append(button('Refaire ce défi',retry,'pale'));
       }else if(r.shown){
         msg.append(correction());controls.append(forward('Consigner « correction étudiée »',()=>{solved(r,'relu',s,qi);update();}));
