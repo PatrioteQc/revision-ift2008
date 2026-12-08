@@ -50,7 +50,7 @@ main{min-height:70vh;padding-top:30px;padding-bottom:48px}.hero{position:relativ
 .lesson-tree text{text-anchor:middle;fill:#193e36;font:700 17px system-ui,sans-serif}
 .lesson-tree .ls-R circle{fill:#f9e4dd;stroke:#963e2f}
 .lesson-tree .ls-N circle{fill:#263e36;stroke:#263e36}
-.lesson-tree .ls-N text:not(.ls-color){fill:#fff}
+.lesson-tree .ls-N text:not(.ls-color):not(.ls-index){fill:#fff}
 .lesson-tree .ls-R .ls-color{fill:#852f26}
 .lesson-tree .ls-color{font-size:13px}
 .lesson-tree .ls-index{font-size:14px;paint-order:stroke;stroke:#fffdf7;stroke-width:5px;stroke-linejoin:round}
@@ -1184,6 +1184,9 @@ button.split-token{cursor:pointer}
   'use strict';
 
   const {table, tree, split, heapTree, heapSortState} = window.visualTools;
+  const labeledTree=(caption,root,edges,colors,roles)=>({...tree(caption,root,edges,colors),roles});
+  const uncleSituation=(caption,colors)=>labeledTree(caption,20,[[20,12,26],[12,8]],colors,
+    {20:'Grand-parent',12:'Parent',26:'Oncle',8:'Nouveau nœud'});
   const triples = [
     [
       ['Trouver le premier indice',0,'Calcule le reste de la division de 38 par 11.',{type:'slots',label:'Indices de la table',slots:Array(11).fill(null)}],
@@ -1253,10 +1256,15 @@ button.split-token{cursor:pointer}
     [
       ['Comparer deux colorations',0,'Pour chacune des options, vérifie la règle des rouges et compare les chemins vers NIL.',tree('Chaque enfant réel est une feuille. Seule la racine est déjà coloriée.','K',[['K','F','T']],{K:'N'})],
       ['Compter les noirs sur un chemin',0,'La question précise la convention. Marque les nœuds comptés avant d’additionner.',table(['Chemin','Convention de l’exercice'],[['40 N → 18 R → 9 N → NIL','40 exclu, NIL inclus']])],
-      ['Choisir le geste avec un oncle rouge',1,'Repère le nouveau nœud, le parent, puis l’oncle.'],
-      ['Suivre trois insertions rouge-noir',2,'Après les deux premières insertions, place 55 comme dans un ABR et observe le trajet.',tree('État après les deux premières insertions',40,[[40,null,70]],{40:'N',70:'R'})],
-      ['Réparer le cas des deux neveux noirs',4,'Les couleurs du frère, de ses enfants et du parent déterminent le cas.',tree('x représente le côté en déficit. Le frère f a deux enfants NIL noirs.','b',[['b','x','f']],{b:'R',x:'N',f:'N'})],
-      ['Repérer le neveu extérieur',4,'Puisque x est à gauche, le côté extérieur du frère est à droite.',tree('x est le côté en déficit. Le neveu extérieur est rouge.','b',[['b','x','f'],['f',null,'e']],{x:'N',f:'N',e:'R'})],
+      ['Choisir le geste avec un oncle rouge',1,'L’oncle est l’autre enfant du grand-parent. Compare sa couleur à celle du parent.',
+        uncleSituation('Sous-arbre après l’insertion de 8 · R = rouge, N = noir',{20:'N',12:'R',26:'R',8:'R'})],
+      ['Suivre trois insertions rouge-noir',2,'Suis le chemin du grand-parent jusqu’au nouveau nœud.',
+        labeledTree('Après avoir placé 55, avant la réparation',40,[[40,null,70],[70,55]],{40:'N',70:'R',55:'R'},
+          {40:'Grand-parent',70:'Parent',55:'Nouveau nœud'})],
+      ['Réparer le cas des deux neveux noirs',4,'Les couleurs du frère, de ses enfants et du parent déterminent le cas.',labeledTree('Après le retrait · g et d sont les deux NIL noirs du frère','b',[['b','x','f'],['f','g','d']],{b:'R',x:'N',f:'N',g:'N',d:'N'},
+          {b:'Parent',x:'Déficit',f:'Frère',g:'NIL gauche',d:'NIL droit'})],
+      ['Repérer le neveu extérieur',4,'Puisque x est à gauche, le côté extérieur du frère est à droite.',labeledTree('x est le côté en déficit. Le neveu extérieur est rouge.','b',[['b','x','f'],['f',null,'e']],{x:'N',f:'N',e:'R'},
+          {b:'Parent',x:'Déficit',f:'Frère',e:'Neveu extérieur'})],
       ['Donner un contre-exemple rouge-noir',0,'Compare deux chemins partant de la même racine. Pense aux feuilles NIL.'],
       ['Recolorer avec un oncle rouge',1,'Clique sur les nœuds concernés, puis contrôle la couleur de la racine.'],
       ['Réparer une insertion alignée',2,'Lis le trajet entre le grand-parent, le parent et le nouveau nœud.'],
@@ -1274,6 +1282,12 @@ button.split-token{cursor:pointer}
   modules[3].questions[2].practice.resultVisual=heapTree([14,8,12,4,7,10],'Après la percolation montante',12);
   modules[3].questions[5].practice.resultVisual=heapSortState([9,7,3,4],[11,14,18],'Le tas rétabli après avoir placé 11');
   modules[3].questions[5].ref='Notes du cours · Chapitre 7, diapo 148 (page 149 du PDF).';
+  const rn=modules[6].questions;
+  rn[2].practice.resultVisual=uncleSituation('Après la recoloration · poursuis la vérification à partir de 20',
+    {20:'R',12:'N',26:'N',8:'R'});
+  rn[2].why='Noircis 12 et 26. Rougis 20. Le rouge de 8 reste en place. Reprends la vérification au nœud 20.';
+  rn[3].practice.resultVisual=labeledTree('Après les deux rotations et la recoloration',55,[[55,40,70]],
+    {55:'N',40:'R',70:'R'},{55:'Nouvelle racine'});
   const avl=modules[5].questions;
   avl[8].practice.next={question:9,label:'Défi 10 · Première rotation'};
   avl[9].practice.next={question:10,label:'Défi 11 · Seconde rotation'};
@@ -1374,25 +1388,27 @@ button.split-token{cursor:pointer}
     const entries=new Map(spec.edges.map(([key,left,right])=>[key,[left,right]]));
     const points=new Map();
     const links=[];
+    const hasLabels=Boolean(spec.indices||spec.roles);
     function place(key,x,y,spread){
       points.set(key,[x,y]);
       const [left,right]=entries.get(key)||[];
       for(const [child,direction] of [[left,-1],[right,1]]){
         if(child==null)continue;
-        const cx=x+direction*spread,cy=y+(spec.indices?72:57);
+        const cx=x+direction*spread,cy=y+(hasLabels?72:57);
         links.push([x,y,cx,cy]);
         place(child,cx,cy,spread/2);
       }
     }
-    place(spec.root,180,25,90);
-    const height=Math.max(...Array.from(points.values(),p=>p[1]))+(spec.indices?43:25);
+    place(spec.root,180,25,spec.roles?80:90);
+    const height=Math.max(...Array.from(points.values(),p=>p[1]))+(hasLabels?43:25);
     const svg=svgMark('svg',{viewBox:'0 0 360 '+height,role:'img'});
     svg.classList.add('lesson-tree');
     const description=svgMark('title',{});
     description.textContent='Racine '+spec.root+'. '+spec.edges.map(([key,left,right])=>
       key+' · gauche '+(left??'vide')+', droite '+(right??'vide')).join(' ; ')+
       (Object.keys(spec.colors).length?' · '+Object.entries(spec.colors).map(([k,c])=>k+' '+(c==='N'?'noir':'rouge')).join(', '):'') +
-      (spec.indices?' · '+Object.entries(spec.indices).sort((a,b)=>a[1]-b[1]).map(([key,i])=>'Indice '+i+', clé '+key).join(' · '):'');
+      (spec.indices?' · '+Object.entries(spec.indices).sort((a,b)=>a[1]-b[1]).map(([key,i])=>'Indice '+i+', clé '+key).join(' · '):'') +
+      (spec.roles?' · '+Object.entries(spec.roles).map(([key,role])=>key+', '+role).join(' · '):'');
     svg.append(description);
     for(const [x1,y1,x2,y2] of links)svg.append(svgMark('line',{x1,y1,x2,y2}));
     for(const [key,[x,y]] of points){
@@ -1407,10 +1423,11 @@ button.split-token{cursor:pointer}
         group.append(badge);
       }
       group.append(name);
-      if(spec.indices){
-        const index=svgMark('text',{x,y:y+36,class:'ls-index'});
-        index.textContent='i = '+spec.indices[key];
-        group.append(index);
+      const extra=spec.indices?'i = '+spec.indices[key]:spec.roles?.[key];
+      if(extra){
+        const label=svgMark('text',{x,y:y+36,class:'ls-index'});
+        label.textContent=extra;
+        group.append(label);
       }
       svg.append(group);
     }
