@@ -489,6 +489,8 @@ button.split-token{cursor:pointer}
   window.mountTree = function mountTree(container, spec, saved, onChange) {
     let state = restore(saved, spec, () => initialState(spec));
     const showColors = spec.mode === 'rb' || spec.mode === 'free' || !!spec.targetColors;
+    const allowSwap = spec.swapNodes ?? (spec.mode === 'free' ||
+      (spec.mode === 'shape' && !showColors && !spec.rotations && !spec.replaceBySuccessor && !spec.removedKeys?.length));
     let message = '', scrollX = 0;
     let pendingName = '';
     const history = [], future = [];
@@ -505,6 +507,7 @@ button.split-token{cursor:pointer}
     const persist = () => { if (typeof onChange === 'function') onChange(snapshot()); };
     function say(text) { message = text; if (live) live.textContent = text; }
     function remember() {
+      swapping = false;
       history.push(snapshot());
       if (history.length > 100) history.shift();
       future.length = 0;
@@ -536,6 +539,26 @@ button.split-token{cursor:pointer}
       if (parent === null) state.root = k; else byKey(parent)[side] = k;
       state.selected = null;
       say(parent === null ? `${k} est maintenant la racine.` : `${k} est maintenant le fils ${side === 'l' ? 'gauche' : 'droit'} de ${parent}.`);
+      render(); persist();
+    }
+    function swapNodes(a, b) {
+      if (a === b) { say('Choisis deux nœuds différents.'); return; }
+      if (!contains(state.root, a) && !contains(state.root, b)) {
+        say('Choisis au moins un nœud dans l’arbre.');
+        return;
+      }
+      const first = byKey(a), second = byKey(b);
+      const exchange = k => k === a ? b : k === b ? a : k;
+      remember();
+      // Change les nœuds aux deux emplacements et reporte tous les liens sur ces emplacements.
+      state.nodes = state.nodes.map(node => ({
+        ...(node === first ? second : node === second ? first : node),
+        l: exchange(node.l),
+        r: exchange(node.r),
+      }));
+      state.root = exchange(state.root);
+      state.selected = null;
+      say(`${a} et ${b} ont échangé leurs places. Les branches gardent leurs liens.`);
       render(); persist();
     }
     function successor(k){
@@ -674,14 +697,18 @@ button.split-token{cursor:pointer}
     }
     let waitingPort = null;
     let drag = null;
+    let swapping = false;
     function chooseNode(k) {
-      if (waitingPort) {
+      if (swapping) {
+        swapNodes(state.selected, k);
+      } else if (waitingPort) {
         const port = waitingPort; waitingPort = null; place(k, port.parent, port.side);
       }else if(state.selected!==null&&replacementTarget(k)&&successor(k)?.k===state.selected){
         replaceBySuccessor(state.selected,k);
       }else select(k);
     }
     function choosePort(parent, side) {
+      swapping = false;
       if (state.selected !== null) { waitingPort = null; place(state.selected, parent, side); return; }
       waitingPort = {parent, side};
       say(parent === null ? 'Choisis la valeur à placer à la racine.' : `Choisis le fils ${side === 'l' ? 'gauche' : 'droit'} à relier à ${parent}.`);
@@ -738,7 +765,11 @@ button.split-token{cursor:pointer}
       el.dataset.focus = JSON.stringify(['node', k]);
       draggable(el, {type:'node', key:k});
       droppable(el, 'port', payload => place(k, payload.parent, payload.side));
-      if(!chip&&replacementTarget(k))droppable(el,'node',payload=>replaceBySuccessor(payload.key,k));
+      if (!chip && replacementTarget(k)) {
+        droppable(el, 'node', payload => replaceBySuccessor(payload.key, k));
+      } else if (allowSwap) {
+        droppable(el, 'node', payload => swapNodes(payload.key, k));
+      }
       return el;
     }
     // Les contours permettent de rapprocher deux branches sans superposer leurs nœuds.
@@ -838,13 +869,26 @@ button.split-token{cursor:pointer}
       header.append(element('strong','te-heading','Table de construction'));
       const historyBar = element('div','te-history');
       for (const [name,from,to] of [['Annuler',history,future],['Rétablir',future,history]]) {
-        const el = button(name,'te-tool',() => { waitingPort = null; revert(from,to); }); el.disabled = !from.length; el.dataset.focus = name; historyBar.append(el);
+        const el = button(name,'te-tool',() => { waitingPort = null; swapping = false; revert(from,to); }); el.disabled = !from.length; el.dataset.focus = name; historyBar.append(el);
+      }
+      if (allowSwap) {
+        const exchange = button(swapping ? 'Annuler l’échange' : 'Échanger avec…', 'te-tool', () => {
+          waitingPort = null;
+          swapping = !swapping;
+          say('');
+          render();
+        });
+        exchange.disabled = state.selected === null || state.root === null || state.nodes.length < 2;
+        exchange.dataset.focus = 'swap';
+        historyBar.append(exchange);
       }
       header.append(historyBar); widget.append(header);
       const guide=spec.replaceBySuccessor&&[...removedKeys].some(replacementTarget)
         ?'Glisse le successeur sur le nœud à supprimer. Tu peux aussi cliquer sur le successeur, puis sur ce nœud.'
         :'Glisse une valeur sur la racine ou sur G (gauche) ou D (droite). Tu peux aussi cliquer sur la valeur, puis sur sa destination. Pour tracer le lien dans l’autre sens, pars de G ou D vers la valeur.';
-      widget.append(element('p','te-guide',guide));
+      const swapGuide = swapping ? `Clique sur le nœud à échanger avec ${state.selected}.`
+        : allowSwap ? ' Glisse un nœud sur un autre pour échanger leurs places.' : '';
+      widget.append(element('p','te-guide',swapping ? swapGuide : guide + swapGuide));
       const shelf = element('div','te-shelf'); shelf.append(element('span','te-caption','Réserve de nœuds'));
       const chips = element('div','te-chips');
       for (const n of bank()) chips.append(makeNode(n.k,true));

@@ -357,6 +357,8 @@ dialog dd { margin: 0; border-bottom: 1px solid var(--line); padding-bottom: .4r
   window.mountTree = function mountTree(container, spec, saved, onChange) {
     let state = restore(saved, spec, () => initialState(spec));
     const showColors = spec.mode === 'rb' || spec.mode === 'free' || !!spec.targetColors || spec.showColors;
+    const allowSwap = spec.swapNodes ?? (spec.mode === 'free' ||
+      (spec.mode === 'shape' && !showColors && !spec.rotations && !spec.replaceBySuccessor && !spec.removedKeys?.length));
     let message = '', scrollX = 0;
     let pendingName = '';
     const history = [], future = [];
@@ -376,6 +378,7 @@ dialog dd { margin: 0; border-bottom: 1px solid var(--line); padding-bottom: .4r
     const persist = () => { if (typeof onChange === 'function') onChange(snapshot()); };
     function say(text) { message = text; if (live) live.textContent = text; }
     function remember() {
+      swapping = false;
       history.push(snapshot());
       if (history.length > 100) history.shift();
       future.length = 0;
@@ -407,6 +410,26 @@ dialog dd { margin: 0; border-bottom: 1px solid var(--line); padding-bottom: .4r
       if (parent === null) state.root = k; else byKey(parent)[side] = k;
       state.selected = null;
       say(parent === null ? `${k} est maintenant la racine.` : `${k} est maintenant le fils ${side === 'l' ? 'gauche' : 'droit'} de ${parent}.`);
+      render(); persist();
+    }
+    function swapNodes(a, b) {
+      if (a === b) { say('Choisis deux nœuds différents.'); return; }
+      if (!contains(state.root, a) && !contains(state.root, b)) {
+        say('Choisis au moins un nœud dans l’arbre.');
+        return;
+      }
+      const first = byKey(a), second = byKey(b);
+      const exchange = k => k === a ? b : k === b ? a : k;
+      remember();
+      // Change les nœuds aux deux emplacements et reporte tous les liens sur ces emplacements.
+      state.nodes = state.nodes.map(node => ({
+        ...(node === first ? second : node === second ? first : node),
+        l: exchange(node.l),
+        r: exchange(node.r),
+      }));
+      state.root = exchange(state.root);
+      state.selected = null;
+      say(`${a} et ${b} ont échangé leurs places. Les branches gardent leurs liens.`);
       render(); persist();
     }
     function successor(k){
@@ -545,14 +568,18 @@ dialog dd { margin: 0; border-bottom: 1px solid var(--line); padding-bottom: .4r
     }
     let waitingPort = null;
     let drag = null;
+    let swapping = false;
     function chooseNode(k) {
-      if (waitingPort) {
+      if (swapping) {
+        swapNodes(state.selected, k);
+      } else if (waitingPort) {
         const port = waitingPort; waitingPort = null; place(k, port.parent, port.side);
       }else if(state.selected!==null&&replacementTarget(k)&&successor(k)?.k===state.selected){
         replaceBySuccessor(state.selected,k);
       }else select(k);
     }
     function choosePort(parent, side) {
+      swapping = false;
       if (state.selected !== null) { waitingPort = null; place(state.selected, parent, side); return; }
       waitingPort = {parent, side};
       say(parent === null ? 'Choisis la valeur à placer à la racine.' : `Choisis le fils ${side === 'l' ? 'gauche' : 'droit'} à relier à ${parent}.`);
@@ -620,7 +647,11 @@ dialog dd { margin: 0; border-bottom: 1px solid var(--line); padding-bottom: .4r
       el.dataset.focus = JSON.stringify(['node', k]);
       draggable(el, {type:'node', key:k});
       droppable(el, 'port', payload => place(k, payload.parent, payload.side));
-      if(!chip&&replacementTarget(k))droppable(el,'node',payload=>replaceBySuccessor(payload.key,k));
+      if (!chip && replacementTarget(k)) {
+        droppable(el, 'node', payload => replaceBySuccessor(payload.key, k));
+      } else if (allowSwap) {
+        droppable(el, 'node', payload => swapNodes(payload.key, k));
+      }
       return el;
     }
     // Les contours permettent de rapprocher deux branches sans superposer leurs nœuds.
@@ -720,14 +751,26 @@ dialog dd { margin: 0; border-bottom: 1px solid var(--line); padding-bottom: .4r
       header.append(element('strong','te-heading','Table de construction'));
       const historyBar = element('div','te-history');
       for (const [name,from,to] of [['Annuler',history,future],['Rétablir',future,history]]) {
-        const el = button(name,'te-tool',() => { waitingPort = null; revert(from,to); }); el.disabled = !from.length; el.dataset.focus = name; historyBar.append(el);
+        const el = button(name,'te-tool',() => { waitingPort = null; swapping = false; revert(from,to); }); el.disabled = !from.length; el.dataset.focus = name; historyBar.append(el);
+      }
+      if (allowSwap) {
+        const exchange = button(swapping ? 'Annuler l’échange' : 'Échanger avec…', 'te-tool', () => {
+          waitingPort = null;
+          swapping = !swapping;
+          say('');
+          render();
+        });
+        exchange.disabled = state.selected === null || state.root === null || state.nodes.length < 2;
+        exchange.dataset.focus = 'swap';
+        historyBar.append(exchange);
       }
       header.append(historyBar); widget.append(header);
-      const shortGuide = spec.replaceBySuccessor && [...removedKeys].some(replacementTarget)
+      const guide = spec.replaceBySuccessor && [...removedKeys].some(replacementTarget)
         ? 'Glisse le successeur sur le nœud à retirer, ou clique sur ces deux nœuds dans cet ordre.'
         : 'Glisse un nœud vers sa place, ou clique sur le nœud puis sur sa destination.';
-      widget.append(element('p','te-guide',shortGuide + (showColors ? ' Les enfants absents sont des NIL noirs.' : '')));
-
+      const swapGuide = swapping ? `Clique sur le nœud à échanger avec ${state.selected}.`
+        : allowSwap ? ' Glisse un nœud sur un autre pour échanger leurs places.' : '';
+      widget.append(element('p','te-guide',swapping ? swapGuide : guide + swapGuide + (showColors ? ' Les enfants absents sont des NIL noirs.' : '')));
       const shelf = element('div','te-shelf'); shelf.append(element('span','te-caption','Réserve de nœuds'));
       const chips = element('div','te-chips');
       for (const n of bank()) chips.append(makeNode(n.k,true));
@@ -1164,6 +1207,7 @@ function compileTree(lesson) {
     frames.push(structuredClone(s));
   }
   return {frames, spec:{mode:'shape', initial:lesson.initial, keys:lesson.keys, colors:lesson.colors,
+    swapNodes:lesson.steps.every(step=>step.action.type==='place'),
     rotations:lesson.rotations, showHeights:lesson.heights, showColors:lesson.showColors,
     removedKeys:lesson.removedKeys, replaceBySuccessor:lesson.replaceBySuccessor}};
 }
@@ -1535,7 +1579,9 @@ function openLesson(id,keepScroll=false){
       }
     }else if(offPath&&run.guided){
       title='Retrouver le fil du geste';
-      cue='Reviens au dernier état guidé avec le bouton Annuler de l’arbre, ou restaure cet état pour continuer.';
+      cue=model.spec.swapNodes
+        ? 'Tu peux corriger ton arbre en glissant un nœud sur un autre. Le guidage reprend quand les liens correspondent à la trace.'
+        : 'Reviens au dernier état guidé avec le bouton Annuler de l’arbre, ou restaure cet état pour continuer.';
     }else if(lesson.kind==='tree'){
       const at=Math.min(run.index,total-1),a=lesson.steps[at];
       cue=run.guided?a.cue:'Utilise l’énoncé et ton arbre. Valide quand tu as terminé toutes les opérations.';
@@ -1634,7 +1680,10 @@ function openLesson(id,keepScroll=false){
     save();
     if(!run.guided)return;
     const sig=shapeSignature(s), frame=sigs.lastIndexOf(sig);
-    if(sig===sigs[run.index+1]){offPath=false;advance();return;}
+    if(sig===sigs[run.index+1] || (model.spec.swapNodes && frame>run.index)){
+      if(frame>run.index+1 && model.spec.swapNodes)run.index=frame-1;
+      offPath=false;advance();return;
+    }
     if(sig===sigs[run.index]){
       if(offPath){remark='Tu es revenu au dernier état validé.';warning=false;}
       offPath=false;
