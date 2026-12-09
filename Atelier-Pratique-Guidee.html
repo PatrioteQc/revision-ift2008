@@ -359,7 +359,7 @@ dialog dd { margin: 0; border-bottom: 1px solid var(--line); padding-bottom: .4r
     const showColors = spec.mode === 'rb' || spec.mode === 'free' || !!spec.targetColors || spec.showColors;
     const allowSwap = spec.swapNodes ?? (spec.mode === 'free' ||
       (spec.mode === 'shape' && !showColors && !spec.rotations && !spec.replaceBySuccessor && !spec.removedKeys?.length));
-    let message = '', scrollX = 0;
+    let message = '';
     let pendingName = '';
     const history = [], future = [];
     const widget = element('div', 'te-editor');
@@ -400,7 +400,7 @@ dialog dd { margin: 0; border-bottom: 1px solid var(--line); padding-bottom: .4r
       return 1 + count(n.l) + count(n.r);
     }
     function select(k) {
-      state.selected = k; say(''); render(); persist();
+      state.selected = k; say(''); render(true);
     }
     function place(k, parent, side) {
       if (k === null || !byKey(k)) { say('Choisis d’abord une valeur ou un nœud.'); return; }
@@ -410,7 +410,7 @@ dialog dd { margin: 0; border-bottom: 1px solid var(--line); padding-bottom: .4r
       if (parent === null) state.root = k; else byKey(parent)[side] = k;
       state.selected = null;
       say(parent === null ? `${k} est maintenant la racine.` : `${k} est maintenant le fils ${side === 'l' ? 'gauche' : 'droit'} de ${parent}.`);
-      render(); persist();
+      render(true);
     }
     function swapNodes(a, b) {
       if (a === b) { say('Choisis deux nœuds différents.'); return; }
@@ -430,7 +430,7 @@ dialog dd { margin: 0; border-bottom: 1px solid var(--line); padding-bottom: .4r
       state.root = exchange(state.root);
       state.selected = null;
       say(`${a} et ${b} ont échangé leurs places. Les branches gardent leurs liens.`);
-      render(); persist();
+      render(true);
     }
     function successor(k){
       let node=byKey(byKey(k)?.r);
@@ -456,19 +456,19 @@ dialog dd { margin: 0; border-bottom: 1px solid var(--line); padding-bottom: .4r
       target.l=target.r=null;
       state.selected=source.k;
       say(source.k+' remplace '+target.k+'.'+(child===null?'':' '+child+' reste relié à l’ancienne place de '+source.k+'.'));
-      render();persist();
+      render(true);
     }
     function toBank(k) {
       if (k === null || !byKey(k)) { say('Choisis d’abord le nœud à détacher.'); return; }
       if (state.root !== k && !parentOf(k)) { say('Cette valeur est déjà dans la réserve.'); return; }
       remember(); detach(k); state.selected = k;
-      say(`La branche de ${k} est dans la réserve avec tous ses descendants.`); render(); persist();
+      say(`La branche de ${k} est dans la réserve avec tous ses descendants.`); render(true);
     }
     function recolor() {
       const n = byKey(state.selected);
       if (!n) return;
       remember(); n.c = n.c === 'N' ? 'R' : 'N';
-      say(`${n.k} est maintenant ${n.c === 'R' ? 'rouge' : 'noir'}.`); render(); persist();
+      say(`${n.k} est maintenant ${n.c === 'R' ? 'rouge' : 'noir'}.`); render(true);
     }
     function rotate(direction) {
       const pivot = byKey(state.selected);
@@ -483,7 +483,7 @@ dialog dd { margin: 0; border-bottom: 1px solid var(--line); padding-bottom: .4r
       child[direction] = pivot.k;
       state.selected = child.k;
       say(`Rotation vers la ${direction === 'l' ? 'gauche' : 'droite'} autour de ${pivot.k}. ${child.k} est maintenant la racine de ce sous-arbre.`);
-      render(); persist();
+      render(true);
     }
     function remove() {
       const n = byKey(state.selected);
@@ -491,18 +491,18 @@ dialog dd { margin: 0; border-bottom: 1px solid var(--line); padding-bottom: .4r
       remember(); detach(n.k); n.l = null; n.r = null; n.c = 'N';
       if (spec.mode === 'free') state.nodes = state.nodes.filter(node => node.k !== n.k);
       state.selected = null;
-      say(`${n.k} a été retiré. Ses éventuelles branches sont disponibles dans la réserve.`); render(); persist();
+      say(`${n.k} a été retiré. Ses éventuelles branches sont disponibles dans la réserve.`); render(true);
     }
     function revert(from, to) {
       if (!from.length) return;
-      to.push(snapshot()); state = from.pop(); say('Modification appliquée.'); render(); persist();
+      to.push(snapshot()); state = from.pop(); say('Modification appliquée.'); render(true);
     }
     function addKey(raw) {
       const k = keyOf(raw);
       if (!k) { say('Entre une lettre, un mot ou un nombre.'); return; }
       if (byKey(k)) { pendingName = ''; select(k); say(`${k} existe déjà et est sélectionné.`); return; }
       remember(); state.nodes.push({k, l: null, r: null, c: 'N'}); state.selected = k; pendingName = '';
-      say(`Choisis l’emplacement de ${k}.`); render(); persist();
+      say(`Choisis l’emplacement de ${k}.`); render(true);
     }
     function check() {
       const fail = message => ({ok:false, message}), pass = message => ({ok:true, message});
@@ -742,11 +742,31 @@ dialog dd { margin: 0; border-bottom: 1px solid var(--line); padding-bottom: .4r
       }
       return section;
     }
-    function render() {
+    function preserveViewport(update) {
+      const previous = container.querySelector('.te-view');
+      if (!previous?.isConnected) { update(); return; }
+      const position = previous.getBoundingClientRect();
+      const left = previous.scrollLeft;
+      const top = window.scrollY;
+      const keepTreeVisible = top > 0 && position.top < window.innerHeight && position.bottom > 0;
+
+      update();
+
+      const view = container.querySelector('.te-view');
+      if (!view?.isConnected) return;
+      view.scrollLeft = left;
+      const target = keepTreeVisible ? window.scrollY + view.getBoundingClientRect().top - position.top : top;
+      if (Math.abs(window.scrollY - target) > 1) window.scrollTo({top: target, behavior: 'instant'});
+    }
+    function render(notify = false) {
+      preserveViewport(() => {
+        drawEditor();
+        if (notify) persist();
+      });
+    }
+    function drawEditor() {
       const active = widget.contains(document.activeElement) ? document.activeElement?.dataset.focus : null;
-      const oldView = widget.querySelector('.te-view');
-      if (oldView) scrollX = oldView.scrollLeft;
-      widget.replaceChildren();
+      const content = document.createDocumentFragment();
       const header = element('div','te-header');
       header.append(element('strong','te-heading','Table de construction'));
       const historyBar = element('div','te-history');
@@ -764,13 +784,13 @@ dialog dd { margin: 0; border-bottom: 1px solid var(--line); padding-bottom: .4r
         exchange.dataset.focus = 'swap';
         historyBar.append(exchange);
       }
-      header.append(historyBar); widget.append(header);
+      header.append(historyBar); content.append(header);
       const guide = spec.replaceBySuccessor && [...removedKeys].some(replacementTarget)
         ? 'Glisse le successeur sur le nœud à retirer, ou clique sur ces deux nœuds dans cet ordre.'
         : 'Glisse un nœud vers sa place, ou clique sur le nœud puis sur sa destination.';
       const swapGuide = swapping ? `Clique sur le nœud à échanger avec ${state.selected}.`
         : allowSwap ? ' Glisse un nœud sur un autre pour échanger leurs places.' : '';
-      widget.append(element('p','te-guide',swapping ? swapGuide : guide + swapGuide + (showColors ? ' Les enfants absents sont des NIL noirs.' : '')));
+      content.append(element('p','te-guide',swapping ? swapGuide : guide + swapGuide + (showColors ? ' Les enfants absents sont des NIL noirs.' : '')));
       const shelf = element('div','te-shelf'); shelf.append(element('span','te-caption','Réserve de nœuds'));
       const chips = element('div','te-chips');
       for (const n of bank()) chips.append(makeNode(n.k,true));
@@ -778,14 +798,14 @@ dialog dd { margin: 0; border-bottom: 1px solid var(--line); padding-bottom: .4r
       shelf.append(chips);
       const retiredKeys=retired().map(n=>n.k);
       if(retiredKeys.length)shelf.append(element('p','te-guide','Clé'+(retiredKeys.length>1?'s retirées · ':' retirée · ')+retiredKeys.join(', ')));
-      droppable(shelf, 'node', payload => toBank(payload.key)); widget.append(shelf);
+      droppable(shelf, 'node', payload => toBank(payload.key)); content.append(shelf);
       if (spec.mode === 'free') {
         const entry = element('div','te-entry'); const label = element('label','te-field');
         label.append(element('span','te-caption','Nouvelle valeur'));
         const input = element('input','te-input'); input.type = 'text'; input.placeholder = 'Ex. 12 ou M'; input.value = pendingName; input.dataset.focus = 'new';
         input.addEventListener('input',() => { pendingName = input.value; });
         input.addEventListener('keydown',e => { if (e.key === 'Enter') { e.preventDefault(); addKey(input.value); } });
-        label.append(input); entry.append(label, button('Ajouter','te-tool',() => addKey(input.value))); widget.append(entry);
+        label.append(input); entry.append(label, button('Ajouter','te-tool',() => addKey(input.value))); content.append(entry);
       }
       function control(text,enabled,action) {
         const b=button(text,'te-tool',()=>{waitingPort=null;action();});
@@ -805,16 +825,13 @@ dialog dd { margin: 0; border-bottom: 1px solid var(--line); padding-bottom: .4r
         );
         if(showColors)turns.append(control(chosen&&selected.c==='R'?'Colorier en noir':'Colorier en rouge',chosen,recolor));
         bar.append(element('strong','te-caption',chosen?selectionText:'Sélectionne le nœud autour duquel tourner.'),turns);
-        widget.append(bar);
+        content.append(bar);
       }
       const view=diagram(),board=element('div','te-board');
+      board.append(view,showTraversals());content.append(board);
       const overflow = element('p','te-guide te-scroll-note','Fais défiler le dessin de gauche à droite pour voir toute la branche.');
       overflow.hidden=true;
-      widget.append(overflow);
-      board.append(view,showTraversals());widget.append(board);view.scrollLeft=scrollX;
-      requestAnimationFrame(() => {
-        if(view.isConnected)overflow.hidden=view.scrollWidth<=view.clientWidth+2;
-      });
+      content.append(overflow);
       const controls=element('div','te-controls');
       if(!rotations)controls.append(element('strong','te-caption',selectionText));
       const actions=element('div','te-actions');
@@ -824,7 +841,7 @@ dialog dd { margin: 0; border-bottom: 1px solid var(--line); padding-bottom: .4r
         ...((spec.removedKeys||[]).length || spec.mode==='free' ? [control('Retirer le nœud',chosen,remove)] : []),
       );
       controls.append(actions);
-      if (!spec.rotations || (spec.removedKeys||[]).length)widget.append(controls);
+      if (!spec.rotations || (spec.removedKeys||[]).length)content.append(controls);
       if (spec.mode === 'free') {
         const verify = element('div','te-freecheck'); const field = element('label','te-field'); field.append(element('span','te-caption','Propriété à vérifier'));
         const rules = element('select','te-input');
@@ -832,9 +849,11 @@ dialog dd { margin: 0; border-bottom: 1px solid var(--line); padding-bottom: .4r
           const o=element('option',null,name); o.value=value; rules.append(o);
         }
         rules.value=state.rule; rules.addEventListener('change',() => { state.rule=rules.value; say(''); persist(); }); field.append(rules);
-        verify.append(field,button('Vérifier mon arbre','te-tool',() => say(check().message))); widget.append(verify);
+        verify.append(field,button('Vérifier mon arbre','te-tool',() => say(check().message))); content.append(verify);
       }
-      live = element('div','te-message',message); live.setAttribute('role','status'); live.setAttribute('aria-live','polite'); widget.append(live);
+      live = element('div','te-message',message); live.setAttribute('role','status'); live.setAttribute('aria-live','polite'); content.append(live);
+      widget.replaceChildren(content);
+      overflow.hidden=view.scrollWidth<=view.clientWidth+2;
       if (active) {
         let dest=[...widget.querySelectorAll('[data-focus]')].find(el => el.dataset.focus === active && !el.disabled);
         if (!dest) dest=widget.querySelector('.te-selected') || widget.querySelector('.te-view');
@@ -842,7 +861,7 @@ dialog dd { margin: 0; border-bottom: 1px solid var(--line); padding-bottom: .4r
       }
     }
     render();
-    return {check, serialize: snapshot};
+    return {check, serialize: snapshot, preserveViewport};
   };
 })();
 </script>
@@ -1602,10 +1621,10 @@ function openLesson(id,keepScroll=false){
     guide.append(head,el('p','',cue));
     const actions=el('div','actions details');
     if(offPath&&run.guided){
-      actions.append(btn('Revenir au dernier geste validé',()=>{
+      actions.append(btn('Revenir au dernier geste validé',()=>treeUI.preserveViewport(()=>{
         run.assisted=true;run.tree=model.frames[run.index];
         offPath=false;hint=false;remark='';warning=false;save();renderBoard();renderGuide();
-      }));
+      })));
     }else{
       actions.append(btn(hint?'Masquer l’indice':'Donne-moi un indice',()=>{
         hint=!hint;
@@ -1615,13 +1634,17 @@ function openLesson(id,keepScroll=false){
         if(lesson.kind!=='tree')renderBoard();
       }));
       if(hint){
-        const show=btn('Faire ce geste avec moi',()=>{
+        function showStep(){
           if(!run.guided&&lesson.kind==='tree'){
             switchMode(true);
             if(offPath)return;
           }
           run.assisted=true;
           advance(true);
+        }
+        const show=btn('Faire ce geste avec moi',()=>{
+          if(lesson.kind==='tree')treeUI.preserveViewport(showStep);
+          else showStep();
         });
         actions.append(show);
       }
