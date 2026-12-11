@@ -136,8 +136,9 @@ button.split-token{cursor:pointer}
 @media(max-width:480px){.practice-nav .practice-label-long{display:none}}
 @media(min-width:481px){.practice-nav .practice-label-short{display:none}}
 
-.bonus-quiz .prompt strong{font-weight:800;color:var(--clay)}
-.bonus-quiz .heap-help{font-size:.94rem;line-height:1.35;color:var(--muted);margin:0 0 4px}
+.series-trace{display:flex;align-items:center}
+.revision-series .prompt strong{font-weight:800;color:var(--clay)}
+.revision-series .heap-help{font-size:.94rem;line-height:1.35;color:var(--muted);margin:0 0 4px}
 .heap-slots{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
 .heap-slot{display:grid;place-items:center;padding:4px 0;min-width:0;gap:2px;background:#fffefb;border:1px dashed #96ad9a;border-radius:9px;color:var(--ink)}
 .heap-slot small{font-size:.77rem;font-weight:500}
@@ -160,32 +161,30 @@ button.split-token{cursor:pointer}
 @media(max-width:530px){
   .heap-slots{grid-template-columns:repeat(5,minmax(0,1fr))}
   .heap-rule{padding:4px 7px 8px;gap:6px}
-  .bonus-quiz[data-hash="#monceau-revision"] .bonus-head h2{font-size:1.4rem}
 }
-.bonus-quiz .lesson-tree{max-width:340px}
-dialog.bonus-quiz{width:min(700px,100% - 24px);max-height:90vh;max-height:90dvh;margin:auto;color:var(--ink);overflow:auto;overscroll-behavior:contain}
-.bonus-quiz::backdrop{background:#152f29a6}
-.bonus-head,.bonus-trace{display:flex;align-items:center;gap:10px}
-.bonus-head{justify-content:space-between;margin-bottom:18px}
-.bonus-head h2{margin:0}
-.bonus-trace{flex-wrap:wrap;margin-top:9px;gap:6px}
-.bonus-trace b{min-width:94px}
-.bonus-quiz .option input{flex-shrink:0}
-.bonus-quiz .answerinput{width:100%}
-.bonus-quiz .answerinput:disabled{color:var(--ink);opacity:1}
-.bonus-quiz .rubric{padding-left:1.25rem;margin:.6em 0}
-.bonus-quiz .rubric li+li{margin-top:.5em}
-.bonus-quiz .bonus-example{margin-top:12px}
-.bonus-quiz .dispersion-cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr))}
-.bonus-quiz .dispersion-cells li{min-width:0;padding:.35em .1em;font-size:1rem}
-.bonus-quiz .dispersion-cells:has(.dispersion-deleted){grid-template-columns:repeat(auto-fit,minmax(74px,1fr))}
-.bonus-quiz .dispersion-deleted strong{font-size:.79em;color:var(--clay)}
+.revision-series .lesson-tree{max-width:340px}
+.series-trace{flex-wrap:wrap;margin-top:9px;gap:6px}
+.series-trace b{min-width:94px}
+.revision-series .option input{flex-shrink:0}
+.revision-series .answerinput{width:100%}
+.revision-series .answerinput:disabled{color:var(--ink);opacity:1}
+.revision-series .rubric{padding-left:1.25rem;margin:.6em 0}
+.revision-series .rubric li+li{margin-top:.5em}
+.revision-series .series-example{margin-top:12px}
+.revision-series .dispersion-cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr))}
+.revision-series .dispersion-cells li{min-width:0;padding:.35em .1em;font-size:1rem}
+.revision-series .dispersion-cells:has(.dispersion-deleted){grid-template-columns:repeat(auto-fit,minmax(74px,1fr))}
+.revision-series .dispersion-deleted strong{font-size:.79em;color:var(--clay)}
 @media(max-width:510px){
-  .bonus-trace b{width:100%}
-  .bonus-quiz .bonus-trace{gap:4px}
+  .series-trace b{width:100%}
+  .revision-series .series-trace{gap:4px}
 }
-.bonus-quiz .feedback .dispersion-cells strong{margin:0}
-.bonus-quiz .prompt:focus,.bonus-quiz .feedback:focus{outline:none}
+.revision-series .feedback .dispersion-cells strong{margin:0}
+.revision-series .prompt:focus,.revision-series .feedback:focus{outline:none}
+.revision-series .prompt,.revision-series .series-example{white-space:pre-line}
+.revision-series .actions{margin-top:12px}
+.revision-series .heap-slot{min-height:48px}
+.revision-series :is(.prompt,.feedback){scroll-margin-top:10.5rem}
 </style></head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -276,96 +275,6 @@ dialog.bonus-quiz{width:min(700px,100% - 24px);max-height:90vh;max-height:90dvh;
         {...explain("Après la suppression de 3, tu cherches 31 dans cette table à sondage linéaire. 31 mod 7 = 3. À partir de 3, quelles cases examines-tu et où peux-tu conclure que 31 est absent ?", ["Continuer après la case 3, marquée DELETED.", "Comparer 31 à 10 et 17 aux cases 4 et 5.", "S’arrêter à la case 6, marquée EMPTY, et conclure que 31 est absent."], "Suis le trajet depuis 3, une case à la fois. Demande-toi à quel endroit 31 aurait pu être déposé s’il avait été inséré.", "Tu testes 3 → 4 → 5 → 6. La case 3 a déjà servi, donc DELETED laisse la recherche continuer. Les clés 10 et 17 aux cases 4 et 5 diffèrent de 31. La case 6 est EMPTY. Une insertion de 31 aurait pu s’y arrêter, donc 31 est absent."), diagram:{"label": "Table après suppression de la clé 3", "slots": [null, null, null, "DELETED", 10, 17, null]}},
         {...choice("Tu agrandis cette table de 7 à 17 cases, avec h(x) = x mod N. On réinsère 20 dans la nouvelle table vide. Où placeras-tu 20 et que devient le marqueur DELETED ?", ["20 reste en case 6 et le marqueur est recopié.", "20 va en case 3 et le marqueur disparaît.", "20 va en case 0 et le marqueur est recopié."], 1, "Recalcule le reste de 20 avec la nouvelle taille. Au rehachage, quelles entrées sont encore présentes ?", "Depuis une table vide de taille 17, 20 = 17 + 3 donne la case 3. On réinsère les clés encore actives. Le marqueur DELETED ne représente aucune clé à réinsérer."), diagram:{"label": "Ancienne table de 7 cases", "slots": [null, null, null, null, "DELETED", null, 20]}}
       ],
-      quizzes: [
-        {
-          title: "QCM sur les sondages",
-          hash: "#qcm-sondages",
-          questions: [
-            {
-              ...choice(
-                "Quel phénomène apparaît avec le sondage linéaire et disparaît avec le sondage quadratique ?",
-                ["Le regroupement secondaire.", "Le regroupement primaire.", "Une collision de hachage.", "Le débordement de la table."],
-                1,
-                "Les cases 4, 5 et 6 sont occupées. Une clé qui part de 4 et une autre qui part de 5 peuvent toutes deux finir en case 7. Qu’arrive-t-il au bloc de cases occupées ?",
-                "En linéaire, les clés qui arrivent dans un bloc occupé avancent une case à la fois. Elles peuvent allonger le même bloc, même avec des départs différents. C’est le regroupement primaire. Les deux méthodes peuvent avoir des collisions."
-              ),
-              example: "Avec h(x) = x mod 11, insère 15, 26 et 16. Les cases 4, 5 et 6 sont occupées. Observe où va 37, qui part de 4.",
-              diagrams: [
-                {label:"Linéaire · 37 essaie 4 → 5 → 6 → 7", firstIndex:4, slots:[15,26,16,37,null]},
-                {label:"Quadratique · 37 essaie 4 → 5 → 8", firstIndex:4, slots:[15,26,16,null,37]}
-              ]
-            },
-            {
-              ...choice(
-                "En sondage quadratique, deux clés ont la même adresse de départ et la même suite de cases possibles. Comment appelle-t-on ce phénomène ?",
-                ["Le rehachage.", "Le regroupement primaire.", "Le regroupement secondaire.", "Le chaînage externe."],
-                2,
-                "En quadratique, les décalages sont toujours 0, 1, 4, 9… Que se passe-t-il quand on les applique au même départ ?",
-                "C’est le regroupement secondaire. Avec h(x) = x mod 11, 37 et 48 partent de 4. Comme les deux clés utilisent les mêmes décalages i², leurs suites de sondage coïncident."
-              ),
-              example: "Indices possibles si les collisions se poursuivent, pour i = 0, 1, 2 et 3.",
-              routes: [["Clé 37", [4,5,8,2]], ["Clé 48", [4,5,8,2]]]
-            },
-            {
-              ...choice(
-                "Pourquoi le double hachage peut-il limiter le regroupement secondaire ?",
-                ["Deux clés de même départ peuvent avoir des pas différents.", "Chaque clé reçoit une adresse de départ unique.", "Une liste chaînée reçoit les clés en collision.", "À chaque collision, on avance toujours d’une case."],
-                0,
-                "La deuxième fonction h₂(x) se calcule avec la clé à insérer. Compare le pas de 37 à celui de 48.",
-                "Avec h₂(x) = 7 − (x mod 7), le pas de 37 vaut 7 − 2 = 5. Celui de 48 vaut 7 − 6 = 1. Après la collision au même départ, les deux clés essaient donc des cases différentes."
-              ),
-              example: "Dans 11 cases, 37 et 48 ont le même départ en 4. Voici leur premier saut.",
-              routes: [["37 · pas de 5", [4,9]], ["48 · pas de 1", [4,5]]]
-            }
-          ]
-        },
-        {
-          title: "Quadratique · taille et occupation",
-          hash: "#sondage-quadratique",
-          questions: [
-            {
-              ...explain(
-                "Tu utilises une table de dispersion en adressage ouvert avec sondage quadratique (i²). Il n’y a eu aucune suppression.\n\nPour garantir une place à la prochaine insertion, quelle propriété doit avoir la taille N de la table ? Quel taux d’occupation maximal le cours recommande-t-il ?",
-                [
-                  "La taille N doit être un nombre premier.",
-                  "Le taux d’occupation λ = n/N doit être de 50 % au maximum. Au moins la moitié des cases doivent être EMPTY."
-                ],
-                "Pour N, pense à ce que 7, 11 et 13 ont en commun. Pour le taux, demande-toi quelle fraction de la table doit rester vide.",
-                "Pourquoi garder autant de cases vides ? Le sondage quadratique peut repasser par les mêmes cases avant d’avoir fait le tour de la table."
-              ),
-              example: "Insère 14 dans 7 cases, dont 4 sont vides.\nDépart en 0, car 14 mod 7 = 0.\nLes décalages 0², 1² et 2² donnent les cases 0, 1 et 4. Toutes sont occupées.\nÀ i = 3, (0 + 3²) mod 7 = 2. La case 2 est libre.",
-              diagrams: [{label:"Avant d’insérer 14 · 3 clés sur 7",slots:[7,8,null,null,11,null,null]}],
-              routes: [["Essais de 14",[0,1,4,2]]]
-            },
-            {
-              ...text(
-                "Tu dois stocker 10 clés par sondage quadratique. Après les 10 insertions, au moins la moitié de la table doit encore être vide. Quelle est la plus petite taille première possible ?",
-                ["23"],
-                "Prévois une case vide pour chaque clé. À partir du total, cherche le premier nombre premier.",
-                "Il faut 10 places pour les clés et au moins 10 cases vides. On part donc de 20. Les nombres 20 et 22 sont pairs, et 21 = 3 × 7. Le premier nombre premier qui convient est 23."
-              ),
-              example: "Il reste 23 − 10 = 13 cases vides. Le taux d’occupation vaut 10/23 ≈ 43,5 %.",
-              routes: [["Tailles testées",[20,21,22,23]]]
-            },
-            {
-              ...choice(
-                "Cette table de 13 cases contient 5 clés actives et 2 cases DELETED. La condition du cours sur le nombre de cases EMPTY est-elle respectée avant la prochaine insertion ?",
-                [
-                  "Oui, car il reste 8 cases sans clé active.",
-                  "Non, car il reste seulement 6 cases EMPTY et il en faut au moins 7.",
-                  "Oui, car 13 est un nombre premier.",
-                  "Non, car une seule suppression oblige toujours à rehacher."
-                ],
-                1,
-                "Compte les cases marquées EMPTY. Pour atteindre au moins la moitié de 13, faut-il arrondir 6,5 vers le haut ou vers le bas ?",
-                "Il y a 13 − 5 − 2 = 6 cases EMPTY. Les deux cases DELETED ont déjà servi. Pour garder au moins la moitié de 13 vide, il faut 7 cases EMPTY."
-              ),
-              diagram: {label:"Table après deux suppressions",slots:[13,14,"DELETED",16,null,null,19,null,null,"DELETED",23,null,null]},
-              example: "Une insertion peut encore réussir. La garantie du cours ne s’applique plus à cette table."
-            }
-          ]
-        }
-      ],
       terms: [
         ["Chaînage externe", "Chaque indice désigne une liste qui peut contenir plusieurs clés."], ["Adressage ouvert", "Les clés sont stockées directement dans les cases du tableau. Une collision déclenche une suite d’essais."],
         ["Facteur de charge (taux d’occupation)", "λ = n/N, avec n clés actives et N cases. En présence de suppressions, on surveille aussi les cases qui ont déjà servi."],
@@ -433,128 +342,6 @@ dialog.bonus-quiz{width:min(700px,100% - 24px);max-height:90vh;max-height:90dvh;
         choice("Pourquoi la construction bottom-up d’un tas prend-elle O(n) même si une percolation depuis la racine peut coûter O(log n) ?", ["Chaque clé remonte jusqu’à la racine.", "La majorité des nœuds ont peu de niveaux à descendre.", "On trie d’abord le tableau en O(n)."], 1, "Compte combien de feuilles ne demandent aucune percolation.", "Environ la moitié des nœuds sont des feuilles, environ un quart peuvent descendre d’un niveau, etc. La somme de ces distances est linéaire."),
         code("v est un std::vector<int> non vide et forme un tas-max. Après std::pop_heap(v.begin(), v.end());, écris l’appel de méthode qui retire physiquement le maximum du vecteur.", ["v.pop_back();","v.pop_back()"], "Après pop_heap, le maximum se trouve à la fin du vecteur.", "v.pop_back(); raccourcit le vecteur. Le préfixe restant avait déjà été réorganisé en tas."),
         text("On est au milieu d’un tri par tas. Le dessin montre les valeurs encore à trier. Les clés 14 et 18 sont déjà à leur place à droite. Quelle clé va se placer juste avant 14 au prochain tour ?", ["11"], "La plus grande valeur qui reste se trouve à la racine de l’arbre.", "La racine vaut 11. On l’échange avec 3, la dernière valeur du tas restant. 11 rejoint 14 et 18 à droite. Le 3 descend sous 9 pour rétablir le tas à gauche.")
-      ],
-      quizzes: [
-        {
-          title: "De l’arbre au tableau",
-          hash: "#monceau-revision",
-          source: "Diapo 21",
-          heap: [13,11,10,8,5,9,7,2,3],
-          questions: [
-            {
-              ...explain(
-                "Cet arbre binaire est-il complet ? Justifie ta réponse.",
-                ["Oui. Les trois premiers niveaux sont pleins, avec 1, puis 2, puis 4 nœuds.",
-                 "Au dernier niveau, 2 et 3 occupent les deux premières places à gauche. Il n’y a aucun trou entre eux."],
-                "Cache les nombres. Regarde les places occupées, du haut vers le bas. Où commence le dernier niveau ?",
-                "Un arbre complet peut avoir un dernier niveau incomplet. On le remplit de gauche à droite, sans sauter de place."
-              ),
-              heading: "Vérifie la forme de l’arbre",
-              placeholder: "Oui ou non ? Explique ce que tu vois à chaque niveau."
-            },
-            {
-              ...explain(
-                "Ce même arbre est-il un tas-max ? Justifie ta réponse en comparant les clés.",
-                ["Oui. L’arbre est complet et chaque parent a une clé supérieure ou égale à celle de chacun de ses fils.",
-                 "13 domine 11 et 10. Puis 11 domine 8 et 5, et 10 domine 9 et 7. Enfin, 8 domine 2 et 3."],
-                "Commence par 13 et ses deux fils. Recommence avec 11, 10 et 8. Une grande racine suffit-elle à elle seule ?",
-                "Regarde les fils de 8. Le 2 peut être à gauche du 3. Seules les comparaisons avec leur parent comptent."
-              ),
-              heading: "Vérifie la forme et les liens parent-fils",
-              placeholder: "Oui ou non ? Énonce la règle et applique-la aux parents du dessin."
-            },
-            {
-              kind: "heap-array",
-              prompt: "Représente ce monceau dans un tableau. Les indices commencent à 1.",
-              tip: "Commence par la racine. Termine chaque niveau de gauche à droite avant de descendre au suivant.",
-              why: "C’est le parcours en largeur. On lit 13, puis 11 et 10, puis 8, 5, 9 et 7. Le dernier niveau donne 2 et 3."
-            },
-            {
-              kind: "heap-rule", focus: 13,
-              prompt: "Quelles formules donnent les indices des deux fils d’un parent d’indice i ? Applique-les à la racine 13.",
-              rules: [["Fils gauche","2i",2],["Fils droit","2i + 1",3]],
-              tip: "La clé 13 est à l’indice 1. Observe les numéros sous ses fils, puis vérifie ta règle avec le parent d’indice 2.",
-              why: "À gauche, 2i donne 2 × 1 = 2 (clé 11). À droite, 2i + 1 donne 2 × 1 + 1 = 3 (clé 10). Si l’indice dépasse n, ce fils n’existe pas."
-            },
-            {
-              kind: "heap-rule", focus: 9,
-              prompt: "Quelle formule donne l’indice du parent d’un nœud d’indice i ? Applique-la à la clé 9.",
-              rules: [["Parent de 9","⌊i/2⌋",3]],
-              tip: "9 est la clé dans le cercle. Utilise l’indice écrit dessous pour remonter d’un niveau. Les deux fils du même parent doivent mener au même indice.",
-              why: "Pour trouver le parent, calcule ⌊i/2⌋. La clé 9 est à l’indice 6. Son parent est à ⌊6/2⌋ = 3, où se trouve la clé 10. Cette règle s’applique pour i > 1. La racine n’a pas de parent."
-            },
-            {
-              kind: "heap-rule",
-              prompt: "Un monceau contient n clés. Quelle formule donne l’indice du dernier parent ? Trouve son indice et sa clé dans cet arbre.",
-              rules: [["Dernier parent","⌊n/2⌋",4]],
-              tip: "Repère le tout dernier nœud du tableau et remonte vers son parent. Pour cette formule, pars du nombre total de clés.",
-              why: "Pour n ≥ 2, le dernier parent se trouve à ⌊n/2⌋. Ici, ⌊9/2⌋ = 4, car on garde la partie entière de 4,5. La clé 8 occupe cette case. Les cases 5 à 9 sont des feuilles.",
-              example: "Les fils de la case 4 occupent les cases 8 et 9. La case 5 aurait un premier fils en case 10, qui n’existe pas."
-            }
-          ]
-        },
-        {
-          title: "QCM sur les monceaux",
-          hash: "#qcm-monceaux",
-          questions: [
-            {
-              ...choice(
-                "Laquelle de ces affirmations ne correspond pas à la définition d’un monceau (tas-max) ?",
-                [
-                  "La clé de chaque parent est supérieure ou égale à celle de chacun de ses fils.",
-                  "La clé de chaque parent est inférieure ou égale à celle de chacun de ses fils.",
-                  "Tous les niveaux sont pleins, sauf éventuellement le dernier, rempli de gauche à droite.",
-                  "Aucune de ces réponses."
-                ],
-                1,
-                "La consigne demande de trouver l’affirmation fausse. Pense à la valeur qui doit se trouver à la racine d’un tas-max.",
-                "La deuxième affirmation décrit l’ordre d’un tas-min. Dans un tas-max, chaque parent est au moins aussi grand que chacun de ses fils. Les deux fils peuvent être dans n’importe quel ordre entre eux."
-              ),
-              emphasis: "ne correspond pas",
-              solutionVisual: () => window.visualTools.tree(
-                "Exemple de tas-max · 12 domine 8 et 10. À son tour, 8 domine 4 et 7.",
-                12, [[12,8,10],[8,4,7]]
-              )
-            },
-            {
-              ...choice(
-                "Chaque parent est plus grand que ses enfants. Quel geste suffit pour que cet arbre devienne un tas-max ?",
-                [
-                  "Échanger les clés 8 et 10.",
-                  "Déplacer 7 à gauche de 10.",
-                  "Déplacer 7 à gauche de 8.",
-                  "Aucun geste. Cet arbre est déjà un tas-max."
-                ],
-                2,
-                "Regarde le dernier niveau. Si tu places les nœuds de gauche à droite, quel emplacement vient en premier ?",
-                "Il y a un trou à gauche de 7. Un monceau est un arbre binaire complet. Le premier emplacement du dernier niveau est le fils gauche de 8. En y déplaçant 7, tu respectes aussi la règle 8 ≥ 7."
-              ),
-              visual: () => window.visualTools.tree("Arbre avant la modification",12,[[12,8,10],[8,null,7]]),
-              solutionVisual: () => window.visualTools.tree("Après le déplacement de 7",12,[[12,8,10],[8,7,null]])
-            },
-            {
-              ...choice(
-                "Ce tas-max contient neuf clés. Les indices commencent à 1. Laquelle de ces affirmations est fausse ?",
-                [
-                  "Le dernier parent se trouve à la case 4.",
-                  "La clé 8 occupe la case 4.",
-                  "Les fils de la clé 8 occupent les cases 8 et 9.",
-                  "La case 5 possède encore un fils gauche."
-                ],
-                3,
-                "Le fils gauche d’un parent d’indice i se trouve à l’indice 2i, si cet indice existe. Vérifie les indices 4 et 5.",
-                "Le dernier parent est à l’indice ⌊9/2⌋ = 4 et sa clé vaut 8. Ses deux fils occupent les cases 8 et 9. Pour la case 5, il faudrait une case 2 × 5 = 10. Le dernier indice est 9. Le nœud à la case 5 est donc une feuille."
-              ),
-              emphasis: "est fausse",
-              visual: () => window.visualTools.heapTree(
-                [13,11,10,8,5,9,7,2,3], "La clé est dans le cercle. L’indice i est sous le cercle."
-              ),
-              solutionVisual: () => window.visualTools.heapTree(
-                [13,11,10,8,5,9,7,2,3], "Le dernier parent est mis en évidence.", 8
-              )
-            }
-          ]
-        }
       ],
       terms: [
         ["Arbre binaire complet", "Chaque niveau est plein sauf possiblement le dernier, rempli de gauche à droite sans trou."], ["Monceau (tas-max)", "Arbre binaire complet où la clé d’un parent est supérieure ou égale à celles de ses enfants."],
@@ -1641,77 +1428,240 @@ dialog.bonus-quiz{width:min(700px,100% - 24px);max-height:90vh;max-height:90dvh;
   parcours[6].prompt=parcours[7].prompt;
 })();
 
-</script><script>(() => {
-  'use strict';
-  const M=window.finalModules, STORE='ift2008.tournee.finale.v1', TOTAL=M.reduce((sum,m)=>sum+m.questions.length,0);
-  const base={view:'home',station:0,tab:'learn',cursor:{},records:{},lab:{},history:[],started:false};
-  let state,badStore=false,work=null,rootFile=null,fileNotice='',writeQueue=Promise.resolve();
-  try{state={...base,...(JSON.parse(localStorage.getItem(STORE))||{})};}catch{state={...base};badStore=true;}
-  const active=()=>M[state.station], curr=()=>state.cursor[state.station]||0, key=(s,q)=>s+'-'+q;
-  const idx=()=>key(state.station,curr());
-  function getRec(s=state.station,q=curr()){const k=key(s,q);return state.records[k]||(state.records[k]={attempts:0});}
-  const outcome=(s,q)=>state.records[key(s,q)]?.result;
-  function stat(s){const a=M[s].questions.map((_,i)=>outcome(s,i));return {done:a.filter(Boolean).length,total:a.length};}
-  function totals(){const all=Object.values(state.records);return {done:all.filter(r=>r.result).length,stops:M.filter((_,i)=>stat(i).done===stat(i).total).length,solo:all.filter(r=>r.result==='solo').length,supported:all.filter(r=>r.result==='aide').length,read:all.filter(r=>r.result==='relu').length,self:all.filter(r=>r.result==='auto').length};}
-  function nextStation(from,includeCurrent=false){for(let step=includeCurrent?0:1;step<(includeCurrent?M.length:M.length+1);step++){const s=(from+step)%M.length;if(stat(s).done<stat(s).total)return s;}return -1;}
-  function nextQ(s,from){const size=M[s].questions.length;for(let step=1;step<=size;step++){const q=(from+step)%size;if(!outcome(s,q))return q;}return -1;}
-  function save(){cloud?.changed();try{localStorage.setItem(STORE,JSON.stringify(state));}catch{badStore=true;}if(badStore && !document.querySelector('#save-alert')){const warn=el('div','savewarn','La sauvegarde dans ce navigateur est indisponible. Tu peux exporter ta progression dans le carnet.');warn.id='save-alert';document.querySelector('footer').before(warn);}}
-  function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
-  function button(label,fn,cls='secondary'){const b=el('button',cls,label);b.type='button';b.onclick=fn;return b;}
-  function icon(name){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),u=document.createElementNS(ns,'use');svg.setAttribute('class','icon');svg.setAttribute('aria-hidden','true');u.setAttribute('href','#ico-'+name);svg.append(u);return svg;}
-  function iBtn(label,id,fn,cls){const b=button('',fn,cls);b.append(icon(id),el('span','',label));return b;}
-  function forward(label,fn,cls='primary'){const b=button('',fn,cls);b.append(el('span','',label),icon('arrow'));return b;}
-  function link(label,url,id='page'){const a=el('a','linkcard');a.href=url;a.target='_blank';a.rel='noopener';a.append(icon(id),el('span','',label),icon('arrow'));return a;}
-  function panel(title,copy){const p=el('section','panel');p.append(el('h3','',title));if(copy)p.append(el('p','',copy));return p;}
-  function aside(){return el('aside','sidecards');}
-  function fragment(sep,big,desc){const n=el('div','subtop');n.append(el('p','kicker',sep),el('h1','',big));if(desc)n.append(el('p','',desc));return n;}
-  function nav(view){state.view=view;save();draw(true);}
-  function openStop(s,tab){state.station=s;state.started=true;state.view='station';state.tab=tab||'learn';save();sync();draw(true);}
-  function goQ(s,q){state.station=s;state.cursor[s]=q;openStop(s,'practice');}
-  function stepQuestion(){const s=state.station,n=nextQ(s,curr());if(n>=0){goQ(s,n);return;}const next=nextStation(s);if(next>=0){openStop(next);return;}nav('book');}
-  function resume(){openStop(state.station,state.started?state.tab:'learn');}
-  function top(){
-    const n=document.getElementById('nav');n.replaceChildren();
-    for(const [name,id,v] of [['Parcours','route','home'],['Lexique','book','lex'],['Outils','tool','lab'],['Carnet','page','book']]){
-      const b=iBtn(name,id,()=>nav(v),'navbtn');if(state.view===v||(v==='home'&&state.view==='station'))b.setAttribute('aria-current','page');n.append(b);}
-    const practiceNav=el('a','navbtn practice-nav');
-    practiceNav.href='./Atelier-Pratique-Guidee.html';
-    practiceNav.setAttribute('aria-label','Atelier de pratique guidée');
-    practiceNav.append(el('span','practice-label-long','Pratique guidée'),el('span','practice-label-short','Pratique'));
-    n.append(practiceNav);
-    const tr=document.getElementById('tracker');tr.replaceChildren();const t=totals(),s=state.station,ns=nextStation(s);
-    const label=el('div','track-label'),info=el('div');info.append(el('small','','Ma progression'),el('strong','track-current',t.stops===M.length?'Révision terminée':(state.started?'Étape ':'Étape 1 · ')+(state.started?(s+1)+' · ':'')+M[s].short));info.firstChild.id='cloud-indicator';if(cloudStatus)info.firstChild.textContent='Ma progression · '+cloudStatus;label.append(icon('book'),info);
-    const bar=el('div','routebar');bar.setAttribute('aria-label','Étapes de la révision');
-    M.forEach((m,i)=>{const complete=stat(i).done===stat(i).total;const b=button('',()=>openStop(i),'stop'+(complete?' done':''));if(complete)b.append(icon('check'));else b.textContent=i+1;
-      b.title='Étape '+(i+1)+' · '+m.name+' · '+stat(i).done+'/'+stat(i).total+' défis';b.setAttribute('aria-label',b.title);if(i===s)b.setAttribute('aria-current','step');bar.append(b);});
-    const r=el('div','track-right');r.append(el('strong','',t.stops+'/'+M.length+' étapes · '+t.done+'/'+TOTAL+' défis'),el('small','',t.stops===M.length?'Tous les défis parcourus':ns<0||ns===s?'Dernière étape à compléter':'Puis · '+M[ns].short));tr.append(label,bar,r);
+</script><script id="revision-series-data">(() => {
+  const choice = (prompt, options, answer, tip, why) => ({kind: "choice", prompt, options, answer, tip, why});
+  const text = (prompt, answer, tip, why) => ({kind: "text", prompt, answer, tip, why});
+  const explain = (prompt, answer, tip, why) => ({kind: "explain", prompt, answer, tip, why});
+  window.iftRevisionSeries={
+    dispersion:[
+        {
+          title: "QCM sur les sondages",
+          hash: "#qcm-sondages",
+          questions: [
+            {
+              ...choice(
+                "Quel phénomène apparaît avec le sondage linéaire et disparaît avec le sondage quadratique ?",
+                ["Le regroupement secondaire.", "Le regroupement primaire.", "Une collision de hachage.", "Le débordement de la table."],
+                1,
+                "Les cases 4, 5 et 6 sont occupées. Une clé qui part de 4 et une autre qui part de 5 peuvent toutes deux finir en case 7. Qu’arrive-t-il au bloc de cases occupées ?",
+                "En linéaire, les clés qui arrivent dans un bloc occupé avancent une case à la fois. Elles peuvent allonger le même bloc, même avec des départs différents. C’est le regroupement primaire. Les deux méthodes peuvent avoir des collisions."
+              ),
+              example: "Avec h(x) = x mod 11, insère 15, 26 et 16. Les cases 4, 5 et 6 sont occupées. Observe où va 37, qui part de 4.",
+              diagrams: [
+                {label:"Linéaire · 37 essaie 4 → 5 → 6 → 7", firstIndex:4, slots:[15,26,16,37,null]},
+                {label:"Quadratique · 37 essaie 4 → 5 → 8", firstIndex:4, slots:[15,26,16,null,37]}
+              ]
+            },
+            {
+              ...choice(
+                "En sondage quadratique, deux clés ont la même adresse de départ et la même suite de cases possibles. Comment appelle-t-on ce phénomène ?",
+                ["Le rehachage.", "Le regroupement primaire.", "Le regroupement secondaire.", "Le chaînage externe."],
+                2,
+                "En quadratique, les décalages sont toujours 0, 1, 4, 9… Que se passe-t-il quand on les applique au même départ ?",
+                "C’est le regroupement secondaire. Avec h(x) = x mod 11, 37 et 48 partent de 4. Comme les deux clés utilisent les mêmes décalages i², leurs suites de sondage coïncident."
+              ),
+              example: "Indices possibles si les collisions se poursuivent, pour i = 0, 1, 2 et 3.",
+              routes: [["Clé 37", [4,5,8,2]], ["Clé 48", [4,5,8,2]]]
+            },
+            {
+              ...choice(
+                "Pourquoi le double hachage peut-il limiter le regroupement secondaire ?",
+                ["Deux clés de même départ peuvent avoir des pas différents.", "Chaque clé reçoit une adresse de départ unique.", "Une liste chaînée reçoit les clés en collision.", "À chaque collision, on avance toujours d’une case."],
+                0,
+                "La deuxième fonction h₂(x) se calcule avec la clé à insérer. Compare le pas de 37 à celui de 48.",
+                "Avec h₂(x) = 7 − (x mod 7), le pas de 37 vaut 7 − 2 = 5. Celui de 48 vaut 7 − 6 = 1. Après la collision au même départ, les deux clés essaient donc des cases différentes."
+              ),
+              example: "Dans 11 cases, 37 et 48 ont le même départ en 4. Voici leur premier saut.",
+              routes: [["37 · pas de 5", [4,9]], ["48 · pas de 1", [4,5]]]
+            }
+          ]
+        },
+        {
+          title: "Quadratique · taille et occupation",
+          hash: "#sondage-quadratique",
+          questions: [
+            {
+              ...explain(
+                "Tu utilises une table de dispersion en adressage ouvert avec sondage quadratique (i²). Il n’y a eu aucune suppression.\n\nPour garantir une place à la prochaine insertion, quelle propriété doit avoir la taille N de la table ? Quel taux d’occupation maximal le cours recommande-t-il ?",
+                [
+                  "La taille N doit être un nombre premier.",
+                  "Le taux d’occupation λ = n/N doit être de 50 % au maximum. Au moins la moitié des cases doivent être EMPTY."
+                ],
+                "Pour N, pense à ce que 7, 11 et 13 ont en commun. Pour le taux, demande-toi quelle fraction de la table doit rester vide.",
+                "Pourquoi garder autant de cases vides ? Le sondage quadratique peut repasser par les mêmes cases avant d’avoir fait le tour de la table."
+              ),
+              example: "Insère 14 dans 7 cases, dont 4 sont vides.\nDépart en 0, car 14 mod 7 = 0.\nLes décalages 0², 1² et 2² donnent les cases 0, 1 et 4. Toutes sont occupées.\nÀ i = 3, (0 + 3²) mod 7 = 2. La case 2 est libre.",
+              diagrams: [{label:"Avant d’insérer 14 · 3 clés sur 7",slots:[7,8,null,null,11,null,null]}],
+              routes: [["Essais de 14",[0,1,4,2]]]
+            },
+            {
+              ...text(
+                "Tu dois stocker 10 clés par sondage quadratique. Après les 10 insertions, au moins la moitié de la table doit encore être vide. Quelle est la plus petite taille première possible ?",
+                ["23"],
+                "Prévois une case vide pour chaque clé. À partir du total, cherche le premier nombre premier.",
+                "Il faut 10 places pour les clés et au moins 10 cases vides. On part donc de 20. Les nombres 20 et 22 sont pairs, et 21 = 3 × 7. Le premier nombre premier qui convient est 23."
+              ),
+              example: "Il reste 23 − 10 = 13 cases vides. Le taux d’occupation vaut 10/23 ≈ 43,5 %.",
+              routes: [["Tailles testées",[20,21,22,23]]]
+            },
+            {
+              ...choice(
+                "Cette table de 13 cases contient 5 clés actives et 2 cases DELETED. La condition du cours sur le nombre de cases EMPTY est-elle respectée avant la prochaine insertion ?",
+                [
+                  "Oui, car il reste 8 cases sans clé active.",
+                  "Non, car il reste seulement 6 cases EMPTY et il en faut au moins 7.",
+                  "Oui, car 13 est un nombre premier.",
+                  "Non, car une seule suppression oblige toujours à rehacher."
+                ],
+                1,
+                "Compte les cases marquées EMPTY. Pour atteindre au moins la moitié de 13, faut-il arrondir 6,5 vers le haut ou vers le bas ?",
+                "Il y a 13 − 5 − 2 = 6 cases EMPTY. Les deux cases DELETED ont déjà servi. Pour garder au moins la moitié de 13 vide, il faut 7 cases EMPTY."
+              ),
+              diagram: {label:"Table après deux suppressions",slots:[13,14,"DELETED",16,null,null,19,null,null,"DELETED",23,null,null]},
+              example: "Une insertion peut encore réussir. La garantie du cours ne s’applique plus à cette table."
+            }
+          ]
+        }
+      ],
+    tas:[
+        {
+          title: "De l’arbre au tableau",
+          hash: "#monceau-revision",
+          source: "Diapo 21",
+          heap: [13,11,10,8,5,9,7,2,3],
+          questions: [
+            {
+              ...explain(
+                "Cet arbre binaire est-il complet ? Justifie ta réponse.",
+                ["Oui. Les trois premiers niveaux sont pleins, avec 1, puis 2, puis 4 nœuds.",
+                 "Au dernier niveau, 2 et 3 occupent les deux premières places à gauche. Il n’y a aucun trou entre eux."],
+                "Cache les nombres. Regarde les places occupées, du haut vers le bas. Où commence le dernier niveau ?",
+                "Un arbre complet peut avoir un dernier niveau incomplet. On le remplit de gauche à droite, sans sauter de place."
+              ),
+              heading: "Vérifie la forme de l’arbre",
+              placeholder: "Oui ou non ? Explique ce que tu vois à chaque niveau."
+            },
+            {
+              ...explain(
+                "Ce même arbre est-il un tas-max ? Justifie ta réponse en comparant les clés.",
+                ["Oui. L’arbre est complet et chaque parent a une clé supérieure ou égale à celle de chacun de ses fils.",
+                 "13 domine 11 et 10. Puis 11 domine 8 et 5, et 10 domine 9 et 7. Enfin, 8 domine 2 et 3."],
+                "Commence par 13 et ses deux fils. Recommence avec 11, 10 et 8. Une grande racine suffit-elle à elle seule ?",
+                "Regarde les fils de 8. Le 2 peut être à gauche du 3. Seules les comparaisons avec leur parent comptent."
+              ),
+              heading: "Vérifie la forme et les liens parent-fils",
+              placeholder: "Oui ou non ? Énonce la règle et applique-la aux parents du dessin."
+            },
+            {
+              kind: "heap-array",
+              prompt: "Représente ce monceau dans un tableau. Les indices commencent à 1.",
+              tip: "Commence par la racine. Termine chaque niveau de gauche à droite avant de descendre au suivant.",
+              why: "C’est le parcours en largeur. On lit 13, puis 11 et 10, puis 8, 5, 9 et 7. Le dernier niveau donne 2 et 3."
+            },
+            {
+              kind: "heap-rule", focus: 13,
+              prompt: "Quelles formules donnent les indices des deux fils d’un parent d’indice i ? Applique-les à la racine 13.",
+              rules: [["Fils gauche","2i",2],["Fils droit","2i + 1",3]],
+              tip: "La clé 13 est à l’indice 1. Observe les numéros sous ses fils, puis vérifie ta règle avec le parent d’indice 2.",
+              why: "À gauche, 2i donne 2 × 1 = 2 (clé 11). À droite, 2i + 1 donne 2 × 1 + 1 = 3 (clé 10). Si l’indice dépasse n, ce fils n’existe pas."
+            },
+            {
+              kind: "heap-rule", focus: 9,
+              prompt: "Quelle formule donne l’indice du parent d’un nœud d’indice i ? Applique-la à la clé 9.",
+              rules: [["Parent de 9","⌊i/2⌋",3]],
+              tip: "9 est la clé dans le cercle. Utilise l’indice écrit dessous pour remonter d’un niveau. Les deux fils du même parent doivent mener au même indice.",
+              why: "Pour trouver le parent, calcule ⌊i/2⌋. La clé 9 est à l’indice 6. Son parent est à ⌊6/2⌋ = 3, où se trouve la clé 10. Cette règle s’applique pour i > 1. La racine n’a pas de parent."
+            },
+            {
+              kind: "heap-rule",
+              prompt: "Un monceau contient n clés. Quelle formule donne l’indice du dernier parent ? Trouve son indice et sa clé dans cet arbre.",
+              rules: [["Dernier parent","⌊n/2⌋",4]],
+              tip: "Repère le tout dernier nœud du tableau et remonte vers son parent. Pour cette formule, pars du nombre total de clés.",
+              why: "Pour n ≥ 2, le dernier parent se trouve à ⌊n/2⌋. Ici, ⌊9/2⌋ = 4, car on garde la partie entière de 4,5. La clé 8 occupe cette case. Les cases 5 à 9 sont des feuilles.",
+              example: "Les fils de la case 4 occupent les cases 8 et 9. La case 5 aurait un premier fils en case 10, qui n’existe pas."
+            }
+          ]
+        },
+        {
+          title: "QCM sur les monceaux",
+          hash: "#qcm-monceaux",
+          questions: [
+            {
+              ...choice(
+                "Laquelle de ces affirmations ne correspond pas à la définition d’un monceau (tas-max) ?",
+                [
+                  "La clé de chaque parent est supérieure ou égale à celle de chacun de ses fils.",
+                  "La clé de chaque parent est inférieure ou égale à celle de chacun de ses fils.",
+                  "Tous les niveaux sont pleins, sauf éventuellement le dernier, rempli de gauche à droite.",
+                  "Aucune de ces réponses."
+                ],
+                1,
+                "La consigne demande de trouver l’affirmation fausse. Pense à la valeur qui doit se trouver à la racine d’un tas-max.",
+                "La deuxième affirmation décrit l’ordre d’un tas-min. Dans un tas-max, chaque parent est au moins aussi grand que chacun de ses fils. Les deux fils peuvent être dans n’importe quel ordre entre eux."
+              ),
+              emphasis: "ne correspond pas",
+              solutionVisual: () => window.iftRevisionSeriesUI.tree(
+                "Exemple de tas-max · 12 domine 8 et 10. À son tour, 8 domine 4 et 7.",
+                12, [[12,8,10],[8,4,7]]
+              )
+            },
+            {
+              ...choice(
+                "Chaque parent est plus grand que ses enfants. Quel geste suffit pour que cet arbre devienne un tas-max ?",
+                [
+                  "Échanger les clés 8 et 10.",
+                  "Déplacer 7 à gauche de 10.",
+                  "Déplacer 7 à gauche de 8.",
+                  "Aucun geste. Cet arbre est déjà un tas-max."
+                ],
+                2,
+                "Regarde le dernier niveau. Si tu places les nœuds de gauche à droite, quel emplacement vient en premier ?",
+                "Il y a un trou à gauche de 7. Un monceau est un arbre binaire complet. Le premier emplacement du dernier niveau est le fils gauche de 8. En y déplaçant 7, tu respectes aussi la règle 8 ≥ 7."
+              ),
+              visual: () => window.iftRevisionSeriesUI.tree("Arbre avant la modification",12,[[12,8,10],[8,null,7]]),
+              solutionVisual: () => window.iftRevisionSeriesUI.tree("Après le déplacement de 7",12,[[12,8,10],[8,7,null]])
+            },
+            {
+              ...choice(
+                "Ce tas-max contient neuf clés. Les indices commencent à 1. Laquelle de ces affirmations est fausse ?",
+                [
+                  "Le dernier parent se trouve à la case 4.",
+                  "La clé 8 occupe la case 4.",
+                  "Les fils de la clé 8 occupent les cases 8 et 9.",
+                  "La case 5 possède encore un fils gauche."
+                ],
+                3,
+                "Le fils gauche d’un parent d’indice i se trouve à l’indice 2i, si cet indice existe. Vérifie les indices 4 et 5.",
+                "Le dernier parent est à l’indice ⌊9/2⌋ = 4 et sa clé vaut 8. Ses deux fils occupent les cases 8 et 9. Pour la case 5, il faudrait une case 2 × 5 = 10. Le dernier indice est 9. Le nœud à la case 5 est donc une feuille."
+              ),
+              emphasis: "est fausse",
+              visual: () => window.iftRevisionSeriesUI.heapTree(
+                [13,11,10,8,5,9,7,2,3], "La clé est dans le cercle. L’indice i est sous le cercle."
+              ),
+              solutionVisual: () => window.iftRevisionSeriesUI.heapTree(
+                [13,11,10,8,5,9,7,2,3], "Le dernier parent est mis en évidence.", 8
+              )
+            }
+          ]
+        }
+      ]
+  };
+})();</script><script id="revision-series-ui">(() => {
+  function el(tag,cls,txt){
+    const node=document.createElement(tag);
+    if(cls)node.className=cls;
+    if(txt!==undefined)node.textContent=txt;
+    return node;
   }
-  function documents(){
-    const box=panel('À portée de main');box.append(link('Feuille manuscrite · recto-verso','Feuille-manuscrite-recto-verso.pdf'));
-    box.append(iBtn('Consulter le lexique','book',()=>nav('lex'),'linkcard'));return box;
+
+  function button(label,action,cls='secondary'){
+    const control=el('button',cls,label);
+    control.type='button';
+    control.onclick=action;
+    return control;
   }
-  function home(main){
-    const hero=el('section','hero'),copy=el('div','hero-copy');copy.append(el('div','kicker','IFT-2008 / GLO-2100  ·  Examen final'),el('h1','','Révision finale'),el('p','','Sept étapes pour comprendre les structures de données, construire des arbres et pratiquer le C++ à ton rythme.'));
-    const acts=el('div','actions');acts.append(forward(state.started?'Reprendre ma révision':'Commencer la révision',resume));
-    const practice=el('a','hero-practice-link','Ouvrir l’atelier de pratique guidée');
-    practice.href='./Atelier-Pratique-Guidee.html';
-    acts.append(practice);copy.append(acts);hero.append(copy,document.getElementById('tree-diagram').content.cloneNode(true));main.append(hero);
-    const cols=el('div','columns'),left=el('section'),head=el('div','section-head');head.append(el('h2','','Au programme'),el('small','','Chapitres 6 à 9'));left.append(head);
-    const list=el('div','list');M.forEach((m,i)=>{const t=stat(i),b=button('',()=>openStop(i),'dest'+(i===state.station?' active':''));const dot=el('span','stopnum'+(t.done===t.total?' checked':''));if(t.done===t.total)dot.append(icon('check'));else dot.textContent=String(i+1).padStart(2,'0');const d=el('span','desttext');d.append(el('b','',m.name),el('small','',m.chapter+' · '+t.done+'/'+t.total+' défis'));b.append(dot,d,icon('arrow'));list.append(b);});left.append(list);
-    const side=aside();side.append(documents());const lab=panel('Table de travail','Manipule un arbre, une table de dispersion ou un monceau en dehors des défis.');lab.append(iBtn('Ouvrir les outils','tool',()=>nav('lab'),'linkcard'));side.append(lab);
-    const p=panel('Ton carnet','Retrouve les réussites autonomes, les indices utilisés et les notions à consolider.');p.append(iBtn('Consulter mon bilan','page',()=>nav('book'),'linkcard'));side.append(p);cols.append(left,side);main.append(cols);
-  }
-  const typeNames={choice:'Choisir',text:'Calculer ou tracer',code:'Compléter le C++',explain:'Expliquer',write:'Écrire ou corriger du C++',tree:'Construire un arbre',hash:'Remplir la table',heap:'Manipuler le monceau'};
-  const statusNames={solo:'Réussi sans aide',aide:'Réussi après accompagnement',auto:'Autoévalué',relu:'Correction étudiée'};
-  function stationSide(s){
-    const a=aside(),m=M[s],t=stat(s),p=panel('Dans cette étape');p.append(el('p','',t.done+' / '+t.total+' défis parcourus.'));
-    const mt=el('div','meter'),fill=el('div');fill.style.width=(100*t.done/t.total)+'%';mt.append(fill);p.append(mt);
-    const list=el('div','qlist');
-    m.questions.forEach((q,i)=>{const res=outcome(s,i),b=button((res?'✓ ':'')+(i+1)+'. '+(q.practice?.title||typeNames[q.kind]),()=>goQ(s,i),'qjump'+(i===curr()&&state.tab==='practice'?' on':''));if(res)b.title=statusNames[res];list.append(b);});
-    p.append(list);a.append(p);
-    const remain=M.filter((_,i)=>stat(i).done<stat(i).total).map(m=>m.short);
-    const rest=panel('Étapes à compléter',remain.length?remain.join(' · '):'Toutes les étapes ont été parcourues.');a.append(rest,documents());return a;
-  }
+  const tree = (caption, root, edges, colors = {}) => ({type:'tree', caption, root, edges, colors});
+
   function dispersionDiagram({label,slots,firstIndex=0}){
     const figure=el('figure','dispersion-diagram');
     const row=el('ol','dispersion-cells');
@@ -1724,7 +1674,6 @@ dialog.bonus-quiz{width:min(700px,100% - 24px);max-height:90vh;max-height:90dvh;
     figure.append(el('figcaption','',label),row);
     return figure;
   }
-  const lessonChoices=new Map();
 
   function svgMark(name,attributes){
     const mark=document.createElementNS('http://www.w3.org/2000/svg',name);
@@ -1784,6 +1733,462 @@ dialog.bonus-quiz{width:min(700px,100% - 24px);max-height:90vh;max-height:90dvh;
     figure.append(svg);
     return figure;
   }
+
+  function heapTree(values,caption,focus){
+    const edges=values.map((value,i)=>[value,values[2*i+1],values[2*i+2]])
+      .filter(([,left,right])=>left!=null||right!=null);
+    const indices=Object.fromEntries(values.map((value,i)=>[value,i+1]));
+    return {...tree(caption,values[0],edges),indices,focus};
+  }
+
+  function heapArrayExercise(figure,options,heap,initial,onDraft){
+    const svg=figure.querySelector('svg');
+    svg.setAttribute('role','group');
+    figure.classList.add('heap-board');
+    const slots=el('div','heap-slots');
+    const values=initial?[...initial]:Array(heap.length).fill(null);
+    const nodes=Array.from(svg.querySelectorAll('[data-node]'));
+    const status=el('div','heap-help');
+    status.setAttribute('role','status');
+    options.append(el('p','heap-help','Clique les nœuds dans l’ordre ou glisse-les dans les cases. Clique une case remplie pour la libérer.'),slots,status);
+    let locked=false;
+    const buttons=heap.map((_,index)=>{
+      const b=button('',()=>{if(!locked&&values[index]!=null)place(values[index],-1);},'heap-slot');
+      b.dataset.slot=index;
+      b.append(el('small','','i = '+(index+1)),el('b'));
+      slots.append(b);
+      return b;
+    });
+    function paint(){
+      buttons.forEach((b,i)=>{
+        const value=values[i];
+        b.lastChild.textContent=value??'·';
+        b.classList.toggle('filled',value!=null);
+        b.setAttribute('aria-label','Case '+(i+1)+(value==null?' vide':', clé '+value+(locked?'':', retirer')));
+      });
+      for(const node of nodes){
+        const i=values.indexOf(Number(node.dataset.node));
+        node.classList.toggle('placed',i>=0);
+        node.setAttribute('aria-label','Clé '+node.dataset.node+(i<0?'':', case '+(i+1)));
+      }
+    }
+    function place(key,i){
+      if(locked)return;
+      const old=values.indexOf(key);
+      if(old>=0)values[old]=i<0?null:values[i];
+      if(i>=0)values[i]=key;
+      paint();
+      onDraft([...values]);
+      const next=values.indexOf(null);
+      status.textContent=next<0?'Tableau rempli. Tu peux vérifier ta réponse.':'Prochaine case libre au clic · '+(next+1);
+    }
+    function toggle(key){
+      const old=values.indexOf(key);
+      place(key,old<0?values.indexOf(null):-1);
+    }
+    // Le même geste fonctionne à la souris et au toucher. Le clic remplit la première case libre.
+    for(const node of nodes){
+      const key=Number(node.dataset.node);
+      node.setAttribute('role','button');
+      node.setAttribute('tabindex','0');
+      node.onkeydown=e=>{
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(key);}
+      };
+      let drag=null,ignoreClick=false;
+      node.onclick=()=>{if(!ignoreClick)toggle(key);};
+      node.onpointerdown=e=>{
+        if(locked||!e.isPrimary||e.button!==0)return;
+        ignoreClick=false;
+        node.setPointerCapture(e.pointerId);
+        drag={x:e.clientX,y:e.clientY,id:e.pointerId};
+      };
+      function targetAt(e){
+        const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-slot]');
+        return slots.contains(b)?b:null;
+      }
+      node.onpointermove=e=>{
+        if(!drag||drag.id!==e.pointerId)return;
+        if(!drag.chip){
+          if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+          ignoreClick=true;
+          drag.chip=el('span','heap-chip',key);
+          figure.append(drag.chip);
+          node.classList.add('dragging');
+        }
+        drag.chip.style.left=e.clientX+'px';
+        drag.chip.style.top=e.clientY+'px';
+        const target=targetAt(e);
+        buttons.forEach(b=>b.classList.toggle('target',b===target));
+      };
+      node.onpointerup=node.onpointercancel=node.onlostpointercapture=e=>{
+        if(!drag||drag.id!==e.pointerId)return;
+        if(drag.chip){
+          const b=e.type==='pointerup'?targetAt(e):null;
+          drag.chip.remove();
+          node.classList.remove('dragging');
+          buttons.forEach(btn=>btn.classList.remove('target'));
+          if(b)place(key,Number(b.dataset.slot));
+        }
+        drag=null;
+      };
+    }
+    paint();
+    return function check(){
+      const empty=values.indexOf(null);
+      if(empty>=0)return {missing:'La case '+(empty+1)+' est encore libre. Place les neuf clés avant de vérifier.'};
+      locked=true;
+      figure.classList.add('locked');
+      nodes.forEach(node=>{node.removeAttribute('tabindex');node.removeAttribute('role');});
+      status.textContent='';
+      buttons.forEach((b,i)=>{
+        b.disabled=true;
+        b.setAttribute('aria-invalid',String(values[i]!==heap[i]));
+      });
+      paint();
+      const wrong=values.findIndex((key,i)=>key!==heap[i]);
+      return {correct:wrong<0,expected:'['+heap.join(', ')+']',
+        detail:wrong<0?'':'À l’indice '+(wrong+1)+', tu as mis '+values[wrong]+'. On y lit plutôt '+heap[wrong]+'.'};
+    };
+  }
+
+  function heapRuleExercise(options,heap,rules,initial,onDraft){
+    options.append(el('p','heap-help','i désigne un indice et n le nombre de clés. Les crochets ⌊ ⌋ indiquent la partie entière. La clé est dans le cercle.'));
+    const entries=[];
+    for(const [role,formula,pos] of rules){
+      const group=el('fieldset','heap-rule');
+      group.append(el('legend','',role));
+      function add(label,field,expected){
+        const wrapper=el('label','',label);
+        wrapper.append(field);
+        group.append(wrapper);
+        entries.push({field,expected:String(expected),label,role});
+      }
+      const select=el('select');
+      select.add(new Option('Choisir',''));
+      for(const f of ['⌊i/2⌋','2i + 1','⌊n/2⌋','2i'])select.add(new Option(f,f));
+      add('Formule',select,formula);
+      for(const [name,value] of [['Indice',pos],['Clé',heap[pos-1]]]){
+        const input=el('input','answerinput');
+        input.inputMode='numeric';
+        input.autocomplete='off';
+        add(name,input,value);
+      }
+      options.append(group);
+    }
+    for(const [index,{field}] of entries.entries()){
+      field.value=initial?.[index]??'';
+      field.oninput=()=>onDraft(entries.map(({field})=>field.value));
+    }
+    return function check(){
+      const missing=entries.find(({field})=>!field.value.trim());
+      if(missing){
+        missing.field.focus();
+        return {missing:missing.role+' · complète le champ « '+missing.label+' » avant de vérifier.'};
+      }
+      let correct=true;
+      for(const {field,expected} of entries){
+        const valid=field.value.trim()===expected;
+        field.disabled=true;
+        field.setAttribute('aria-invalid',String(!valid));
+        if(!valid)correct=false;
+      }
+      return {correct,expected:rules.map(([role,f,i])=>role+' · '+f+' → indice '+i+' (clé '+heap[i-1]+')').join(' / ')};
+    };
+  }
+
+  const emptyRun = () => ({
+    index: 0, draft: null, checked: false, hint: false, assisted: false,
+    auto: false, needsPractice: false, done: false, attempts: 0, errors: 0
+  });
+
+  function restoreRun(value, series){
+    const run = emptyRun();
+    if(!value || !Number.isInteger(value.index) || value.index<0 || value.index>=series.questions.length)return run;
+    run.index=value.index;
+    for(const key of ['checked','hint','assisted','auto','needsPractice','done'])run[key]=value[key]===true;
+    for(const key of ['attempts','errors'])if(Number.isSafeInteger(value[key])&&value[key]>=0)run[key]=value[key];
+    const question=series.questions[run.index], draft=value.draft;
+    if(question.kind==='heap-array'&&Array.isArray(draft)&&draft.length===series.heap.length){
+      const keys=draft.filter(key=>key!==null);
+      if(new Set(keys).size===keys.length&&keys.every(key=>series.heap.includes(key)))run.draft=[...draft];
+    }else if(question.kind==='heap-rule'&&Array.isArray(draft)&&draft.length===3*question.rules.length&&draft.every(entry=>typeof entry==='string')){
+      run.draft=[...draft];
+    }else if(question.kind==='choice'&&Number.isInteger(draft)&&draft>=0&&draft<question.options.length){
+      run.draft=draft;
+    }else if(['explain','text'].includes(question.kind)&&typeof draft==='string'){
+      run.draft=draft;
+    }
+    if(run.draft===null)run.checked=false;
+    return run;
+  }
+
+  function mount(host,series,run,callbacks){
+    const {save,finish,next,nextLabel,restart,skip}=callbacks;
+    const body=el('div','revision-series');
+    host.append(body);
+
+    function show(){
+      body.replaceChildren();
+      const actions=el('div','actions');
+      if(run.done){
+        const done=el('div','feedback');
+        done.append(el('strong','','Exercice terminé'),el('p','',series.questions.length+' questions parcourues.'));
+        if(run.needsPractice)done.append(el('p','','Tu peux reprendre l’exercice pour consolider les questions difficiles.'));
+        if(next)actions.append(button(nextLabel,next,'primary'));
+        actions.append(button('Refaire l’exercice',restart));
+        body.append(done,actions);
+        return;
+      }
+
+      const question=series.questions[run.index];
+      const step=el('p','kicker','Question '+(run.index+1)+' sur '+series.questions.length);
+      const prompt=el('p','prompt',question.prompt);
+      prompt.id='revision-series-prompt';
+      prompt.tabIndex=-1;
+      if(question.emphasis){
+        const [start,end]=question.prompt.split(question.emphasis);
+        prompt.replaceChildren(start,el('strong','',question.emphasis),end);
+      }
+      body.append(step,prompt);
+      let figure;
+      if(series.heap){
+        const spec=heapTree(series.heap,'',question.focus);
+        if(question.kind!=='heap-rule')delete spec.indices;
+        figure=lessonTree(spec);
+        body.append(figure);
+      }
+      if(question.visual)body.append(lessonTree(question.visual()));
+      if(question.diagram)body.append(dispersionDiagram(question.diagram));
+
+      const options=el('div','options'), message=el('div');
+      message.setAttribute('aria-live','polite');
+      const fields=[];
+      const free=question.kind==='explain';
+      function draft(value){
+        run.draft=value;
+        save();
+      }
+      let check;
+      if(question.kind==='heap-array'){
+        check=heapArrayExercise(figure,options,series.heap,run.draft,draft);
+      }else if(question.kind==='heap-rule'){
+        check=heapRuleExercise(options,series.heap,question.rules,run.draft,draft);
+      }else if(question.kind==='choice'){
+        options.setAttribute('role','radiogroup');
+        options.setAttribute('aria-labelledby',prompt.id);
+        question.options.forEach((option,index)=>{
+          const label=el('label','option'), radio=el('input');
+          radio.type='radio';
+          radio.name='revision-series-answer';
+          radio.checked=run.draft===index;
+          radio.onchange=()=>draft(index);
+          label.append(radio,el('span','',option));
+          options.append(label);
+          fields.push(radio);
+        });
+      }else{
+        const field=el(free?'textarea':'input','answerinput');
+        field.setAttribute('aria-labelledby',prompt.id);
+        field.value=run.draft??'';
+        if(free){
+          field.rows=3;
+          field.placeholder=question.placeholder||'Taille N…\nTaux d’occupation…';
+        }else{
+          field.inputMode='numeric';
+          field.placeholder='Nombre de cases';
+          field.onkeydown=event=>{if(event.key==='Enter'&&!run.checked)verify();};
+        }
+        field.oninput=()=>draft(field.value);
+        options.append(field);
+        fields.push(field);
+      }
+      body.append(options,message,actions);
+
+      function advance(correct){
+        run.needsPractice ||= correct===false;
+        run.auto ||= free;
+        if(run.index===series.questions.length-1){
+          run.done=true;
+          finish();
+        }else{
+          run.index++;
+          run.hint=false;
+          run.checked=false;
+          run.draft=null;
+          save();
+        }
+        show();
+        focusCurrent();
+      }
+      function focusCurrent(){
+        const current=body.querySelector('.prompt')||body.querySelector('.feedback');
+        if(!current)return;
+        current.tabIndex=-1;
+        current.focus({preventScroll:true});
+        current.scrollIntoView({block:'nearest'});
+      }
+      function verify(restoring=false){
+        const draftValue=run.draft;
+        const answer=check?check():null;
+        const missing=check?answer.missing:question.kind==='choice'?(draftValue===null?'Choisis une réponse avant de vérifier.':''):(draftValue?.trim()?'':'Écris ta réponse avant de consulter le corrigé.');
+        if(missing){
+          run.checked=false;
+          message.replaceChildren(el('p','hint',missing));
+          return;
+        }
+        const correct=check?answer.correct:question.kind==='choice'?draftValue===question.answer:free?null:question.answer.includes(draftValue.trim().normalize('NFKC'));
+        if(!restoring){
+          run.checked=true;
+          run.attempts++;
+          if(correct===false){run.assisted=true;run.errors++;}
+          save();
+        }
+        fields.forEach(field=>{field.disabled=true;});
+        const result=el('div','feedback'+(correct===false?' review':''));
+        if(free){
+          result.append(el('strong','',question.heading||'Compare ta réponse aux deux conditions'));
+          const criteria=el('ol','rubric');
+          question.answer.forEach(point=>criteria.append(el('li','',point)));
+          result.append(criteria);
+        }else if(correct){
+          result.append(el('strong','','Bonne réponse'));
+        }else{
+          const expected=check?answer.expected:question.kind==='choice'?question.options[question.answer]:question.answer[0];
+          result.append(el('strong','','Réponse attendue · '+expected));
+        }
+        if(answer?.detail)result.append(el('p','',answer.detail));
+        result.append(el('p','',question.why));
+        if(question.example)result.append(el('p','series-example',question.example));
+        if(question.solutionVisual)result.append(lessonTree(question.solutionVisual()));
+        for(const diagram of question.diagrams||[])result.append(dispersionDiagram(diagram));
+        for(const [label,indices] of question.routes||[]){
+          const row=el('div','series-trace');
+          row.append(el('b','',label));
+          indices.forEach((value,index)=>{
+            if(index)row.append(el('span','','→'));
+            row.append(el('span','split-token',value));
+          });
+          result.append(row);
+        }
+        message.replaceChildren(result);
+        const last=run.index===series.questions.length-1;
+        actions.replaceChildren(button(last?'Terminer l’exercice':'Question suivante',()=>advance(correct),'primary'));
+        if(free||correct===false)actions.append(button('Réessayer cette question',()=>{
+          run.checked=false;
+          save();
+          show();
+          focusCurrent();
+        }));
+        if(!restoring){
+          result.tabIndex=-1;
+          result.focus({preventScroll:true});
+          result.scrollIntoView({block:'nearest'});
+        }
+      }
+
+      if(run.checked){
+        verify(true);
+      }else{
+        const showHint=()=>{
+          run.hint=true;
+          run.assisted=true;
+          message.replaceChildren(el('p','hint',question.tip));
+          save();
+        };
+        if(run.hint)message.append(el('p','hint',question.tip));
+        actions.append(button(free?'Comparer avec le corrigé':'Vérifier ma réponse',()=>verify(),'primary'),button('Un indice',showHint));
+        if(skip)actions.append(button('Passer pour le moment',skip,'quiet'));
+      }
+    }
+    show();
+  }
+
+  window.iftRevisionSeriesUI={mount,emptyRun,restoreRun,lessonTree,dispersionDiagram,svgMark,tree,heapTree};
+})();</script><script>(() => {
+  'use strict';
+  const {mount,emptyRun,restoreRun,lessonTree,dispersionDiagram,svgMark}=window.iftRevisionSeriesUI;
+  const {dispersion,tas}=window.iftRevisionSeries;
+  const seriesByHash=new Map();
+  const M=window.finalModules;
+  for(const [station,series] of [[1,dispersion],[3,tas]]){
+    for(const exercise of series){
+      const questions=M[station].questions;
+      seriesByHash.set(exercise.hash,[station,questions.length]);
+      questions.push({kind:'series',prompt:exercise.title,practice:{title:exercise.title},series:exercise});
+    }
+  }
+  const STORE='ift2008.tournee.finale.v1', TOTAL=M.reduce((sum,m)=>sum+m.questions.length,0);
+  const base={view:'home',station:0,tab:'learn',cursor:{},records:{},lab:{},history:[],started:false};
+  let state,badStore=false,work=null,rootFile=null,fileNotice='',writeQueue=Promise.resolve();
+  try{state={...base,...(JSON.parse(localStorage.getItem(STORE))||{})};}catch{state={...base};badStore=true;}
+  const active=()=>M[state.station], curr=()=>state.cursor[state.station]||0, key=(s,q)=>s+'-'+q;
+  const idx=()=>key(state.station,curr());
+  function getRec(s=state.station,q=curr()){const k=key(s,q);return state.records[k]||(state.records[k]={attempts:0});}
+  const outcome=(s,q)=>state.records[key(s,q)]?.result;
+  function stat(s){const a=M[s].questions.map((_,i)=>outcome(s,i));return {done:a.filter(Boolean).length,total:a.length};}
+  function totals(){const all=Object.values(state.records);return {done:all.filter(r=>r.result).length,stops:M.filter((_,i)=>stat(i).done===stat(i).total).length,solo:all.filter(r=>r.result==='solo').length,supported:all.filter(r=>r.result==='aide').length,read:all.filter(r=>r.result==='relu').length,self:all.filter(r=>r.result==='auto').length};}
+  function nextStation(from,includeCurrent=false){for(let step=includeCurrent?0:1;step<(includeCurrent?M.length:M.length+1);step++){const s=(from+step)%M.length;if(stat(s).done<stat(s).total)return s;}return -1;}
+  function nextQ(s,from){const size=M[s].questions.length;for(let step=1;step<=size;step++){const q=(from+step)%size;if(!outcome(s,q))return q;}return -1;}
+  function save(){cloud?.changed();try{localStorage.setItem(STORE,JSON.stringify(state));}catch{badStore=true;}if(badStore && !document.querySelector('#save-alert')){const warn=el('div','savewarn','La sauvegarde dans ce navigateur est indisponible. Tu peux exporter ta progression dans le carnet.');warn.id='save-alert';document.querySelector('footer').before(warn);}}
+  function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
+  function button(label,fn,cls='secondary'){const b=el('button',cls,label);b.type='button';b.onclick=fn;return b;}
+  function icon(name){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),u=document.createElementNS(ns,'use');svg.setAttribute('class','icon');svg.setAttribute('aria-hidden','true');u.setAttribute('href','#ico-'+name);svg.append(u);return svg;}
+  function iBtn(label,id,fn,cls){const b=button('',fn,cls);b.append(icon(id),el('span','',label));return b;}
+  function forward(label,fn,cls='primary'){const b=button('',fn,cls);b.append(el('span','',label),icon('arrow'));return b;}
+  function link(label,url,id='page'){const a=el('a','linkcard');a.href=url;a.target='_blank';a.rel='noopener';a.append(icon(id),el('span','',label),icon('arrow'));return a;}
+  function panel(title,copy){const p=el('section','panel');p.append(el('h3','',title));if(copy)p.append(el('p','',copy));return p;}
+  function aside(){return el('aside','sidecards');}
+  function fragment(sep,big,desc){const n=el('div','subtop');n.append(el('p','kicker',sep),el('h1','',big));if(desc)n.append(el('p','',desc));return n;}
+  function nav(view){state.view=view;save();draw(true);}
+  function openStop(s,tab){state.station=s;state.started=true;state.view='station';state.tab=tab||'learn';save();sync();draw(true);}
+  function goQ(s,q){state.station=s;state.cursor[s]=q;openStop(s,'practice');}
+  function stepQuestion(){const s=state.station,n=nextQ(s,curr());if(n>=0){goQ(s,n);return;}const next=nextStation(s);if(next>=0){openStop(next);return;}nav('book');}
+  function resume(){openStop(state.station,state.started?state.tab:'learn');}
+  function top(){
+    const n=document.getElementById('nav');n.replaceChildren();
+    for(const [name,id,v] of [['Parcours','route','home'],['Lexique','book','lex'],['Outils','tool','lab'],['Carnet','page','book']]){
+      const b=iBtn(name,id,()=>nav(v),'navbtn');if(state.view===v||(v==='home'&&state.view==='station'))b.setAttribute('aria-current','page');n.append(b);}
+    const practiceNav=el('a','navbtn practice-nav');
+    practiceNav.href='./Atelier-Pratique-Guidee.html';
+    practiceNav.setAttribute('aria-label','Atelier de pratique guidée');
+    practiceNav.append(el('span','practice-label-long','Pratique guidée'),el('span','practice-label-short','Pratique'));
+    n.append(practiceNav);
+    const tr=document.getElementById('tracker');tr.replaceChildren();const t=totals(),s=state.station,ns=nextStation(s);
+    const label=el('div','track-label'),info=el('div');info.append(el('small','','Ma progression'),el('strong','track-current',t.stops===M.length?'Révision terminée':(state.started?'Étape ':'Étape 1 · ')+(state.started?(s+1)+' · ':'')+M[s].short));info.firstChild.id='cloud-indicator';if(cloudStatus)info.firstChild.textContent='Ma progression · '+cloudStatus;label.append(icon('book'),info);
+    const bar=el('div','routebar');bar.setAttribute('aria-label','Étapes de la révision');
+    M.forEach((m,i)=>{const complete=stat(i).done===stat(i).total;const b=button('',()=>openStop(i),'stop'+(complete?' done':''));if(complete)b.append(icon('check'));else b.textContent=i+1;
+      b.title='Étape '+(i+1)+' · '+m.name+' · '+stat(i).done+'/'+stat(i).total+' défis';b.setAttribute('aria-label',b.title);if(i===s)b.setAttribute('aria-current','step');bar.append(b);});
+    const r=el('div','track-right');r.append(el('strong','',t.stops+'/'+M.length+' étapes · '+t.done+'/'+TOTAL+' défis'),el('small','',t.stops===M.length?'Tous les défis parcourus':ns<0||ns===s?'Dernière étape à compléter':'Puis · '+M[ns].short));tr.append(label,bar,r);
+  }
+  function documents(){
+    const box=panel('À portée de main');box.append(link('Feuille manuscrite · recto-verso','Feuille-manuscrite-recto-verso.pdf'));
+    box.append(iBtn('Consulter le lexique','book',()=>nav('lex'),'linkcard'));return box;
+  }
+  function home(main){
+    const hero=el('section','hero'),copy=el('div','hero-copy');copy.append(el('div','kicker','IFT-2008 / GLO-2100  ·  Examen final'),el('h1','','Révision finale'),el('p','','Sept étapes pour comprendre les structures de données, construire des arbres et pratiquer le C++ à ton rythme.'));
+    const acts=el('div','actions');acts.append(forward(state.started?'Reprendre ma révision':'Commencer la révision',resume));
+    const practice=el('a','hero-practice-link','Ouvrir l’atelier de pratique guidée');
+    practice.href='./Atelier-Pratique-Guidee.html';
+    acts.append(practice);copy.append(acts);hero.append(copy,document.getElementById('tree-diagram').content.cloneNode(true));main.append(hero);
+    const cols=el('div','columns'),left=el('section'),head=el('div','section-head');head.append(el('h2','','Au programme'),el('small','','Chapitres 6 à 9'));left.append(head);
+    const list=el('div','list');M.forEach((m,i)=>{const t=stat(i),b=button('',()=>openStop(i),'dest'+(i===state.station?' active':''));const dot=el('span','stopnum'+(t.done===t.total?' checked':''));if(t.done===t.total)dot.append(icon('check'));else dot.textContent=String(i+1).padStart(2,'0');const d=el('span','desttext');d.append(el('b','',m.name),el('small','',m.chapter+' · '+t.done+'/'+t.total+' défis'));b.append(dot,d,icon('arrow'));list.append(b);});left.append(list);
+    const side=aside();side.append(documents());const lab=panel('Table de travail','Manipule un arbre, une table de dispersion ou un monceau en dehors des défis.');lab.append(iBtn('Ouvrir les outils','tool',()=>nav('lab'),'linkcard'));side.append(lab);
+    const p=panel('Ton carnet','Retrouve les réussites autonomes, les indices utilisés et les notions à consolider.');p.append(iBtn('Consulter mon bilan','page',()=>nav('book'),'linkcard'));side.append(p);cols.append(left,side);main.append(cols);
+  }
+  const typeNames={choice:'Choisir',text:'Calculer ou tracer',code:'Compléter le C++',explain:'Expliquer',write:'Écrire ou corriger du C++',tree:'Construire un arbre',hash:'Remplir la table',heap:'Manipuler le monceau',series:'Série de questions'};
+  const statusNames={solo:'Réussi sans aide',aide:'Réussi après accompagnement',auto:'Autoévalué',relu:'Correction étudiée'};
+  function stationSide(s){
+    const a=aside(),m=M[s],t=stat(s),p=panel('Dans cette étape');p.append(el('p','',t.done+' / '+t.total+' défis parcourus.'));
+    const mt=el('div','meter'),fill=el('div');fill.style.width=(100*t.done/t.total)+'%';mt.append(fill);p.append(mt);
+    const list=el('div','qlist');
+    m.questions.forEach((q,i)=>{const res=outcome(s,i),b=button((res?'✓ ':'')+(i+1)+'. '+(q.practice?.title||typeNames[q.kind]),()=>goQ(s,i),'qjump'+(i===curr()&&state.tab==='practice'?' on':''));if(res)b.title=statusNames[res];list.append(b);});
+    p.append(list);a.append(p);
+    const remain=M.filter((_,i)=>stat(i).done<stat(i).total).map(m=>m.short);
+    const rest=panel('Étapes à compléter',remain.length?remain.join(' · '):'Toutes les étapes ont été parcourues.');a.append(rest,documents());return a;
+  }
+  const lessonChoices=new Map();
+
+
 
   function lessonTable({headers,rows}){
     const wrap=el('div','lesson-table-wrap');
@@ -2077,305 +2482,19 @@ dialog.bonus-quiz{width:min(700px,100% - 24px);max-height:90vh;max-height:90dvh;
     left.append(details,el('p','src','Sources du cours · '+m.source));
   }
 
-  function heapArrayExercise(figure,options,heap){
-    const svg=figure.querySelector('svg');
-    svg.setAttribute('role','group');
-    figure.classList.add('heap-board');
-    const slots=el('div','heap-slots');
-    const values=Array(heap.length).fill(null);
-    const nodes=Array.from(svg.querySelectorAll('[data-node]'));
-    const status=el('div','heap-help');
-    status.setAttribute('role','status');
-    options.append(el('p','heap-help','Clique les nœuds dans l’ordre ou glisse-les dans les cases. Clique une case remplie pour la libérer.'),slots,status);
-    let locked=false;
-    const buttons=heap.map((_,index)=>{
-      const b=button('',()=>{if(!locked&&values[index]!=null)place(values[index],-1);},'heap-slot');
-      b.dataset.slot=index;
-      b.append(el('small','','i = '+(index+1)),el('b'));
-      slots.append(b);
-      return b;
-    });
-    function paint(){
-      buttons.forEach((b,i)=>{
-        const value=values[i];
-        b.lastChild.textContent=value??'·';
-        b.classList.toggle('filled',value!=null);
-        b.setAttribute('aria-label','Case '+(i+1)+(value==null?' vide':', clé '+value+(locked?'':', retirer')));
-      });
-      for(const node of nodes){
-        const i=values.indexOf(Number(node.dataset.node));
-        node.classList.toggle('placed',i>=0);
-        node.setAttribute('aria-label','Clé '+node.dataset.node+(i<0?'':', case '+(i+1)));
-      }
-    }
-    function place(key,i){
-      if(locked)return;
-      const old=values.indexOf(key);
-      if(old>=0)values[old]=i<0?null:values[i];
-      if(i>=0)values[i]=key;
-      paint();
-      const next=values.indexOf(null);
-      status.textContent=next<0?'Tableau rempli. Tu peux vérifier ta réponse.':'Prochaine case libre au clic · '+(next+1);
-    }
-    function toggle(key){
-      const old=values.indexOf(key);
-      place(key,old<0?values.indexOf(null):-1);
-    }
-    // Le même geste fonctionne à la souris et au toucher. Le clic remplit la première case libre.
-    for(const node of nodes){
-      const key=Number(node.dataset.node);
-      node.setAttribute('role','button');
-      node.setAttribute('tabindex','0');
-      node.onkeydown=e=>{
-        if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(key);}
-      };
-      let drag=null,ignoreClick=false;
-      node.onclick=()=>{if(!ignoreClick)toggle(key);};
-      node.onpointerdown=e=>{
-        if(locked||!e.isPrimary||e.button!==0)return;
-        ignoreClick=false;
-        node.setPointerCapture(e.pointerId);
-        drag={x:e.clientX,y:e.clientY,id:e.pointerId};
-      };
-      function targetAt(e){
-        const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-slot]');
-        return slots.contains(b)?b:null;
-      }
-      node.onpointermove=e=>{
-        if(!drag||drag.id!==e.pointerId)return;
-        if(!drag.chip){
-          if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
-          ignoreClick=true;
-          drag.chip=el('span','heap-chip',key);
-          figure.append(drag.chip);
-          node.classList.add('dragging');
-        }
-        drag.chip.style.left=e.clientX+'px';
-        drag.chip.style.top=e.clientY+'px';
-        const target=targetAt(e);
-        buttons.forEach(b=>b.classList.toggle('target',b===target));
-      };
-      node.onpointerup=node.onpointercancel=node.onlostpointercapture=e=>{
-        if(!drag||drag.id!==e.pointerId)return;
-        if(drag.chip){
-          const b=e.type==='pointerup'?targetAt(e):null;
-          drag.chip.remove();
-          node.classList.remove('dragging');
-          buttons.forEach(btn=>btn.classList.remove('target'));
-          if(b)place(key,Number(b.dataset.slot));
-        }
-        drag=null;
-      };
-    }
-    paint();
-    return function check(){
-      const empty=values.indexOf(null);
-      if(empty>=0)return {missing:'La case '+(empty+1)+' est encore libre. Place les neuf clés avant de vérifier.'};
-      locked=true;
-      figure.classList.add('locked');
-      nodes.forEach(node=>{node.removeAttribute('tabindex');node.removeAttribute('role');});
-      status.textContent='';
-      buttons.forEach((b,i)=>{
-        b.disabled=true;
-        b.setAttribute('aria-invalid',String(values[i]!==heap[i]));
-      });
-      paint();
-      const wrong=values.findIndex((key,i)=>key!==heap[i]);
-      return {correct:wrong<0,expected:'['+heap.join(', ')+']',
-        detail:wrong<0?'':'À l’indice '+(wrong+1)+', tu as mis '+values[wrong]+'. On y lit plutôt '+heap[wrong]+'.'};
-    };
-  }
 
-  function heapRuleExercise(options,heap,rules){
-    options.append(el('p','heap-help','i désigne un indice et n le nombre de clés. Les crochets ⌊ ⌋ indiquent la partie entière. La clé est dans le cercle.'));
-    const entries=[];
-    for(const [role,formula,pos] of rules){
-      const group=el('fieldset','heap-rule');
-      group.append(el('legend','',role));
-      function add(label,field,expected){
-        const wrapper=el('label','',label);
-        wrapper.append(field);
-        group.append(wrapper);
-        entries.push({field,expected:String(expected),label,role});
-      }
-      const select=el('select');
-      select.add(new Option('Choisir',''));
-      for(const f of ['⌊i/2⌋','2i + 1','⌊n/2⌋','2i'])select.add(new Option(f,f));
-      add('Formule',select,formula);
-      for(const [name,value] of [['Indice',pos],['Clé',heap[pos-1]]]){
-        const input=el('input','answerinput');
-        input.inputMode='numeric';
-        input.autocomplete='off';
-        add(name,input,value);
-      }
-      options.append(group);
-    }
-    return function check(){
-      const missing=entries.find(({field})=>!field.value.trim());
-      if(missing){
-        missing.field.focus();
-        return {missing:missing.role+' · complète le champ « '+missing.label+' » avant de vérifier.'};
-      }
-      let correct=true;
-      for(const {field,expected} of entries){
-        const valid=field.value.trim()===expected;
-        field.disabled=true;
-        field.setAttribute('aria-invalid',String(!valid));
-        if(!valid)correct=false;
-      }
-      return {correct,expected:rules.map(([role,f,i])=>role+' · '+f+' → indice '+i+' (clé '+heap[i-1]+')').join(' / ')};
-    };
-  }
 
-  function openQuiz(module,quiz){
-    const {questions, title:quizTitle, hash}=quiz;
-    const current=document.getElementById('bonus-quiz');
-    if(current?.dataset.hash===hash)return;
-    current?.remove();
-    const dialog=el('dialog','work bonus-quiz');
-    dialog.id='bonus-quiz';
-    dialog.dataset.hash=hash;
-    dialog.setAttribute('aria-labelledby','bonus-title');
-    const head=el('div','bonus-head');
-    const title=el('h2','',quizTitle);
-    title.id='bonus-title';
-    head.append(title,button('Fermer',()=>dialog.close(),'secondary'));
-    const body=el('section');
-    dialog.append(head,body);
-    dialog.addEventListener('close',()=>{
-      dialog.remove();
-      if(!document.getElementById('bonus-quiz')&&location.hash===hash)history.replaceState(history.state,'',location.href.split('#')[0]);
-    });
-    document.body.append(dialog);
-
-    function show(index){
-      const q=questions[index];
-      const step=el('div','kicker',module.chapter+(quiz.source?' · '+quiz.source:'')+' · Question '+(index+1)+' sur '+questions.length);
-      const prompt=el('p','prompt',q.prompt);
-      if(q.emphasis){
-        const [start,end]=q.prompt.split(q.emphasis);
-        prompt.replaceChildren(start,el('strong','',q.emphasis),end);
-      }
-      prompt.id='bonus-prompt';
-      prompt.tabIndex=-1;
-      const options=el('div','options');
-      const message=el('div');
-      message.setAttribute('role','status');
-      const free=q.kind==='explain';
-      const fields=[];
-      let figure,check;
-      if(quiz.heap){
-        const spec=window.visualTools.heapTree(quiz.heap,'',q.focus);
-        if(q.kind!=='heap-rule')delete spec.indices;
-        figure=lessonVisual(spec);
-      }
-      if(q.kind==='heap-array')check=heapArrayExercise(figure,options,quiz.heap);
-      else if(q.kind==='heap-rule')check=heapRuleExercise(options,quiz.heap,q.rules);
-      else if(q.kind==='choice'){
-        options.setAttribute('role','radiogroup');
-        options.setAttribute('aria-labelledby',prompt.id);
-        q.options.forEach((option,i)=>{
-          const label=el('label','option');
-          const radio=el('input');
-          radio.type='radio';
-          radio.name='bonus-answer';
-          radio.value=i;
-          label.append(radio,el('span','',option));
-          options.append(label);
-          fields.push(radio);
-        });
-      }else{
-        const field=el(free?'textarea':'input','answerinput');
-        field.setAttribute('aria-labelledby',prompt.id);
-        if(free){
-          field.rows=3;
-          field.placeholder=q.placeholder||'Taille N…\nTaux d’occupation…';
-        }else{
-          field.inputMode='numeric';
-          field.placeholder='Nombre de cases';
-          field.onkeydown=e=>{if(e.key==='Enter')verify();};
-        }
-        options.append(field);
-        fields.push(field);
-      }
-      const actions=el('div','actions');
-      function verify(){
-        const answer=check?check():q.kind==='choice'?fields.find(radio=>radio.checked)?.value:fields[0].value.trim();
-        if(answer?.missing){
-          message.replaceChildren(el('p','hint',answer.missing));
-          return;
-        }
-        if(!answer){
-          const warning=q.kind==='choice'?'Choisis une réponse avant de vérifier.':'Écris ta réponse avant de consulter le corrigé.';
-          message.replaceChildren(el('p','hint',warning));
-          fields[0].focus();
-          return;
-        }
-        fields.forEach(field=>{field.disabled=true;});
-        const result=el('div','feedback');
-        let retry=free;
-        if(free){
-          result.append(el('strong','',q.heading||'Compare ta réponse aux deux conditions'));
-          const criteria=el('ol','rubric');
-          q.answer.forEach(point=>criteria.append(el('li','',point)));
-          result.append(criteria);
-        }else{
-          const correct=check?answer.correct:q.kind==='choice'?Number(answer)===q.answer:q.answer.some(a=>normal(a)===normal(answer));
-          const expected=check?answer.expected:q.kind==='choice'?q.options[q.answer]:q.answer[0];
-          retry=!correct;
-          if(retry)result.classList.add('review');
-          result.append(el('strong','',correct?'Bonne réponse':'Réponse attendue · '+expected));
-        }
-        if(answer.detail)result.append(el('p','',answer.detail));
-        result.append(el('p','',q.why));
-        if(q.example)result.append(el('p','bonus-example',q.example));
-        if(q.solutionVisual)result.append(lessonVisual(q.solutionVisual()));
-        for(const diagram of q.diagrams||[])result.append(dispersionDiagram(diagram));
-        for(const [label,indices] of q.routes||[]){
-          const row=el('div','bonus-trace');
-          row.append(el('b','',label));
-          indices.forEach((value,i)=>{
-            if(i)row.append(el('span','','→'));
-            row.append(el('span','split-token',value));
-          });
-          result.append(row);
-        }
-        message.replaceChildren(result);
-        const last=index+1===questions.length;
-        actions.replaceChildren(button(last?'Recommencer les '+questions.length+' questions':'Question suivante',()=>show(last?0:index+1),'primary'));
-        if(retry)actions.append(button('Réessayer cette question',()=>show(index)));
-        result.tabIndex=-1;
-        result.focus({preventScroll:true});
-        if(result.getBoundingClientRect().bottom>dialog.getBoundingClientRect().bottom)
-          dialog.scrollTop+=result.getBoundingClientRect().top-dialog.getBoundingClientRect().top-22;
-      }
-      actions.append(button(free?'Comparer avec le corrigé':'Vérifier ma réponse',verify,'primary'),button('Un indice',()=>{
-        message.replaceChildren(el('p','hint',q.tip));
-      }));
-      body.replaceChildren(step,prompt);
-      if(figure)body.append(figure);
-      if(q.visual)body.append(lessonVisual(q.visual()));
-      if(q.diagram)body.append(dispersionDiagram(q.diagram));
-      body.append(options,message,actions);
-      dialog.scrollTop=0;
-      if(dialog.open)prompt.focus({preventScroll:true});
-    }
-    show(0);
-    dialog.showModal();
+  function openLinkedSeries(){
+    const destination=seriesByHash.get(location.hash);
+    if(!destination)return;
+    history.replaceState(history.state,'',location.pathname+location.search);
+    goQ(...destination);
   }
-  function openLinkedQuiz(){
-    for(const module of M){
-      const quiz=module.quizzes?.find(q=>q.hash===location.hash);
-      if(quiz)return openQuiz(module,quiz);
-    }
-    document.getElementById('bonus-quiz')?.close();
-  }
-  window.addEventListener('hashchange',openLinkedQuiz);
+  window.addEventListener('hashchange',openLinkedSeries);
   function station(main){
     const s=state.station,m=M[s],c=el('div','backrow');c.append(button('← Programme',()=>nav('home'),'back'));main.append(c,fragment('Étape '+(s+1)+' sur '+M.length+'  /  '+m.chapter,m.name));
     const tabs=el('div','tabs');for(const [txt,v] of [['Comprendre','learn'],['Pratiquer','practice']]){
       const b=button(txt,()=>openStop(s,v),'tab'+(state.tab===v?' on':''));b.setAttribute('aria-pressed',state.tab===v);tabs.append(b);}main.append(tabs);
-    for(const quiz of m.quizzes||[])tabs.append(button(quiz.title,()=>openQuiz(m,quiz),'tab'));
     const cols=el('div','columns'),left=el('div');cols.append(left,stationSide(s));main.append(cols);
     if(state.tab==='learn'){learningPath(left,s,m);return;}
     exercise(left);
@@ -2390,9 +2509,51 @@ dialog.bonus-quiz{width:min(700px,100% - 24px);max-height:90vh;max-height:90dvh;
   function typeResponse(q,r){if(q.kind==='choice')return Number.isInteger(r.draft);if(typeof r.draft==='string')return r.draft.trim().length>0&&r.draft.trim()!==(q.starter||'').trim();return !!r.draft;}
   function log(s,qi,action){state.history.push({s,q:qi,action});}
   function solved(r,value,s,qi){if(!r.result)r.result=value;const revisiting=!!r.replaying;r.replaying=false;log(s,qi,revisiting?'Reprise · '+statusNames[value]:statusNames[value]);}
+  function practiceSeries(card,question,record,stationIndex,questionIndex){
+    const series=question.series;
+    if(series.source)card.append(el('p','small','Révision du final · '+series.source.toLowerCase()));
+    const run=record.series??(record.series=emptyRun());
+    const next=()=>{
+      const pending=nextQ(stationIndex,questionIndex);
+      if(pending>=0&&pending!==questionIndex)goQ(stationIndex,pending);
+      else if(pending===questionIndex)nav('home');
+      else stepQuestion();
+    };
+    mount(card,series,run,{
+      save(){
+        record.attempts=run.attempts;
+        record.errors=run.errors;
+        if(run.hint)record.hint=true;
+        save();
+      },
+      finish(){
+        const result=run.needsPractice?'relu':run.auto?'auto':run.assisted?'aide':'solo';
+        solved(record,result,stationIndex,questionIndex);
+        save();
+        sync();
+        top();
+        const side=card.closest('.columns').querySelector('aside');
+        side.replaceWith(stationSide(stationIndex));
+      },
+      next,
+      nextLabel:'Continuer la révision',
+      restart(){
+        record.replaying=Boolean(record.result);
+        record.series=emptyRun();
+        save();
+        draw(false);
+      },
+      skip:next
+    });
+  }
+
   function exercise(left){
     const s=state.station,qi=curr(),q=M[s].questions[qi],r=getRec(s,qi),freeAnswer=['write','explain'].includes(q.kind),manip=['hash','heap','tree'].includes(q.kind);
     const card=el('section','work');left.append(card);card.append(el('div','kicker',M[s].chapter+' · Défi '+(qi+1)+' sur '+M[s].questions.length),el('h2','practice-title',q.practice?.title||typeNames[q.kind]));
+    if(q.kind==='series'){
+      practiceSeries(card,q,r,s,qi);
+      return;
+    }
     const prompt=el('div','prompt');q.prompt.split('\n').forEach((line,i)=>{if(i)prompt.append(document.createElement('br'));prompt.append(document.createTextNode(line));});card.append(prompt);
     if(q.diagram)card.append(dispersionDiagram(q.diagram));
     if(q.practice?.guide)card.append(el('p','practice-note',q.practice.guide));
@@ -2549,7 +2710,9 @@ dialog.bonus-quiz{width:min(700px,100% - 24px);max-height:90vh;max-height:90dvh;
       requireValue(r.errors===undefined||uint(r.errors));
       for(const field of ['shown','comparing','replaying','hint','retriedAfterSolution'])requireValue(r[field]===undefined||typeof r[field]==='boolean');
       if(r.feedback!==undefined)requireValue(obj(r.feedback)&&['right','wrong','empty'].includes(r.feedback.kind)&&typeof r.feedback.message==='string');
-      const q=M[s].questions[i];if(r.draft!==undefined)checkDraft(q.kind,r.draft,q[q.kind]||q);
+      const q=M[s].questions[i];
+      if(r.draft!==undefined)checkDraft(q.kind,r.draft,q[q.kind]||q);
+      if(q.kind==='series'&&r.series!==undefined)r.series=restoreRun(r.series,q.series);
     }
     requireValue(v.history.every(h=>obj(h)&&validPair(h.s,h.q)&&typeof h.action==='string'));
     const l=v.lab;
@@ -2751,7 +2914,7 @@ function connectProgressStore(api, ui){
     if(scroll){window.scrollTo(0,0);main.focus({preventScroll:true});}
   }
   document.getElementById('brand').onclick=()=>nav('home');draw(false);save();
-  openLinkedQuiz();
+  openLinkedSeries();
   try{const remembered=localStorage.getItem(accessKey),code=remembered||sessionStorage.getItem(accessKey);if(code)signIn(code,!!remembered);}catch{}
 })();
 </script></body></html>
