@@ -240,6 +240,8 @@ dialog dd { margin: 0; border-bottom: 1px solid var(--line); padding-bottom: .4r
 }
 @media (prefers-reduced-motion: reduce) { *,*::after,*::before { scroll-behavior: auto !important } }
 
+.quiz-link { display: block; width: fit-content; color: var(--green); font-weight: 680; padding: .5rem 0; text-underline-offset: .2em }
+
 </style>
 </head>
 <body>
@@ -1845,6 +1847,17 @@ function openLesson(id,keepScroll=false){
     }
   }
   work.append(modes,references,summary,guide,display,after,method);
+  const quizzes={
+    dispersion:[['QCM sur les sondages','qcm-sondages'],['Quadratique · taille et occupation','sondage-quadratique']],
+    tas:[['QCM sur les monceaux','qcm-monceaux']]
+  };
+  for(const [title,hash] of quizzes[lesson.group]||[]){
+    const quiz=el('a','quiz-link',title);
+    quiz.href=(location.protocol==='file:'?'./Atelier-Final.html':'./')+'#'+hash;
+    quiz.target='_blank';
+    quiz.rel='noopener';
+    work.append(quiz);
+  }
   layout.append(rail,work);main.replaceChildren(layout);
   if(lesson.kind==='tree'&&run.guided&&run.tree&&!run.done){
     offPath=shapeSignature(run.tree)!==sigs[run.index];
