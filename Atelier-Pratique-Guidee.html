@@ -1849,7 +1849,7 @@ function openLesson(id,keepScroll=false){
   work.append(modes,references,summary,guide,display,after,method);
   const quizzes={
     dispersion:[['QCM sur les sondages','qcm-sondages'],['Quadratique · taille et occupation','sondage-quadratique']],
-    tas:[['QCM sur les monceaux','qcm-monceaux']]
+    tas:[['De l’arbre au tableau','monceau-revision'],['QCM sur les monceaux','qcm-monceaux']]
   };
   for(const [title,hash] of quizzes[lesson.group]||[]){
     const quiz=el('a','quiz-link',title);

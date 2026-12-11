@@ -137,6 +137,31 @@ button.split-token{cursor:pointer}
 @media(min-width:481px){.practice-nav .practice-label-short{display:none}}
 
 .bonus-quiz .prompt strong{font-weight:800;color:var(--clay)}
+.bonus-quiz .heap-help{font-size:.94rem;line-height:1.35;color:var(--muted);margin:0 0 4px}
+.heap-slots{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+.heap-slot{display:grid;place-items:center;padding:4px 0;min-width:0;gap:2px;background:#fffefb;border:1px dashed #96ad9a;border-radius:9px;color:var(--ink)}
+.heap-slot small{font-size:.77rem;font-weight:500}
+.heap-slot b{font-size:1.14rem;line-height:1.3}
+.heap-slot.filled{background:#e9f2e5;border-style:solid}
+.heap-slot.target,.heap-board .ls-node:focus-visible circle{outline:3px solid var(--clay);outline-offset:1px}
+.heap-board .ls-node{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.heap-board .ls-node text{pointer-events:none}
+.heap-board .ls-node.placed circle{stroke-dasharray:4 2;fill:#f5f6f1}
+.heap-board .ls-node.placed{opacity:.5;cursor:pointer}
+.heap-board .ls-node.dragging circle{fill:#fae4c7;stroke:var(--clay)}
+.heap-chip{position:fixed;z-index:5;pointer-events:none;padding:5px 11px;transform:translate(-50%,-120%);background:var(--ink);color:white;font-weight:700;border-radius:16px}
+.heap-rule{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr);gap:8px;margin:0;border:1px solid var(--line);border-radius:10px;padding:6px 12px 12px;min-width:0}
+.heap-rule legend{font-weight:700;padding:0 .3em}
+.heap-rule label{font-size:.88rem;min-width:0}
+.heap-rule input,.heap-rule select{padding:8px 6px;margin-top:3px;min-width:0;font-size:1rem;color:var(--ink)}
+.heap-rule :disabled,.heap-slot:disabled{opacity:1}
+.heap-rule [aria-invalid=true],.heap-slot[aria-invalid=true]{background:#fceadb;border:2px solid #ab502b}
+.heap-board.locked .ls-node{cursor:default;touch-action:auto;opacity:1}
+@media(max-width:530px){
+  .heap-slots{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .heap-rule{padding:4px 7px 8px;gap:6px}
+  .bonus-quiz[data-hash="#monceau-revision"] .bonus-head h2{font-size:1.4rem}
+}
 .bonus-quiz .lesson-tree{max-width:340px}
 dialog.bonus-quiz{width:min(700px,100% - 24px);max-height:90vh;max-height:90dvh;margin:auto;color:var(--ink);overflow:auto;overscroll-behavior:contain}
 .bonus-quiz::backdrop{background:#152f29a6}
@@ -410,6 +435,64 @@ dialog.bonus-quiz{width:min(700px,100% - 24px);max-height:90vh;max-height:90dvh;
         text("On est au milieu d’un tri par tas. Le dessin montre les valeurs encore à trier. Les clés 14 et 18 sont déjà à leur place à droite. Quelle clé va se placer juste avant 14 au prochain tour ?", ["11"], "La plus grande valeur qui reste se trouve à la racine de l’arbre.", "La racine vaut 11. On l’échange avec 3, la dernière valeur du tas restant. 11 rejoint 14 et 18 à droite. Le 3 descend sous 9 pour rétablir le tas à gauche.")
       ],
       quizzes: [
+        {
+          title: "De l’arbre au tableau",
+          hash: "#monceau-revision",
+          source: "Diapo 21",
+          heap: [13,11,10,8,5,9,7,2,3],
+          questions: [
+            {
+              ...explain(
+                "Cet arbre binaire est-il complet ? Justifie ta réponse.",
+                ["Oui. Les trois premiers niveaux sont pleins, avec 1, puis 2, puis 4 nœuds.",
+                 "Au dernier niveau, 2 et 3 occupent les deux premières places à gauche. Il n’y a aucun trou entre eux."],
+                "Cache les nombres. Regarde les places occupées, du haut vers le bas. Où commence le dernier niveau ?",
+                "Un arbre complet peut avoir un dernier niveau incomplet. On le remplit de gauche à droite, sans sauter de place."
+              ),
+              heading: "Vérifie la forme de l’arbre",
+              placeholder: "Oui ou non ? Explique ce que tu vois à chaque niveau."
+            },
+            {
+              ...explain(
+                "Ce même arbre est-il un tas-max ? Justifie ta réponse en comparant les clés.",
+                ["Oui. L’arbre est complet et chaque parent a une clé supérieure ou égale à celle de chacun de ses fils.",
+                 "13 domine 11 et 10. Puis 11 domine 8 et 5, et 10 domine 9 et 7. Enfin, 8 domine 2 et 3."],
+                "Commence par 13 et ses deux fils. Recommence avec 11, 10 et 8. Une grande racine suffit-elle à elle seule ?",
+                "Regarde les fils de 8. Le 2 peut être à gauche du 3. Seules les comparaisons avec leur parent comptent."
+              ),
+              heading: "Vérifie la forme et les liens parent-fils",
+              placeholder: "Oui ou non ? Énonce la règle et applique-la aux parents du dessin."
+            },
+            {
+              kind: "heap-array",
+              prompt: "Représente ce monceau dans un tableau. Les indices commencent à 1.",
+              tip: "Commence par la racine. Termine chaque niveau de gauche à droite avant de descendre au suivant.",
+              why: "C’est le parcours en largeur. On lit 13, puis 11 et 10, puis 8, 5, 9 et 7. Le dernier niveau donne 2 et 3."
+            },
+            {
+              kind: "heap-rule", focus: 13,
+              prompt: "Quelles formules donnent les indices des deux fils d’un parent d’indice i ? Applique-les à la racine 13.",
+              rules: [["Fils gauche","2i",2],["Fils droit","2i + 1",3]],
+              tip: "La clé 13 est à l’indice 1. Observe les numéros sous ses fils, puis vérifie ta règle avec le parent d’indice 2.",
+              why: "À gauche, 2i donne 2 × 1 = 2 (clé 11). À droite, 2i + 1 donne 2 × 1 + 1 = 3 (clé 10). Si l’indice dépasse n, ce fils n’existe pas."
+            },
+            {
+              kind: "heap-rule", focus: 9,
+              prompt: "Quelle formule donne l’indice du parent d’un nœud d’indice i ? Applique-la à la clé 9.",
+              rules: [["Parent de 9","⌊i/2⌋",3]],
+              tip: "9 est la clé dans le cercle. Utilise l’indice écrit dessous pour remonter d’un niveau. Les deux fils du même parent doivent mener au même indice.",
+              why: "Pour trouver le parent, calcule ⌊i/2⌋. La clé 9 est à l’indice 6. Son parent est à ⌊6/2⌋ = 3, où se trouve la clé 10. Cette règle s’applique pour i > 1. La racine n’a pas de parent."
+            },
+            {
+              kind: "heap-rule",
+              prompt: "Un monceau contient n clés. Quelle formule donne l’indice du dernier parent ? Trouve son indice et sa clé dans cet arbre.",
+              rules: [["Dernier parent","⌊n/2⌋",4]],
+              tip: "Repère le tout dernier nœud du tableau et remonte vers son parent. Pour cette formule, pars du nombre total de clés.",
+              why: "Pour n ≥ 2, le dernier parent se trouve à ⌊n/2⌋. Ici, ⌊9/2⌋ = 4, car on garde la partie entière de 4,5. La clé 8 occupe cette case. Les cases 5 à 9 sont des feuilles.",
+              example: "Les fils de la case 4 occupent les cases 8 et 9. La case 5 aurait un premier fils en case 10, qui n’existe pas."
+            }
+          ]
+        },
         {
           title: "QCM sur les monceaux",
           hash: "#qcm-monceaux",
@@ -1994,6 +2077,156 @@ dialog.bonus-quiz{width:min(700px,100% - 24px);max-height:90vh;max-height:90dvh;
     left.append(details,el('p','src','Sources du cours · '+m.source));
   }
 
+  function heapArrayExercise(figure,options,heap){
+    const svg=figure.querySelector('svg');
+    svg.setAttribute('role','group');
+    figure.classList.add('heap-board');
+    const slots=el('div','heap-slots');
+    const values=Array(heap.length).fill(null);
+    const nodes=Array.from(svg.querySelectorAll('[data-node]'));
+    const status=el('div','heap-help');
+    status.setAttribute('role','status');
+    options.append(el('p','heap-help','Clique les nœuds dans l’ordre ou glisse-les dans les cases. Clique une case remplie pour la libérer.'),slots,status);
+    let locked=false;
+    const buttons=heap.map((_,index)=>{
+      const b=button('',()=>{if(!locked&&values[index]!=null)place(values[index],-1);},'heap-slot');
+      b.dataset.slot=index;
+      b.append(el('small','','i = '+(index+1)),el('b'));
+      slots.append(b);
+      return b;
+    });
+    function paint(){
+      buttons.forEach((b,i)=>{
+        const value=values[i];
+        b.lastChild.textContent=value??'·';
+        b.classList.toggle('filled',value!=null);
+        b.setAttribute('aria-label','Case '+(i+1)+(value==null?' vide':', clé '+value+(locked?'':', retirer')));
+      });
+      for(const node of nodes){
+        const i=values.indexOf(Number(node.dataset.node));
+        node.classList.toggle('placed',i>=0);
+        node.setAttribute('aria-label','Clé '+node.dataset.node+(i<0?'':', case '+(i+1)));
+      }
+    }
+    function place(key,i){
+      if(locked)return;
+      const old=values.indexOf(key);
+      if(old>=0)values[old]=i<0?null:values[i];
+      if(i>=0)values[i]=key;
+      paint();
+      const next=values.indexOf(null);
+      status.textContent=next<0?'Tableau rempli. Tu peux vérifier ta réponse.':'Prochaine case libre au clic · '+(next+1);
+    }
+    function toggle(key){
+      const old=values.indexOf(key);
+      place(key,old<0?values.indexOf(null):-1);
+    }
+    // Le même geste fonctionne à la souris et au toucher. Le clic remplit la première case libre.
+    for(const node of nodes){
+      const key=Number(node.dataset.node);
+      node.setAttribute('role','button');
+      node.setAttribute('tabindex','0');
+      node.onkeydown=e=>{
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(key);}
+      };
+      let drag=null,ignoreClick=false;
+      node.onclick=()=>{if(!ignoreClick)toggle(key);};
+      node.onpointerdown=e=>{
+        if(locked||!e.isPrimary||e.button!==0)return;
+        ignoreClick=false;
+        node.setPointerCapture(e.pointerId);
+        drag={x:e.clientX,y:e.clientY,id:e.pointerId};
+      };
+      function targetAt(e){
+        const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-slot]');
+        return slots.contains(b)?b:null;
+      }
+      node.onpointermove=e=>{
+        if(!drag||drag.id!==e.pointerId)return;
+        if(!drag.chip){
+          if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+          ignoreClick=true;
+          drag.chip=el('span','heap-chip',key);
+          figure.append(drag.chip);
+          node.classList.add('dragging');
+        }
+        drag.chip.style.left=e.clientX+'px';
+        drag.chip.style.top=e.clientY+'px';
+        const target=targetAt(e);
+        buttons.forEach(b=>b.classList.toggle('target',b===target));
+      };
+      node.onpointerup=node.onpointercancel=node.onlostpointercapture=e=>{
+        if(!drag||drag.id!==e.pointerId)return;
+        if(drag.chip){
+          const b=e.type==='pointerup'?targetAt(e):null;
+          drag.chip.remove();
+          node.classList.remove('dragging');
+          buttons.forEach(btn=>btn.classList.remove('target'));
+          if(b)place(key,Number(b.dataset.slot));
+        }
+        drag=null;
+      };
+    }
+    paint();
+    return function check(){
+      const empty=values.indexOf(null);
+      if(empty>=0)return {missing:'La case '+(empty+1)+' est encore libre. Place les neuf clés avant de vérifier.'};
+      locked=true;
+      figure.classList.add('locked');
+      nodes.forEach(node=>{node.removeAttribute('tabindex');node.removeAttribute('role');});
+      status.textContent='';
+      buttons.forEach((b,i)=>{
+        b.disabled=true;
+        b.setAttribute('aria-invalid',String(values[i]!==heap[i]));
+      });
+      paint();
+      const wrong=values.findIndex((key,i)=>key!==heap[i]);
+      return {correct:wrong<0,expected:'['+heap.join(', ')+']',
+        detail:wrong<0?'':'À l’indice '+(wrong+1)+', tu as mis '+values[wrong]+'. On y lit plutôt '+heap[wrong]+'.'};
+    };
+  }
+
+  function heapRuleExercise(options,heap,rules){
+    options.append(el('p','heap-help','i désigne un indice et n le nombre de clés. Les crochets ⌊ ⌋ indiquent la partie entière. La clé est dans le cercle.'));
+    const entries=[];
+    for(const [role,formula,pos] of rules){
+      const group=el('fieldset','heap-rule');
+      group.append(el('legend','',role));
+      function add(label,field,expected){
+        const wrapper=el('label','',label);
+        wrapper.append(field);
+        group.append(wrapper);
+        entries.push({field,expected:String(expected),label,role});
+      }
+      const select=el('select');
+      select.add(new Option('Choisir',''));
+      for(const f of ['⌊i/2⌋','2i + 1','⌊n/2⌋','2i'])select.add(new Option(f,f));
+      add('Formule',select,formula);
+      for(const [name,value] of [['Indice',pos],['Clé',heap[pos-1]]]){
+        const input=el('input','answerinput');
+        input.inputMode='numeric';
+        input.autocomplete='off';
+        add(name,input,value);
+      }
+      options.append(group);
+    }
+    return function check(){
+      const missing=entries.find(({field})=>!field.value.trim());
+      if(missing){
+        missing.field.focus();
+        return {missing:missing.role+' · complète le champ « '+missing.label+' » avant de vérifier.'};
+      }
+      let correct=true;
+      for(const {field,expected} of entries){
+        const valid=field.value.trim()===expected;
+        field.disabled=true;
+        field.setAttribute('aria-invalid',String(!valid));
+        if(!valid)correct=false;
+      }
+      return {correct,expected:rules.map(([role,f,i])=>role+' · '+f+' → indice '+i+' (clé '+heap[i-1]+')').join(' / ')};
+    };
+  }
+
   function openQuiz(module,quiz){
     const {questions, title:quizTitle, hash}=quiz;
     const current=document.getElementById('bonus-quiz');
@@ -2017,7 +2250,7 @@ dialog.bonus-quiz{width:min(700px,100% - 24px);max-height:90vh;max-height:90dvh;
 
     function show(index){
       const q=questions[index];
-      const step=el('div','kicker',module.chapter+' · Question '+(index+1)+' sur '+questions.length);
+      const step=el('div','kicker',module.chapter+(quiz.source?' · '+quiz.source:'')+' · Question '+(index+1)+' sur '+questions.length);
       const prompt=el('p','prompt',q.prompt);
       if(q.emphasis){
         const [start,end]=q.prompt.split(q.emphasis);
@@ -2030,7 +2263,15 @@ dialog.bonus-quiz{width:min(700px,100% - 24px);max-height:90vh;max-height:90dvh;
       message.setAttribute('role','status');
       const free=q.kind==='explain';
       const fields=[];
-      if(q.kind==='choice'){
+      let figure,check;
+      if(quiz.heap){
+        const spec=window.visualTools.heapTree(quiz.heap,'',q.focus);
+        if(q.kind!=='heap-rule')delete spec.indices;
+        figure=lessonVisual(spec);
+      }
+      if(q.kind==='heap-array')check=heapArrayExercise(figure,options,quiz.heap);
+      else if(q.kind==='heap-rule')check=heapRuleExercise(options,quiz.heap,q.rules);
+      else if(q.kind==='choice'){
         options.setAttribute('role','radiogroup');
         options.setAttribute('aria-labelledby',prompt.id);
         q.options.forEach((option,i)=>{
@@ -2048,7 +2289,7 @@ dialog.bonus-quiz{width:min(700px,100% - 24px);max-height:90vh;max-height:90dvh;
         field.setAttribute('aria-labelledby',prompt.id);
         if(free){
           field.rows=3;
-          field.placeholder='Taille N…\nTaux d’occupation…';
+          field.placeholder=q.placeholder||'Taille N…\nTaux d’occupation…';
         }else{
           field.inputMode='numeric';
           field.placeholder='Nombre de cases';
@@ -2059,7 +2300,11 @@ dialog.bonus-quiz{width:min(700px,100% - 24px);max-height:90vh;max-height:90dvh;
       }
       const actions=el('div','actions');
       function verify(){
-        const answer=q.kind==='choice'?fields.find(radio=>radio.checked)?.value:fields[0].value.trim();
+        const answer=check?check():q.kind==='choice'?fields.find(radio=>radio.checked)?.value:fields[0].value.trim();
+        if(answer?.missing){
+          message.replaceChildren(el('p','hint',answer.missing));
+          return;
+        }
         if(!answer){
           const warning=q.kind==='choice'?'Choisis une réponse avant de vérifier.':'Écris ta réponse avant de consulter le corrigé.';
           message.replaceChildren(el('p','hint',warning));
@@ -2070,17 +2315,18 @@ dialog.bonus-quiz{width:min(700px,100% - 24px);max-height:90vh;max-height:90dvh;
         const result=el('div','feedback');
         let retry=free;
         if(free){
-          result.append(el('strong','','Compare ta réponse aux deux conditions'));
+          result.append(el('strong','',q.heading||'Compare ta réponse aux deux conditions'));
           const criteria=el('ol','rubric');
           q.answer.forEach(point=>criteria.append(el('li','',point)));
           result.append(criteria);
         }else{
-          const correct=q.kind==='choice'?Number(answer)===q.answer:q.answer.some(a=>normal(a)===normal(answer));
-          const expected=q.kind==='choice'?q.options[q.answer]:q.answer[0];
+          const correct=check?answer.correct:q.kind==='choice'?Number(answer)===q.answer:q.answer.some(a=>normal(a)===normal(answer));
+          const expected=check?answer.expected:q.kind==='choice'?q.options[q.answer]:q.answer[0];
           retry=!correct;
           if(retry)result.classList.add('review');
           result.append(el('strong','',correct?'Bonne réponse':'Réponse attendue · '+expected));
         }
+        if(answer.detail)result.append(el('p','',answer.detail));
         result.append(el('p','',q.why));
         if(q.example)result.append(el('p','bonus-example',q.example));
         if(q.solutionVisual)result.append(lessonVisual(q.solutionVisual()));
@@ -2107,6 +2353,7 @@ dialog.bonus-quiz{width:min(700px,100% - 24px);max-height:90vh;max-height:90dvh;
         message.replaceChildren(el('p','hint',q.tip));
       }));
       body.replaceChildren(step,prompt);
+      if(figure)body.append(figure);
       if(q.visual)body.append(lessonVisual(q.visual()));
       if(q.diagram)body.append(dispersionDiagram(q.diagram));
       body.append(options,message,actions);
