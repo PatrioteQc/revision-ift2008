@@ -185,6 +185,12 @@ button.split-token{cursor:pointer}
 .revision-series .actions{margin-top:12px}
 .revision-series .heap-slot{min-height:48px}
 .revision-series :is(.prompt,.feedback){scroll-margin-top:10.5rem}
+
+.heap-stage{margin:12px 0 6px;padding:9px 12px;border-left:3px solid #a86635;border-radius:0 8px 8px 0;background:#fbefde}
+.heap-stage p{margin:2px 0 0}
+.heap-baseline{margin:8px 0 12px}
+.heap-baseline summary{cursor:pointer;font-weight:650}
+.heap-baseline .lesson-tree{max-width:260px}
 </style></head>
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -1179,21 +1185,45 @@ button.split-token{cursor:pointer}
       el.ondragover=e=>e.preventDefault();
       el.ondrop=e=>{e.preventDefault();const val=e.dataTransfer.getData('text/plain');if(/^tas-\d+$/.test(val)){const j=Number(val.slice(4));if(j>=0&&j<values.length)swap(j,i);}};
     }
+    function describeFollowedValue(){
+      const index=values.indexOf(spec.follow);
+      if(index<0)return '';
+      if(index===0)return spec.follow+' est à la racine. Regarde ses fils.';
+      if(2*index+1>=values.length)return spec.follow+' est une feuille. Vérifie la règle du tas-max dans l’arbre.';
+      const parent=values[Math.floor((index-1)/2)];
+      return spec.follow+' est sous '+parent+'. Regarde les fils de '+spec.follow+'.';
+    }
     function render(){
-      box.replaceChildren();box.append(node('p','small','Les indices commencent à 1. Clique sur deux valeurs pour les échanger, ou glisse une case du tableau sur une autre. L’arbre et le tableau restent liés.'));
+      box.replaceChildren();
+      const following=spec.follow!==undefined;
+      if(following){
+        const count=history.length;
+        const status=node('div','heap-stage');
+        status.setAttribute('role','status');
+        const heading=count===0?'Arbre de départ':count+' échange'+(count>1?'s':'')+' · Ton arbre';
+        status.append(node('strong','',heading),node('p','',describeFollowedValue()));
+        box.append(status,node('p','small','Clique sur deux nœuds dans l’arbre pour les échanger.'));
+      }else{
+        box.append(node('p','small','Les indices commencent à 1. Clique sur deux valeurs pour les échanger, ou glisse une case du tableau sur une autre. L’arbre et le tableau restent liés.'));
+      }
       const grid=node('div','gridcells');
       values.forEach((v,i)=>{const cell=node('button','cell');cell.type='button';cell.draggable=true;cell.setAttribute('aria-pressed',String(selected===i));cell.setAttribute('aria-label','Indice '+(i+1)+', valeur '+v);cell.append(node('small','',i+1),node('b','',v));attach(cell,i);grid.append(cell);});
-      box.append(grid);
+      if(!following)box.append(grid);
       const ns='http://www.w3.org/2000/svg', depth=Math.floor(Math.log2(values.length));
       const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 440 '+(depth*60+64));svg.classList.add('heapviz');svg.setAttribute('aria-label','Représentation du tableau en arbre');
       function pos(i){const l=Math.floor(Math.log2(i+1)),col=i+1-2**l;return [(col+.5)*440/2**l,l*60+31];}
       function shape(type,attrs){const el=document.createElementNS(ns,type);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el;}
       for(let i=1;i<values.length;i++){const [x1,y1]=pos((i-1)>>1),[x2,y2]=pos(i);svg.append(shape('line',{x1,y1,x2,y2,stroke:'#a4b49e','stroke-width':2}));}
       values.forEach((v,i)=>{const [x,y]=pos(i);const g=shape('g',{class:'hnode',tabindex:0,role:'button','aria-label':'Valeur '+v+', indice '+(i+1),'aria-pressed':selected===i});
-        g.append(shape('circle',{cx:x,cy:y,r:19,fill:selected===i?'#eac29d':'#e8eddf',stroke:'#4b6c56','stroke-width':1.5}));
+        const tracked=following&&v===spec.follow;
+        const fill=selected===i?'#eac29d':tracked?'#fff1d8':'#e8eddf';
+        g.append(shape('circle',{cx:x,cy:y,r:19,fill,stroke:tracked?'#9b4d1d':'#4b6c56','stroke-width':tracked?2.7:1.5}));
+        if(tracked)g.setAttribute('data-follow','');
         const t=shape('text',{x,y:y+5,'text-anchor':'middle','font-size':14,fill:'#193e36'});t.textContent=v;g.append(t);attach(g,i);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i);svg.isConnected||box.querySelectorAll('.hnode')[i]?.focus();}};svg.append(g);});
       const undo=btn('Annuler l’échange','secondary',()=>{values=history.pop();selected=null;notify(serialize());render();});undo.disabled=!history.length;
-      box.append(svg,undo);
+      box.append(svg);
+      if(following)box.append(node('p','small','Tableau actuel · indices à partir de 1'),grid);
+      box.append(undo);
     }
     function check(){
       if(spec.target){const i=values.findIndex((v,i)=>v!==spec.target[i]);if(i>=0)return {ok:false,message:'La première différence avec la trace attendue est à l’indice '+(i+1)+'. Compare le parent avec le plus grand de ses enfants avant de continuer.'};}
@@ -1207,7 +1237,13 @@ button.split-token{cursor:pointer}
     const spec={size:11,keys:sameKeys,mode,r:7};const res=hashTraces(spec);
     modules[1].questions.push({kind:'hash',hash:spec,prompt:'Insère 15, 26, 37 et 48 dans cette table vide par '+mods[mode]+'.',tip:mode==='double'?'Calcule un pas propre à chaque clé. Pour x = 26, le pas vaut 7 − 5 = 2.':mode==='quadratic'?'Les décalages successifs mesurés depuis la case initiale sont 0, 1, 4 et 9.':'Repars de h(x) pour chaque clé, puis avance d’une case à la fois.',why:res.traces.map(({key,route})=>key+' mod 11 = '+route[0]+(mode==='double'?' et son pas est '+(7-key%7):'')+'. Essaie '+route.join(' → ')+'. Place '+key+' en case '+route.at(-1)+'.').join(' ')});
   }
-  modules[3].questions.push({kind:'heap',heap:{start:[3,18,16,12,7,9],target:[18,12,16,3,7,9]},prompt:'On vient de retirer le maximum. La dernière valeur, 3, a déjà pris sa place à la racine. Fais percoler 3 vers le bas pour rétablir le tas-max.',tip:'À chaque niveau, compare les deux enfants. Fais monter le plus grand s’il dépasse le parent.',why:'Les enfants de 3 sont 18 et 16. Échange 3 avec 18. Au niveau suivant, 12 dépasse 7, donc échange 3 avec 12. Le tableau final est [18, 12, 16, 3, 7, 9].'});
+  modules[3].questions.push({
+    kind:'heap',
+    heap:{start:[3,18,16,12,7,9],target:[18,12,16,3,7,9],follow:3},
+    prompt:'Rétablis le tas-max. Au départ, on a retiré le maximum et placé la dernière valeur, 3, à la racine.',
+    tip:'Repère 3 dans l’arbre actuel et regarde les nœuds juste en dessous. Si l’un de ses fils est plus grand que lui, échange 3 avec le plus grand.',
+    why:'Au départ, les fils de 3 sont 18 et 16. Échange 3 avec 18. Ensuite, les fils de 3 sont 12 et 7. Échange 3 avec 12. 3 est maintenant une feuille, la descente est terminée.'
+  });
   modules[3].questions.push({kind:'heap',heap:{start:[4,10,3,5,1,12,2],target:[12,10,4,5,1,3,2]},prompt:'Construis un tas-max par la méthode de Floyd. Pars du dernier parent et traite les parents jusqu’à la racine. Échange, à chaque descente, avec le plus grand enfant.',tip:'Avec n = 7, le dernier parent est à l’indice 3. Ses enfants se trouvent aux indices 6 et 7.',why:'À l’indice 3, échange 3 et 12. À l’indice 2, 10 domine déjà 5 et 1. À la racine, échange 4 avec 12. Le 4 domine ensuite 3 et 2.'});
   modules[2].questions.push({kind:'write',prompt:'Écris le corps de listerEnOrdre pour ajouter les clés d’un arbre binaire dans un vecteur, dans l’ordre symétrique. Un nœud possède les champs gauche, info et droit. Le même vecteur doit recevoir tous les éléments.',starter:'void listerEnOrdre(const Noeud* p, std::vector<int>& v)\n{\n    // Ton code\n}',answer:['Le sous-arbre vide termine cet appel sans lire de champ.','Le sous-arbre gauche est parcouru avant v.push_back(p->info).','Le sous-arbre droit est parcouru après la visite du nœud. Les appels partagent le vecteur v.'],tip:'Sur un arbre à trois nœuds, le père doit se retrouver entre son fils gauche et son fils droit.',why:'void listerEnOrdre(const Noeud* p, std::vector<int>& v)\n{\n    if (p == nullptr) return;\n    listerEnOrdre(p->gauche, v);\n    v.push_back(p->info);\n    listerEnOrdre(p->droit, v);\n}\n\nTrace de contrôle : avec 4 comme racine et 2 et 6 comme fils, v reçoit 2, 4, 6. Le temps est O(n) et la pile occupe O(h + 1).'});
   modules[5].questions.push({kind:'write',prompt:'Dans le dictionnaire du TP3, écris le corps de _auxDetruire. Il doit libérer tous les nœuds du sous-arbre et mettre à nullptr le pointeur reçu de l’appelant. Utilise m_gauche et m_droite.',starter:'void Dictionnaire::_auxDetruire(NoeudDictionnaire*& p_sousArbre)\n{\n    // Ton code\n}',answer:['Un pointeur nul est traité sans déréférencement.','Les deux sous-arbres sont détruits avant le nœud courant.','Le nœud est libéré exactement une fois et le pointeur reçu par référence est remis à nullptr.'],tip:'Le parcours post-ordre te permet d’accéder aux enfants tant que leur parent existe encore.',why:'void Dictionnaire::_auxDetruire(NoeudDictionnaire*& p_sousArbre)\n{\n    if (p_sousArbre != nullptr)\n    {\n        _auxDetruire(p_sousArbre->m_gauche);\n        _auxDetruire(p_sousArbre->m_droite);\n        delete p_sousArbre;\n        p_sousArbre = nullptr;\n    }\n}\n\nEssaie à la main avec un arbre vide, une feuille, puis une racine à deux enfants. Dans chaque cas, le pointeur de départ finit à nullptr.'});
@@ -1352,7 +1388,7 @@ button.split-token{cursor:pointer}
       ['Expliquer le coût de Floyd',3,'Compare le nombre de nœuds proches de la base à ceux proches du sommet.'],
       ['Retirer le maximum du vecteur',3,'Repère la différence entre la zone qui forme encore un tas et la taille physique du vecteur.'],
       ['Placer la prochaine valeur du tri',3,'À chaque tour, on place la plus grande des valeurs qui restent à trier.',heapSortState([11,7,9,4,3],[14,18])],
-      ['Faire descendre le remplaçant',2,'Pour chaque échange, compare les deux enfants avant de choisir.'],
+      ['Faire descendre 3 après un retrait',2,'Dans un tas-max, chaque parent est au moins aussi grand que ses fils. Suis 3 et échange-le avec son plus grand fils si ce fils le dépasse. Recommence à sa nouvelle place.'],
       ['Construire un tas avec Floyd',3,'Commence au dernier parent. Les feuilles sont déjà des tas.'],
     ],
     [
@@ -2566,6 +2602,13 @@ button.split-token{cursor:pointer}
       }));
     }
     if(q.ref)card.append(el('p','small',q.ref));
+    if(q.heap?.follow!==undefined){
+      const details=el('details','heap-baseline');
+      const start=window.visualTools.heapTree(q.heap.start,'',q.heap.follow);
+      delete start.indices;
+      details.append(el('summary','','Voir l’arbre de départ'),lessonVisual(start));
+      card.append(details);
+    }
     const input=el('div',''),msg=el('div',''),controls=el('div','actions'),more=el('div','rail');msg.setAttribute('aria-live','polite');msg.setAttribute('aria-atomic','true');card.append(input,msg,controls,more);
     function draft(value){r.draft=value;if(r.feedback?.kind==='empty'||r.feedback?.kind==='wrong'){delete r.feedback;paint();}save();}
     if(q.kind==='choice'){
