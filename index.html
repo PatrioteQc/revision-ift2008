@@ -100,6 +100,7 @@ button.split-token{cursor:pointer}
 .heap-sort-view .lesson-figure{flex:1 1 240px;min-width:0;margin:0}
 .heap-sort-sorted{flex:1 1 140px;padding:10px 12px;background:#edf3e8;border-radius:8px;max-width:215px}
 .heap-sort-sorted .split-cells{margin-top:7px}
+.heap-sort-sorted .heap-sort-slot{border:2px dashed #a06532;background:#fbefdf;color:#713b21}
 .visual-feedback p{white-space:pre-line}
 @media(max-width:480px){
   .learn-topics .pale,.stage-nav .pale{font-size:.9em;padding:.35em .5em;min-height:40px}
@@ -347,7 +348,7 @@ button.split-token{cursor:pointer}
         text("L’arbre ci-dessous montre 14 juste après son ajout comme feuille dans un tas-max. Fais-le remonter. Quelle clé occupe l’indice 3 après les échanges ?", ["12"], "14 commence en case 6. Suis le contenu des cases 6, 3 et 1 lors des échanges.", "14 dépasse 10 en case 3, puis 12 en case 1. Le tas obtenu est [14, 8, 12, 4, 7, 10]."),
         choice("Pourquoi la construction bottom-up d’un tas prend-elle O(n) même si une percolation depuis la racine peut coûter O(log n) ?", ["Chaque clé remonte jusqu’à la racine.", "La majorité des nœuds ont peu de niveaux à descendre.", "On trie d’abord le tableau en O(n)."], 1, "Compte combien de feuilles ne demandent aucune percolation.", "Environ la moitié des nœuds sont des feuilles, environ un quart peuvent descendre d’un niveau, etc. La somme de ces distances est linéaire."),
         code("v est un std::vector<int> non vide et forme un tas-max. Après std::pop_heap(v.begin(), v.end());, écris l’appel de méthode qui retire physiquement le maximum du vecteur.", ["v.pop_back();","v.pop_back()"], "Après pop_heap, le maximum se trouve à la fin du vecteur.", "v.pop_back(); raccourcit le vecteur. Le préfixe restant avait déjà été réorganisé en tas."),
-        text("On est au milieu d’un tri par tas. Le dessin montre les valeurs encore à trier. Les clés 14 et 18 sont déjà à leur place à droite. Quelle clé va se placer juste avant 14 au prochain tour ?", ["11"], "La plus grande valeur qui reste se trouve à la racine de l’arbre.", "La racine vaut 11. On l’échange avec 3, la dernière valeur du tas restant. 11 rejoint 14 et 18 à droite. Le 3 descend sous 9 pour rétablir le tas à gauche.")
+        text("On trie en ordre croissant. 14 et 18 sont déjà placés.\nÉcris la clé de l’arbre qui doit remplir la case « ? », juste à gauche de 14.", ["11"], "Dans un tas-max, la plus grande clé se trouve à la racine. Lis la valeur tout en haut du dessin.", "11 est le maximum de l’arbre. On l’échange avec 3, la dernière clé du tas restant. 11 prend place devant 14. On fait ensuite descendre 3 sous 9 pour rétablir le tas restant.")
       ],
       terms: [
         ["Arbre binaire complet", "Chaque niveau est plein sauf possiblement le dernier, rempli de gauche à droite sans trou."], ["Monceau (tas-max)", "Arbre binaire complet où la clé d’un parent est supérieure ou égale à celles de ses enfants."],
@@ -1387,7 +1388,8 @@ button.split-token{cursor:pointer}
       ['Faire monter 14',2,'Compare 14 à son parent. Après un échange, suis 14 et compare-le à son nouveau parent.',heapTree([12,8,10,4,7,14],'14 vient d’être ajouté comme feuille, à l’indice 6.',14)],
       ['Expliquer le coût de Floyd',3,'Compare le nombre de nœuds proches de la base à ceux proches du sommet.'],
       ['Retirer le maximum du vecteur',3,'Repère la différence entre la zone qui forme encore un tas et la taille physique du vecteur.'],
-      ['Placer la prochaine valeur du tri',3,'À chaque tour, on place la plus grande des valeurs qui restent à trier.',heapSortState([11,7,9,4,3],[14,18])],
+      ['Remplir la prochaine case du tri',3,'À chaque tour, on place la plus grande des valeurs qui restent dans l’arbre.',
+        {...heapSortState([11,7,9,4,3],[14,18],'Tas-max encore à trier'),nextSlot:true}],
       ['Faire descendre 3 après un retrait',2,'Dans un tas-max, chaque parent est au moins aussi grand que ses fils. Suis 3 et échange-le avec son plus grand fils si ce fils le dépasse. Recommence à sa nouvelle place.'],
       ['Construire un tas avec Floyd',3,'Commence au dernier parent. Les feuilles sont déjà des tas.'],
     ],
@@ -2450,11 +2452,18 @@ button.split-token{cursor:pointer}
       case 'heap-sort':{
         const layout=el('div','heap-sort-view');
         const sorted=el('div','heap-sort-sorted');
-        sorted.append(el('strong','','Déjà à leur place, à droite'));
+        const tree=spec.nextSlot?{...spec.tree,indices:null}:spec.tree;
+        const label=spec.nextSlot?'Fin du tableau après ce tour':'Déjà à leur place, à droite';
+        sorted.append(el('strong','',label));
         const row=el('div','split-cells');
+        if(spec.nextSlot){
+          const slot=el('span','split-token heap-sort-slot','?');
+          slot.setAttribute('aria-label','Case à remplir');
+          row.append(slot);
+        }
         for(const value of spec.sorted)row.append(el('span','split-token',value));
-        sorted.append(spec.sorted.length?row:el('p','','Aucune valeur placée'));
-        layout.append(lessonTree(spec.tree),sorted);
+        sorted.append(row.childElementCount?row:el('p','','Aucune valeur placée'));
+        layout.append(lessonTree(tree),sorted);
         return layout;
       }
       case 'partition':return partitionLesson(spec);
