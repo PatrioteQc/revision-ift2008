@@ -2260,8 +2260,17 @@ function renderRail(rail,lesson,onlyUpdate=false){
   }
   rail.replaceChildren(links);
 }
-function shapeSignature(s){
-  return JSON.stringify([s.root,[...s.nodes].sort((a,b)=>a.k.localeCompare(b.k)).map(n=>[n.k,n.l,n.r,n.c])]);
+function shapeSignature(tree,removedKeys){
+  const linked=new Set([tree.root]);
+  for(const node of tree.nodes){
+    linked.add(node.l);
+    linked.add(node.r);
+  }
+  const nodes=[...tree.nodes].sort((a,b)=>a.k.localeCompare(b.k)).map(node=>{
+    const retired=removedKeys.has(node.k)&&!linked.has(node.k)&&node.l===null&&node.r===null;
+    return [node.k,node.l,node.r,retired?null:node.c];
+  });
+  return JSON.stringify([tree.root,nodes]);
 }
 function sequence(values,label,index=-1){
   const line=el('div','sequence-row');
@@ -2315,7 +2324,9 @@ function openLesson(id,keepScroll=false){
   save();
   let hint=false, remark='', warning=false, offPath=false, picked=null, treeUI;
   const model=compiled.get(id), total=count(lesson);
-  const sigs=lesson.kind==='tree'?model.frames.map(shapeSignature):[];
+  const removedKeys=new Set((lesson.removedKeys||[]).map(String));
+  const signature=tree=>shapeSignature(tree,removedKeys);
+  const sigs=lesson.kind==='tree'?model.frames.map(signature):[];
   const layout=el('div','work-layout'), rail=el('nav','rail'), work=el('article','work');
   rail.setAttribute('aria-label','Exercices');renderRail(rail,lesson);
   const c=course.find(g=>g.id===lesson.group);
@@ -2341,7 +2352,9 @@ function openLesson(id,keepScroll=false){
       run.assisted=true;
       // Reprend le dernier état qui correspond à la trace guidée, si possible.
       if(lesson.kind==='tree'&&run.tree){
-        const i=sigs.lastIndexOf(shapeSignature(run.tree));
+        const sig=signature(run.tree);
+        if(removedKeys.size&&acceptFinalTree(sig))return;
+        const i=sigs.lastIndexOf(sig);
         offPath=i<0;
         if(i>=0)run.index=Math.min(i,total-1);
       }
@@ -2424,7 +2437,7 @@ function openLesson(id,keepScroll=false){
       clue=a.hint;
       if(!run.guided&&hint){
         const now=treeUI?.serialize()||run.tree||model.frames[0];
-        const index=sigs.indexOf(shapeSignature(now));
+        const index=sigs.indexOf(signature(now));
         clue=index<0?'Ton arbre a pris un autre chemin. Compare ses liens aux parcours de l’énoncé ou repasse en mode pas à pas.'
           :lesson.steps[index]?.hint||'La trace est complète. Tu peux vérifier ton arbre.';
       }
@@ -2478,19 +2491,25 @@ function openLesson(id,keepScroll=false){
     save();renderTrack();renderRail(rail,lesson,true);renderModes();updateCompletion();
     if(lesson.kind==='tree')freezeTree();
   }
+  function acceptFinalTree(sig){
+    if(sig!==sigs[total])return false;
+    remark='Les liens et les couleurs de l’arbre correspondent au résultat attendu.';
+    warning=false;
+    offPath=false;
+    if(run.guided)run.assisted=true;
+    finish();
+    renderGuide();
+    return true;
+  }
   function updateCompletion(){
     after.replaceChildren();
     if(!run.done&&lesson.kind==='tree'&&!run.guided){
       const b=btn('Vérifier mon arbre',()=>{
-        const s=treeUI.serialize();
-        if(shapeSignature(s)===sigs[total]){
-          remark='Tous les liens et les couleurs demandés correspondent à la trace.';warning=false;
-          finish();renderGuide();
-        }else{
-          remark=lesson.orders?'Compare tes parcours affichés à ceux de l’énoncé. Si un premier groupe diffère, reprends son sous-arbre.'
-            :'Il reste une différence dans les liens ou les couleurs. Demande un indice si tu veux reprendre une opération à la fois.';
-          warning=true;renderGuide();
-        }
+        if(acceptFinalTree(signature(treeUI.serialize())))return;
+        remark=lesson.orders?'Compare tes parcours affichés à ceux de l’énoncé. Si un premier groupe diffère, reprends son sous-arbre.'
+          :'Il reste une différence dans les liens ou les couleurs de l’arbre. Demande un indice pour revoir les gestes.';
+        warning=true;
+        renderGuide();
       },'primary');
       const bar=el('div','actions');bar.style.marginTop='.66rem';bar.append(b);after.append(bar);
     }
@@ -2519,11 +2538,12 @@ function openLesson(id,keepScroll=false){
     run.tree=s;
     save();
     if(!run.guided)return;
-    const sig=shapeSignature(s), frame=sigs.lastIndexOf(sig);
+    const sig=signature(s), frame=sigs.lastIndexOf(sig);
     if(sig===sigs[run.index+1] || (model.spec.swapNodes && frame>run.index)){
       if(frame>run.index+1 && model.spec.swapNodes)run.index=frame-1;
       offPath=false;advance();return;
     }
+    if(removedKeys.size&&acceptFinalTree(sig))return;
     if(sig===sigs[run.index]){
       if(offPath){remark='Tu es revenu au dernier état validé.';warning=false;}
       offPath=false;
@@ -2663,10 +2683,12 @@ function openLesson(id,keepScroll=false){
   }
   work.append(modes,references,summary,guide,display,after,method);
   layout.append(rail,work);main.replaceChildren(layout);
-  if(lesson.kind==='tree'&&run.guided&&run.tree&&!run.done){
-    offPath=shapeSignature(run.tree)!==sigs[run.index];
+  const resumedTree=lesson.kind==='tree'&&run.guided&&run.tree&&!run.done;
+  if(resumedTree)offPath=signature(run.tree)!==sigs[run.index];
+  renderBoard();
+  if(!(resumedTree&&removedKeys.size&&acceptFinalTree(signature(run.tree)))){
+    renderGuide();updateCompletion();renderTrack();
   }
-  renderBoard();renderGuide();updateCompletion();renderTrack();
   if(!keepScroll)topOfPage();
 }
 if(location.protocol==='file:')document.querySelector('#back-to-revision').href='./Atelier-Final.html';
